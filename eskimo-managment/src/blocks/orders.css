@@ -1,23 +1,719 @@
-.online-orders__header{
+
+/* =====================================
+   PÁGINA DE PEDIDOS
+===================================== */
+
+.online-orders {
+    width: 100%;
+    min-width: 0;
+    padding: 28px;
+    box-sizing: border-box;
+    color: #252525;
+}
+
+.online-orders__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
 }
-.online-orders__refresh{
-    padding: 12px 24px;
-    background-color: #ed3136;
-    color: white;
+
+.online-orders__title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.online-orders__subtitle {
+    font-size: 14px;
+    color: #777;
+    margin: 0;
+}
+
+.online-orders__refresh {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background-color: #ed3136;
+    color: white;
+    border: none;
     border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.online-orders__refresh:hover:not(:disabled) {
+    background-color: #d6282d;
+}
+
+.online-orders__refresh:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.online-orders__environment {
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background-color: #fff8e6;
+    color: #8a5900;
+    border: 1px solid #f0d99d;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.online-orders__updated {
+    font-size: 12px;
+    color: #777;
+}
+
+/* =====================================
+   INDICADORES
+===================================== */
+
+.online-orders__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.online-orders__stat {
+    display: flex;
+    background-color: #fff;
+    padding: 20px;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.online-orders__stat-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.online-orders__stat span {
+    font-size: 14px;
+    color: #666;
+}
+
+.online-orders__stat strong {
+    font-size: 34px;
+    font-weight: 700;
+}
+
+.online-orders__stat--new strong {
+    color: #ed3136;
+}
+
+.online-orders__stat--preparing strong {
+    color: #d97706;
+}
+
+.online-orders__stat--delivery strong {
+    color: #2563eb;
+}
+
+.online-orders__stat--review strong {
+    color: #7c3aed;
+}
+
+/* =====================================
+   FILTROS
+===================================== */
+
+.online-orders__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0;
+}
+
+.online-orders__tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background-color: white;
+    color: #555;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.online-orders__tab:hover:not(.online-orders__tab--active) {
+    background-color: #f5f5f5;
+}
+
+.online-orders__tab--active {
+    background-color: #ed3136;
+    border-color: #ed3136;
+    color: white;
+}
+
+.online-orders__tab-count {
+    padding: 3px 8px;
+    background-color: rgba(128, 128, 128, 0.15);
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.online-orders__tab--active .online-orders__tab-count {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* =====================================
+   GRID DE PEDIDOS
+===================================== */
+
+.online-orders__grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, 340px), 1fr)
+    );
+    align-items: start;
+    gap: 20px;
+}
+
+/* =====================================
+   CARD DO PEDIDO
+===================================== */
+
+.online-order {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+
+.online-order--review {
+    border-color: #e9c36b;
+}
+
+.online-order__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.online-order__number {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.online-order__date {
+    font-size: 12px;
+    color: #888;
+    margin: 6px 0 0;
+}
+
+.online-order__status {
+    display: inline-block;
+    padding: 7px 10px;
+    background-color: #eee;
+    color: #555;
+    border-radius: 20px;
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.online-order__status--confirmed {
+    background-color: #fce5e5;
+    color: #b42318;
+}
+
+.online-order__status--preparing {
+    background-color: #fff1d7;
+    color: #a76500;
+}
+
+.online-order__status--out_for_delivery {
+    background-color: #e7f0ff;
+    color: #2156ad;
+}
+
+.online-order__status--completed {
+    background-color: #e4f6e9;
+    color: #198754;
+}
+
+.online-order__status--cancelled {
+    background-color: #fce5e5;
+    color: #b42318;
+}
+
+/* =====================================
+   PAGAMENTO
+===================================== */
+
+.online-order__payment {
+    background-color: #e4f6e9;
+    color: #198754;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.online-order__payment--review {
+    background-color: #fff1d7;
+    color: #a76500;
+}
+
+/* =====================================
+   CLIENTE E ENDEREÇO
+===================================== */
+
+.online-order__section {
+    padding-top: 14px;
+    border-top: 1px solid #eee;
+}
+
+.online-order__section h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #444;
+    margin: 0 0 10px;
+}
+
+.online-order__section strong {
+    font-size: 14px;
+}
+
+.online-order__section p {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   PRODUTOS
+===================================== */
+
+.online-order__items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.online-order__item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.online-order__item > span {
+    white-space: nowrap;
+}
+
+.online-order__category {
+    font-size: 12px;
+    color: #999;
+}
+
+/* =====================================
+   VALORES
+===================================== */
+
+.online-order__totals {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid #eee;
+    padding-top: 14px;
+}
+
+.online-order__total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.online-order__total-row--final {
+    padding: 12px;
+    margin-top: 4px;
+    background-color: #fceaea;
+    color: #b42318;
+    border-radius: 6px;
+    font-size: 19px;
+}
+
+/* =====================================
+   BOTÕES
+===================================== */
+
+.online-order__button,
+.online-order__secondary {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.2s;
+}
+
+.online-order__button {
+    background-color: #ed3136;
+    color: white;
+    border: 1px solid #ed3136;
+}
+
+.online-order__button:hover:not(:disabled) {
+    background-color: #d6282d;
+}
+
+.online-order__secondary {
+    background-color: white;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.online-order__secondary:hover:not(:disabled) {
+    background-color: #f5f5f5;
+}
+
+.online-order__button:disabled,
+.online-order__secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   SOLICITAÇÃO DE ENTREGA
+===================================== */
+
+.online-order__dispatch,
+.online-order__recovery {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.online-order__dispatch label,
+.online-order__recovery label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+}
+
+.online-order__dispatch select,
+.online-order__recovery input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: white;
+    color: #333;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.online-order__dispatch select:focus,
+.online-order__recovery input:focus {
+    outline: 2px solid #f3aaaa;
+    border-color: #ed3136;
+}
+
+/* =====================================
+   ENTREGA UBER DIRECT
+===================================== */
+
+.online-order__delivery {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background-color: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.online-order__delivery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 8px;
 }
-.online-orders__stats{
-    display: grid;
-    grid-template-columns: 20% 20% 20% 20%;
-    justify-content: space-between;
+
+.online-order__delivery-header h3 {
+    font-size: 15px;
+    margin: 0;
+    color: #202020;
 }
-.online-orders__stat{
+
+.online-order__delivery-tag {
+    padding: 6px 8px;
+    background-color: #e7f0ff;
+    color: #2156ad;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.online-order__eta {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: #666;
+}
+
+.online-order__eta strong {
+    color: #333;
+    font-size: 14px;
+}
+
+.online-order__arrival {
+    padding: 10px;
+    color: #8a5900;
+    background-color: #fff1d7;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   ENTREGADOR
+===================================== */
+
+.online-order__courier {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid #ddd;
+    padding-top: 14px;
+}
+
+.online-order__courier-label {
+    margin: 0;
+    font-size: 12px;
+    color: #777;
+}
+
+.online-order__courier-name {
+    font-size: 22px;
+    color: #202020;
+}
+
+.online-order__vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.online-order__vehicle-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    min-width: 0;
+}
+
+.online-order__vehicle-grid span {
+    font-size: 11px;
+    color: #777;
+}
+
+.online-order__vehicle-grid strong {
+    font-size: 13px;
+    color: #333;
+    overflow-wrap: anywhere;
+}
+
+.online-order__vehicle-grid .online-order__plate {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* =====================================
+   ACOMPANHAMENTO
+===================================== */
+
+.online-order__tracking {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    background-color: #202020;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.online-order__tracking:hover {
+    background-color: #444;
+}
+
+.online-order__small {
+    color: #777;
+    font-size: 11px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.online-order__notice {
+    margin: 0;
+    color: #777;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   RECUPERAÇÃO
+===================================== */
+
+.online-order__recovery {
+    padding: 12px;
+    background-color: #fff8e6;
+    border: 1px solid #f0d99d;
+    border-radius: 8px;
+}
+
+.online-order__recovery strong {
+    font-size: 14px;
+}
+
+.online-order__recovery p {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* =====================================
+   ALERTAS
+===================================== */
+
+.online-order__warning {
+    padding: 14px;
+    background-color: #fff8e6;
+    color: #8a5900;
+    border: 1px solid #f0d99d;
+    border-radius: 8px;
+}
+
+.online-order__warning strong {
+    font-size: 14px;
+}
+
+.online-order__warning p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.online-orders__error {
+    padding: 14px;
+    color: #b42318;
+    background-color: #fff1f0;
+    border: 1px solid #fac5c5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* =====================================
+   ESTADO VAZIO
+===================================== */
+
+.online-orders__empty {
+    padding: 40px 24px;
+    background-color: white;
+    color: #777;
+    border: 1px dashed #ddd;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.online-orders__empty h3 {
+    color: #333;
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.online-orders__empty p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 1000px) {
+    .online-orders__stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .online-orders {
+        padding: 16px;
+    }
+
+    .online-orders__title {
+        font-size: 24px;
+    }
+
+    .online-orders__stats {
+        gap: 10px;
+    }
+
+    .online-orders__stat {
+        padding: 16px;
+    }
+
+    .online-orders__stat strong {
+        font-size: 28px;
+    }
+
+    .online-orders__tabs {
+        gap: 8px;
+    }
+
+    .online-orders__tab {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .online-order {
+        padding: 16px;
+    }
+
+    .online-order__vehicle-grid {
+        gap: 6px;
+    }
 }

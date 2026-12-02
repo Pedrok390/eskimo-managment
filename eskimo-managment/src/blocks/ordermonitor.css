@@ -1,0 +1,129 @@
+
+.order-monitor {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 280px;
+    max-width: calc(100vw - 40px);
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background-color: #fff;
+    color: #252525;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+}
+
+.order-monitor--attention {
+    border: 2px solid #ed3136;
+}
+
+.order-monitor__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.order-monitor__indicator {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #198754;
+}
+
+.order-monitor__indicator--offline {
+    background-color: #d97706;
+}
+
+.order-monitor__messages {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.order-monitor__messages p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #666;
+}
+
+.order-monitor__new {
+    font-size: 20px;
+    color: #ed3136;
+}
+
+.order-monitor__messages .order-monitor__review {
+    color: #a76500;
+    font-weight: 600;
+}
+
+.order-monitor__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: #ed3136;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.order-monitor__link:hover {
+    background-color: #d6282d;
+}
+
+.order-monitor__count {
+    padding: 3px 7px;
+    border-radius: 20px;
+    color: #ed3136;
+    background-color: white;
+    font-size: 12px;
+}
+
+.order-monitor__sound {
+    padding: 9px 12px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+}
+
+.order-monitor__sound:hover {
+    background-color: #f5f5f5;
+}
+
+.order-monitor__error,
+.order-monitor__messages .order-monitor__error {
+    color: #b42318;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.order-monitor small {
+    color: #777;
+    font-size: 11px;
+}
+
+@media screen and (max-width: 600px) {
+    .order-monitor {
+        right: 12px;
+        bottom: 12px;
+        width: 230px;
+        max-width: calc(100vw - 24px);
+        padding: 12px;
+    }
+}
