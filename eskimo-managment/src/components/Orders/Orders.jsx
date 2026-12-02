@@ -903,34 +903,38 @@ export default function Orders() {
             <div className="online-orders__stats">
 
                 <div className="online-orders__stat">
+                    <div className="online-orders__stat-container">
+                        <span>Novos pedidos</span>
 
-                    <span>Novos pedidos</span>
-
-                    <strong>{confirmedOrders.length}</strong>
-
-                </div>
-
-                <div className="online-orders__stat">
-
-                    <span>Em preparação</span>
-
-                    <strong>{preparingOrders.length}</strong>
+                        <strong>{confirmedOrders.length}</strong>
+                    </div>
 
                 </div>
 
                 <div className="online-orders__stat">
+                    <div className="online-orders__stat-container">
+                        <span>Em preparação</span>
 
-                    <span>Em entrega</span>
+                        <strong>{preparingOrders.length}</strong>
+                    </div>
+                </div>
 
-                    <strong>{deliveryOrders.length}</strong>
+                <div className="online-orders__stat">
+
+                    <div className="online-orders__stat-container">
+                        <span>Em entrega</span>
+
+                        <strong>{deliveryOrders.length}</strong>
+                    </div>
 
                 </div>
 
                 <div className="online-orders__stat online-orders__stat--review">
+                    <div className="online-orders__stat-container">
+                        <span>Em análise</span>
 
-                    <span>Em análise</span>
-
-                    <strong>{reviewOrders.length}</strong>
+                        <strong>{reviewOrders.length}</strong>
+                    </div>
 
                 </div>
 

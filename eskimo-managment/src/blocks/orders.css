@@ -1,0 +1,23 @@
+.online-orders__header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.online-orders__refresh{
+    padding: 12px 24px;
+    background-color: #ed3136;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+    gap: 8px;
+}
+.online-orders__stats{
+    display: grid;
+    grid-template-columns: 20% 20% 20% 20%;
+    justify-content: space-between;
+}
+.online-orders__stat{
+    display: flex;
+}
