@@ -1,233 +1,377 @@
+
 class Api {
-  constructor({ baseUrl }) {
-    this._baseUrl = baseUrl;
-  }
 
-  _getToken() {
-    return localStorage.getItem("jwt");
-  }
+    constructor({ baseUrl }) {
 
-  _checkResponse(res) {
-    if (res.ok) {
-      return res.json();
+        this._baseUrl = baseUrl;
     }
 
-    return res.json().then((error) => {
-      return Promise.reject(
-        new Error(
-          error.message ||
-          "Erro na requisição"
-        )
-      );
-    });
-  }
+    // =====================================
+    // AUTENTICAÇÃO E RESPOSTAS
+    // =====================================
 
-  _getJsonHeaders() {
-    return {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${this._getToken()}`
-    };
-  }
+    _getToken() {
 
+        return localStorage.getItem("jwt");
+    }
 
-  // =========================
-  // AUTENTICAÇÃO
-  // =========================
+    async _checkResponse(res) {
 
-  signIn(email, password) {
-    console.log(email, password);
-    return fetch(
-      `${this._baseUrl}/users/signin`,
-      {
-        method: "POST",
+        let data;
 
-        headers: {
-          "Content-Type": "application/json"
-        },
+        try {
 
-        body: JSON.stringify({
-          email,
-          password
-        })
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+            data = await res.json();
 
+        } catch {
 
-  getCurrentUser() {
-    return fetch(
-      `${this._baseUrl}/users/me`,
-      {
-        headers: this._getJsonHeaders()
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+            data = null;
+        }
 
+        if (res.ok) {
 
-  logout() {
-    console.log("aaa")
-    localStorage.removeItem("jwt");
-  }
+            return data;
+        }
 
+        const error = new Error(
 
-  // =========================
-  // PRODUTOS
-  // =========================
+            data?.message ||
 
-  getProducts() {
-    return fetch(
-      `${this._baseUrl}/products`
-    )
-      .then((res) => this._checkResponse(res));
-  }
+            "Erro na requisição"
 
+        );
 
-  getProduct(productId) {
-    return fetch(
-      `${this._baseUrl}/products/${productId}`
-    )
-      .then((res) => this._checkResponse(res));
-  }
+        error.status = res.status;
 
+        error.code = data?.code || null;
 
-  createProduct(productData) {
-    return fetch(
-      `${this._baseUrl}/products`,
-      {
-        method: "POST",
+        throw error;
+    }
 
-        headers: {
-          Authorization: `Bearer ${this._getToken()}`
-        },
+    _getJsonHeaders() {
 
-        body: productData
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+        return {
 
+            "Content-Type": "application/json",
 
-  updateProduct(productId, productData) {
-    return fetch(
-      `${this._baseUrl}/products/${productId}`,
-      {
-        method: "PATCH",
+            Authorization: `Bearer ${this._getToken()}`
 
-        headers: {
-          Authorization: `Bearer ${this._getToken()}`
-        },
+        };
+    }
 
-        body: productData
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+    // =====================================
+    // AUTENTICAÇÃO
+    // =====================================
 
+    signIn(email, password) {
 
-  deleteProduct(productId) {
-    return fetch(
-      `${this._baseUrl}/products/${productId}`,
-      {
-        method: "DELETE",
+        return fetch(
 
-        headers: this._getJsonHeaders()
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+            `${this._baseUrl}/users/signin`,
 
+            {
 
-  updateProductAvailability(
-    productId,
-    available
-  ) {
-    return fetch(
-      `${this._baseUrl}/products/${productId}/availability`,
-      {
-        method: "PATCH",
+                method: "POST",
 
-        headers: this._getJsonHeaders(),
+                headers: {
 
-        body: JSON.stringify({
-          available
-        })
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+                    "Content-Type": "application/json"
 
+                },
 
-  // =========================
-  // PEDIDOS
-  // =========================
+                body: JSON.stringify({
 
-  getOrders() {
-    return fetch(
-      `${this._baseUrl}/orders`,
-      {
-        headers: this._getJsonHeaders()
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+                    email,
 
+                    password
 
-  getOrder(orderId) {
-    return fetch(
-      `${this._baseUrl}/orders/${orderId}`,
-      {
-        headers: this._getJsonHeaders()
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+                })
 
+            }
 
-  updateOrderStatus(orderId, status) {
-    return fetch(
-      `${this._baseUrl}/orders/${orderId}/status`,
-      {
-        method: "PATCH",
+        ).then(res => this._checkResponse(res));
+    }
 
-        headers: this._getJsonHeaders(),
+    getCurrentUser() {
 
-        body: JSON.stringify({
-          status
-        })
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+        return fetch(
 
+            `${this._baseUrl}/users/me`,
 
-  cancelOrder(orderId) {
-    return fetch(
-      `${this._baseUrl}/orders/${orderId}/cancel`,
-      {
-        method: "PATCH",
+            {
 
-        headers: this._getJsonHeaders()
-      }
-    )
-      .then((res) => this._checkResponse(res));
-  }
+                headers: this._getJsonHeaders()
 
-  getEmployees(){
-    return fetch(`${this._baseUrl}/users/employees`,{
-      headers: this._getJsonHeaders()
-    })
-    .then((res) => this._checkResponse(res))
-  }
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    logout() {
+
+        localStorage.removeItem("jwt");
+    }
+
+    // =====================================
+    // PRODUTOS
+    // =====================================
+
+    getProducts() {
+
+        return fetch(
+
+            `${this._baseUrl}/products`
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    getProduct(productId) {
+
+        return fetch(
+
+            `${this._baseUrl}/products/${productId}`
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    createProduct(productData) {
+
+        return fetch(
+
+            `${this._baseUrl}/products`,
+
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    Authorization:
+                        `Bearer ${this._getToken()}`
+
+                },
+
+                body: productData
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    updateProduct(productId, productData) {
+
+        return fetch(
+
+            `${this._baseUrl}/products/${productId}`,
+
+            {
+
+                method: "PATCH",
+
+                headers: {
+
+                    Authorization:
+                        `Bearer ${this._getToken()}`
+
+                },
+
+                body: productData
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    deleteProduct(productId) {
+
+        return fetch(
+
+            `${this._baseUrl}/products/${productId}`,
+
+            {
+
+                method: "DELETE",
+
+                headers: this._getJsonHeaders()
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    updateProductAvailability(
+
+        productId,
+
+        available
+
+    ) {
+
+        return fetch(
+
+            `${this._baseUrl}/products/${productId}/availability`,
+
+            {
+
+                method: "PATCH",
+
+                headers: this._getJsonHeaders(),
+
+                body: JSON.stringify({
+
+                    available
+
+                })
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    // =====================================
+    // PEDIDOS - SISTEMA ANTIGO
+    // =====================================
+
+    getOrders() {
+
+        return fetch(
+
+            `${this._baseUrl}/orders`,
+
+            {
+
+                headers: this._getJsonHeaders()
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    getOrder(orderId) {
+
+        return fetch(
+
+            `${this._baseUrl}/orders/${orderId}`,
+
+            {
+
+                headers: this._getJsonHeaders()
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    updateOrderStatus(orderId, status) {
+
+        return fetch(
+
+            `${this._baseUrl}/orders/${orderId}/status`,
+
+            {
+
+                method: "PATCH",
+
+                headers: this._getJsonHeaders(),
+
+                body: JSON.stringify({
+
+                    status
+
+                })
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    cancelOrder(orderId) {
+
+        return fetch(
+
+            `${this._baseUrl}/orders/${orderId}/cancel`,
+
+            {
+
+                method: "PATCH",
+
+                headers: this._getJsonHeaders()
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    // =====================================
+    // PEDIDOS ONLINE V2
+    // =====================================
+
+    getOnlineOrders(signal) {
+
+        return fetch(
+
+            `${this._baseUrl}/orders/online/management`,
+
+            {
+
+                method: "GET",
+
+                cache: "no-store",
+
+                headers: this._getJsonHeaders(),
+
+                signal
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    prepareOnlineOrder(orderId) {
+
+        return fetch(
+
+            `${this._baseUrl}/orders/online/management/${encodeURIComponent(orderId)}/prepare`,
+
+            {
+
+                method: "PATCH",
+
+                headers: this._getJsonHeaders()
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    // =====================================
+    // FUNCIONÁRIOS
+    // =====================================
+
+    getEmployees() {
+
+        return fetch(
+
+            `${this._baseUrl}/users/employees`,
+
+            {
+
+                headers: this._getJsonHeaders()
+
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
 }
 
-
 const api = new Api({
-  baseUrl:
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:3000"
-});
 
+    baseUrl:
+
+        import.meta.env.VITE_API_URL ||
+
+        "http://localhost:3000"
+
+});
 
 export default api;
