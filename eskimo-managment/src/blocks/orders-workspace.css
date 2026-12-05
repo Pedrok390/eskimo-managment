@@ -1,0 +1,1268 @@
+
+/* =====================================
+   ESTRUTURA DA PÁGINA DE PEDIDOS
+===================================== */
+
+/* Aplicar somente quando a página
+   de pedidos estiver aberta. */
+
+body:has(.online-orders--workspace) {
+    overflow: hidden;
+}
+
+#root:has(> .page .online-orders--workspace) {
+    display: grid;
+
+    grid-template-columns:
+        clamp(200px, 15vw, 260px)
+        minmax(0, 1fr);
+
+    grid-template-rows:
+        minmax(0, 1fr)
+        auto;
+
+    grid-template-areas:
+        "sidebar workspace"
+        "sidebar monitor";
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 0;
+    overflow: hidden;
+
+    background-color: #f5f6f7;
+    font-family: "Poppins", sans-serif;
+}
+
+/* Permitir que a sidebar e o conteúdo
+   participem diretamente do grid. */
+
+#root:has(> .page .online-orders--workspace)
+> .page {
+    display: contents;
+}
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+#root:has(.online-orders--workspace)
+> .page > .sidebar {
+    grid-area: sidebar;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#root:has(.online-orders--workspace)
+> .page > .sidebar .sidebar__title {
+    max-width: 100%;
+    padding: 0 14px;
+    overflow-wrap: anywhere;
+}
+
+#root:has(.online-orders--workspace)
+> .page > .page__menu {
+    grid-area: workspace;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+/* =====================================
+   CONTAINER PRINCIPAL
+===================================== */
+
+.online-orders--workspace {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 16px;
+
+    padding: 24px;
+
+    overflow: hidden;
+}
+
+/* =====================================
+   CABEÇALHO
+===================================== */
+
+.online-orders--workspace
+.online-orders__header {
+    flex-shrink: 0;
+
+    margin: 0;
+
+    gap: 12px;
+}
+
+.online-orders--workspace
+.online-orders__title {
+    margin: 0 0 4px;
+
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.online-orders--workspace
+.online-orders__subtitle {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.online-orders--workspace
+.online-orders__refresh {
+    white-space: nowrap;
+}
+
+.order-workspace__information {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 8px;
+}
+
+.online-orders--workspace
+.online-orders__environment {
+    margin: 0;
+
+    padding: 9px 12px;
+
+    font-size: 12px;
+}
+
+.online-orders--workspace
+.online-orders__updated {
+    margin: 0;
+
+    font-size: 11px;
+}
+
+/* =====================================
+   INDICADORES SUPERIORES
+===================================== */
+
+.online-orders--workspace
+.online-orders__stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    gap: 12px;
+    margin: 0;
+}
+
+.online-orders--workspace
+.online-orders__stat {
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px 18px;
+
+    text-align: left;
+
+    font-family: inherit;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.online-orders--workspace
+.online-orders__stat:hover:not(:disabled) {
+    background-color: #fafafa;
+    border-color: #ed3136;
+}
+
+.online-orders--workspace
+.online-orders__stat:disabled {
+    cursor: not-allowed;
+}
+
+.online-orders--workspace
+.online-orders__stat-container {
+    gap: 5px;
+}
+
+.online-orders--workspace
+.online-orders__stat span {
+    font-size: 12px;
+}
+
+.online-orders--workspace
+.online-orders__stat strong {
+    font-size: 28px;
+    line-height: 1.3;
+}
+
+/* =====================================
+   FILTROS
+===================================== */
+
+.online-orders--workspace
+.online-orders__tabs {
+    display: flex;
+    flex-wrap: nowrap;
+
+    flex-shrink: 0;
+
+    gap: 8px;
+    margin: 0;
+
+    padding-bottom: 3px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: thin;
+}
+
+.online-orders--workspace
+.online-orders__tab {
+    flex-shrink: 0;
+
+    white-space: nowrap;
+
+    padding: 10px 13px;
+}
+
+.online-orders--workspace
+.online-orders__error {
+    flex-shrink: 0;
+
+    max-height: 100px;
+
+    margin: 0;
+    padding: 10px 12px;
+
+    font-size: 12px;
+
+    overflow-y: auto;
+}
+
+/* =====================================
+   CENTRAL DE PEDIDOS
+===================================== */
+
+.order-workspace {
+    display: grid;
+
+    grid-template-columns:
+        minmax(250px, 320px)
+        minmax(0, 1fr);
+
+    flex: 1;
+
+    width: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 16px;
+
+    overflow: hidden;
+}
+
+/* =====================================
+   PAINEL ESQUERDO
+===================================== */
+
+.order-workspace__list-panel {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    background-color: #fff;
+
+    border: 1px solid #e2e4e7;
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+.order-workspace__list-header {
+    flex-shrink: 0;
+
+    padding: 18px 16px 14px;
+
+    border-bottom: 1px solid #eee;
+
+    background-color: #fff;
+}
+
+.order-workspace__list-header h2 {
+    margin: 0 0 5px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    color: #252525;
+}
+
+.order-workspace__list-header p {
+    margin: 0;
+
+    font-size: 11px;
+    color: #777;
+}
+
+/* =====================================
+   ROLAGEM DA LISTA
+===================================== */
+
+.order-workspace__list-scroll {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-height: 0;
+    min-width: 0;
+
+    gap: 10px;
+    padding: 12px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        #c9cdd2 transparent;
+}
+
+/* =====================================
+   ITEM DA LISTA DE PEDIDOS
+===================================== */
+
+.order-workspace__list-item {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    flex-shrink: 0;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 10px;
+
+    padding: 14px 12px;
+
+    border: 1px solid #e5e5e5;
+    border-left: 4px solid transparent;
+    border-radius: 8px;
+
+    background-color: #fff;
+
+    text-align: left;
+    color: #333;
+
+    font-family: inherit;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.order-workspace__list-item:hover {
+    background-color: #fafafa;
+    border-color: #f0a5a8;
+}
+
+.order-workspace__list-item--selected {
+    background-color: #fff3f3;
+
+    border-color: #ed3136;
+    border-left-color: #ed3136;
+}
+
+.order-workspace__list-item--selected:hover {
+    background-color: #fff3f3;
+    border-color: #ed3136;
+}
+
+.order-workspace__list-item:focus-visible {
+    outline: 2px solid #ed3136;
+    outline-offset: 2px;
+}
+
+.order-workspace__list-top {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    gap: 8px;
+}
+
+.order-workspace__list-top strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.order-workspace__list-top time {
+    flex-shrink: 0;
+
+    font-size: 11px;
+    color: #777;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.order-workspace__list-customer {
+    display: -webkit-box;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    max-width: 100%;
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.order-workspace__list-item
+.online-order__status {
+    max-width: 100%;
+
+    padding: 5px 8px;
+
+    font-size: 10px;
+
+    overflow-wrap: anywhere;
+}
+
+.order-workspace__list-bottom {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+
+    gap: 8px;
+
+    padding-top: 10px;
+
+    border-top: 1px solid #e9e9e9;
+}
+
+.order-workspace__list-bottom span {
+    font-size: 11px;
+    color: #777;
+}
+
+.order-workspace__list-bottom strong {
+    font-size: 14px;
+    color: #252525;
+
+    white-space: nowrap;
+}
+
+.order-workspace__status--review {
+    color: #7c3aed;
+    background-color: #f0e8ff;
+}
+
+.order-workspace__list-empty {
+    padding: 32px 12px;
+
+    text-align: center;
+
+    font-size: 13px;
+    line-height: 1.5;
+
+    color: #888;
+}
+
+/* =====================================
+   PAINEL DIREITO
+===================================== */
+
+.order-workspace__detail-panel {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    background-color: #fff;
+
+    border: 1px solid #e2e4e7;
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+.order-workspace__detail-card {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-height: 0;
+    min-width: 0;
+
+    overflow: hidden;
+}
+
+/* =====================================
+   CABEÇALHO DOS DETALHES
+===================================== */
+
+.order-workspace__detail-header {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 14px;
+
+    padding: 20px;
+
+    border-bottom: 1px solid #eee;
+
+    background-color: #fff;
+}
+
+.order-workspace__detail-heading {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.order-workspace__detail-heading h2 {
+    margin: 0;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #252525;
+}
+
+/* =====================================
+   ROLAGEM DOS DETALHES
+===================================== */
+
+.order-workspace__detail-scroll {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 16px;
+    padding: 20px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        #c9cdd2 transparent;
+}
+
+/* As duas colunas internas se adaptam
+   automaticamente à largura disponível. */
+
+.order-workspace__detail-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(min(100%, 260px), 1fr)
+        );
+
+    align-items: start;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 16px;
+}
+
+.order-workspace__detail-column {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 16px;
+}
+
+/* =====================================
+   SEÇÕES DO PEDIDO
+===================================== */
+
+.order-workspace__section {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 8px;
+
+    padding: 16px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    background-color: #fff;
+}
+
+.order-workspace__section h3 {
+    margin: 0 0 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #333;
+}
+
+.order-workspace__section p {
+    margin: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.order-workspace__section
+.online-order__totals {
+    padding-top: 10px;
+}
+
+.order-workspace__section-heading {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.order-workspace__section-heading h3 {
+    margin: 0;
+}
+
+.order-workspace__section-heading span {
+    font-size: 11px;
+    color: #777;
+
+    white-space: nowrap;
+}
+
+/* =====================================
+   PRODUTOS
+===================================== */
+
+.order-workspace__product {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #eee;
+}
+
+.order-workspace__product:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.order-workspace__product-quantity {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-width: 34px;
+    height: 34px;
+
+    padding: 5px;
+
+    background-color: #f3f4f6;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    color: #555;
+}
+
+.order-workspace__product-name {
+    flex: 1;
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.order-workspace__product-name strong {
+    font-size: 13px;
+}
+
+.order-workspace__product > strong {
+    flex-shrink: 0;
+
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.order-workspace__product-name
+.online-order__category {
+    font-size: 11px;
+}
+
+.order-workspace__product-name
+.order-workspace__unit-price {
+    margin-top: 4px;
+
+    font-size: 11px;
+    color: #888;
+}
+
+/* =====================================
+   RODAPÉ DE AÇÕES
+===================================== */
+
+.order-workspace__detail-footer {
+    display: flex;
+
+    justify-content: flex-end;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 10px;
+    padding: 14px 20px;
+
+    border-top: 1px solid #eee;
+
+    background-color: #fff;
+}
+
+.order-workspace__detail-footer
+.online-order__button {
+    width: auto;
+    min-width: 220px;
+}
+
+/* =====================================
+   PEDIDO NÃO SELECIONADO
+===================================== */
+
+.order-workspace__detail-empty {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 12px;
+    padding: 20px;
+
+    color: #a2a7af;
+
+    text-align: center;
+
+    overflow-y: auto;
+}
+
+.order-workspace__detail-empty svg {
+    flex-shrink: 0;
+}
+
+.order-workspace__detail-empty h3 {
+    font-size: 17px;
+    color: #555;
+}
+
+.order-workspace__detail-empty p {
+    max-width: 300px;
+
+    font-size: 13px;
+    line-height: 1.6;
+    color: #888;
+}
+
+.order-workspace__back {
+    display: none;
+
+    align-self: flex-start;
+
+    padding: 4px 0;
+
+    color: #ed3136;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   MONITOR DE PEDIDOS
+===================================== */
+
+/* Retirar o monitor da posição flutuante
+   somente na página de pedidos.
+
+   Nas demais páginas, o posicionamento
+   original continua funcionando. */
+
+#root:has(> .page .online-orders--workspace)
+> .order-monitor {
+    grid-area: monitor;
+
+    position: static;
+
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    align-items: center;
+
+    width: auto;
+    max-width: none;
+
+    min-width: 0;
+
+    max-height: 24vh;
+
+    margin: 0 24px 16px;
+    padding: 10px 14px;
+
+    gap: 10px;
+
+    border-radius: 10px;
+
+    box-shadow: none;
+
+    font-family: "Poppins", sans-serif;
+
+    overflow-y: auto;
+}
+
+#root:has(.online-orders--workspace)
+> .order-monitor
+.order-monitor__header {
+    flex-shrink: 0;
+}
+
+#root:has(.online-orders--workspace)
+> .order-monitor
+.order-monitor__messages {
+    flex: 1;
+    min-width: 120px;
+}
+
+#root:has(.online-orders--workspace)
+> .order-monitor
+.order-monitor__new {
+    font-size: 14px;
+}
+
+#root:has(.online-orders--workspace)
+> .order-monitor
+.order-monitor__link {
+    padding: 8px 12px;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+#root:has(.online-orders--workspace)
+> .order-monitor
+.order-monitor__sound {
+    padding: 8px 12px;
+
+    font-family: inherit;
+    font-size: 11px;
+
+    white-space: nowrap;
+}
+
+#root:has(.online-orders--workspace)
+> .order-monitor small {
+    font-size: 10px;
+}
+
+/* =====================================
+   BARRAS DE ROLAGEM
+===================================== */
+
+.order-workspace__list-scroll::-webkit-scrollbar,
+.order-workspace__detail-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.order-workspace__list-scroll::-webkit-scrollbar-track,
+.order-workspace__detail-scroll::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.order-workspace__list-scroll::-webkit-scrollbar-thumb,
+.order-workspace__detail-scroll::-webkit-scrollbar-thumb {
+    background-color: #c9cdd2;
+    border-radius: 10px;
+}
+
+.order-workspace__list-scroll::-webkit-scrollbar-thumb:hover,
+.order-workspace__detail-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #a9adb4;
+}
+
+/* =====================================
+   TELAS INTERMEDIÁRIAS
+===================================== */
+
+@media screen and (max-width: 1250px) {
+    #root:has(> .page .online-orders--workspace) {
+        grid-template-columns:
+            200px minmax(0, 1fr);
+    }
+
+    .online-orders--workspace {
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .order-workspace {
+        grid-template-columns:
+            minmax(220px, 280px)
+            minmax(0, 1fr);
+
+        gap: 12px;
+    }
+
+    .order-workspace__detail-header,
+    .order-workspace__detail-scroll {
+        padding: 16px;
+    }
+
+    #root:has(> .page .online-orders--workspace)
+    > .order-monitor {
+        margin: 0 18px 12px;
+    }
+}
+
+/* =====================================
+   TELAS COM POUCA ALTURA
+===================================== */
+
+@media screen and (max-height: 800px) {
+    .online-orders--workspace {
+        gap: 10px;
+        padding-top: 14px;
+        padding-bottom: 12px;
+    }
+
+    .online-orders--workspace
+    .online-orders__stat {
+        padding: 10px 12px;
+    }
+
+    .online-orders--workspace
+    .online-orders__stat strong {
+        font-size: 23px;
+    }
+
+    .online-orders--workspace
+    .online-orders__title {
+        font-size: 23px;
+    }
+
+    .order-workspace__detail-header {
+        padding: 14px 16px;
+        gap: 10px;
+    }
+}
+
+@media screen and (max-height: 650px) {
+    .online-orders--workspace
+    .online-orders__stats {
+        display: none;
+    }
+
+    .online-orders--workspace
+    .online-orders__subtitle,
+    .online-orders--workspace
+    .online-orders__updated {
+        display: none;
+    }
+}
+
+/* =====================================
+   TABLETS
+===================================== */
+
+@media screen and (max-width: 950px) {
+    #root:has(> .page .online-orders--workspace) {
+        grid-template-columns:
+            165px minmax(0, 1fr);
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar .sidebar__title {
+        font-size: 16px;
+    }
+
+    .order-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Exibir apenas a lista inicialmente. */
+
+    .order-workspace__detail-panel {
+        display: none;
+    }
+
+    .order-workspace--detail-open
+    .order-workspace__list-panel {
+        display: none;
+    }
+
+    .order-workspace--detail-open
+    .order-workspace__detail-panel {
+        display: flex;
+    }
+
+    .order-workspace__back {
+        display: block;
+    }
+}
+
+/* =====================================
+   CELULARES
+===================================== */
+
+@media screen and (max-width: 600px) {
+    #root:has(> .page .online-orders--workspace) {
+        grid-template-columns: minmax(0, 1fr);
+
+        grid-template-rows:
+            auto
+            minmax(0, 1fr)
+            auto;
+
+        grid-template-areas:
+            "sidebar"
+            "workspace"
+            "monitor";
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        justify-content: space-between;
+
+        height: auto;
+
+        gap: 8px;
+        padding: 10px 12px;
+
+        border-radius: 0;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar .sidebar__logo {
+        width: 65px;
+        margin: 0;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar .sidebar__title {
+        flex: 1;
+
+        margin: 0;
+        padding: 0;
+
+        font-size: 13px;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar .sidebar__nav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        justify-content: center;
+
+        order: 3;
+
+        width: 100%;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar .sidebar__button {
+        width: auto;
+
+        padding: 8px;
+
+        font-size: 11px;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .page > .sidebar .sidebar__logout {
+        margin: 0;
+
+        font-size: 12px;
+    }
+
+    .online-orders--workspace {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .online-orders--workspace
+    .online-orders__title {
+        font-size: 20px;
+    }
+
+    .online-orders--workspace
+    .online-orders__stats {
+        display: none;
+    }
+
+    .online-orders--workspace
+    .online-orders__subtitle {
+        display: none;
+    }
+
+    .online-orders--workspace
+    .online-orders__updated {
+        display: none;
+    }
+
+    .online-orders--workspace
+    .online-orders__refresh {
+        padding: 9px 12px;
+
+        font-size: 11px;
+    }
+
+    .online-orders--workspace
+    .online-orders__tab {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .order-workspace__detail-header,
+    .order-workspace__detail-scroll {
+        padding: 12px;
+    }
+
+    .order-workspace__detail-heading h2 {
+        font-size: 18px;
+    }
+
+    .order-workspace__detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .order-workspace__detail-footer {
+        padding: 10px 12px;
+    }
+
+    .order-workspace__detail-footer
+    .online-order__button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #root:has(> .page .online-orders--workspace)
+    > .order-monitor {
+        margin: 0 10px 8px;
+        padding: 8px;
+
+        gap: 8px;
+
+        font-size: 11px;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .order-monitor
+    .order-monitor__header {
+        font-size: 11px;
+    }
+
+    #root:has(.online-orders--workspace)
+    > .order-monitor
+    .order-monitor__sound {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .order-workspace__list-item,
+    .online-orders--workspace
+    .online-orders__stat {
+        transition: none;
+    }
+}

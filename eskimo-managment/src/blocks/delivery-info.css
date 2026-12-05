@@ -1,0 +1,296 @@
+
+/* =====================================
+   IDENTIFICAÇÃO DO ENTREGADOR
+===================================== */
+
+.delivery-info__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.delivery-info__identity-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.delivery-info__identity-text
+.online-order__courier-name {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+}
+
+.delivery-info__avatar {
+    display: block;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    flex-shrink: 0;
+    border: 1px solid #e3e5e7;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    background-color: #ededee;
+    box-sizing: border-box;
+}
+
+.delivery-info__avatar--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #898e96;
+}
+
+.delivery-info__plate-unavailable {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   PREVISÕES DE COLETA E ENTREGA
+===================================== */
+
+.delivery-info__estimates {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.delivery-info__estimate {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 10px;
+    min-width: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+.delivery-info__estimate span {
+    color: #707070;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.delivery-info__estimate strong {
+    color: #252525;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   STATUS
+===================================== */
+
+.delivery-info__tag--completed {
+    background-color: #e4f6e9;
+    color: #198754;
+}
+
+.delivery-info__tag--review {
+    background-color: #fff1d7;
+    color: #a76500;
+}
+
+/* =====================================
+   HISTÓRICO DA ENTREGA
+===================================== */
+
+.delivery-info__history {
+    padding-top: 14px;
+    border-top: 1px solid #ddd;
+    min-width: 0;
+}
+
+.delivery-info__history summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.delivery-info__history summary::-webkit-details-marker {
+    display: none;
+}
+
+.delivery-info__history summary::after {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    margin-left: auto;
+    margin-right: 4px;
+    border-right: 2px solid #777;
+    border-bottom: 2px solid #777;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.delivery-info__history[open] summary::after {
+    transform: rotate(225deg);
+}
+
+.delivery-info__history summary:focus-visible {
+    outline: 2px solid #ed3136;
+    outline-offset: 5px;
+    border-radius: 3px;
+}
+
+.delivery-info__history-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    padding: 3px 6px;
+    border-radius: 20px;
+    background-color: #e6e8eb;
+    color: #555;
+    font-size: 11px;
+    box-sizing: border-box;
+}
+
+.delivery-info__history-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #ddd;
+}
+
+.delivery-info__history-empty strong {
+    font-size: 13px;
+    color: #444;
+}
+
+/* =====================================
+   LINHA DO TEMPO
+===================================== */
+
+.delivery-info__timeline {
+    list-style: none;
+    margin: 16px 0;
+    padding: 0;
+}
+
+.delivery-info__timeline-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 18px;
+    min-width: 0;
+}
+
+.delivery-info__timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.delivery-info__timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: -4px;
+    left: 6px;
+    width: 2px;
+    background-color: #d7dce2;
+}
+
+.delivery-info__timeline-marker {
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    margin-top: 3px;
+    border: 3px solid #c8dcff;
+    border-radius: 50%;
+    background-color: #3773d5;
+    box-sizing: border-box;
+}
+
+.delivery-info__timeline-marker--completed {
+    background-color: #198754;
+    border-color: #c5e8d4;
+}
+
+.delivery-info__timeline-marker--error {
+    background-color: #b42318;
+    border-color: #f6ceca;
+}
+
+.delivery-info__timeline-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.delivery-info__timeline-content strong {
+    color: #333;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.delivery-info__timeline-content time {
+    color: #777;
+    font-size: 11px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 420px) {
+    .delivery-info__avatar {
+        width: 54px;
+        height: 54px;
+        min-width: 54px;
+    }
+
+    .delivery-info__identity {
+        gap: 10px;
+    }
+
+    .delivery-info__estimates {
+        gap: 6px;
+    }
+
+    .delivery-info__estimate {
+        padding: 10px 8px;
+    }
+
+    .delivery-info__estimate strong {
+        font-size: 13px;
+    }
+
+    .delivery-info__identity-text
+    .online-order__courier-name {
+        font-size: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .delivery-info__history summary::after {
+        transition: none;
+    }
+}

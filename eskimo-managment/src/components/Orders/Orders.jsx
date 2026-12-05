@@ -1,9 +1,12 @@
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import api from "../../utils/api"
 
 import { useOrderMonitor } from "./OrderMonitor"
+
+import DeliveryInfo from "./DeliveryInfo"
+
 
 // =====================================
 // STATUS
@@ -25,16 +28,6 @@ const paymentLabels = {
     partially_refunded: "Parcialmente estornado",
     refunded: "Estornado",
     needs_review: "Pagamento em análise"
-}
-
-const deliveryLabels = {
-    pending: "Procurando entregador",
-    pickup: "Entregador a caminho da loja",
-    pickup_complete: "Produtos coletados",
-    dropoff: "A caminho do cliente",
-    delivered: "Entregue",
-    canceled: "Entrega cancelada",
-    returned: "Entrega devolvida"
 }
 
 const packageSizes = [
@@ -69,7 +62,7 @@ function formatDate(value) {
 }
 
 function formatTime(value) {
-    if (!value) return "Não informada"
+    if (!value) return "—"
 
     const date = new Date(value)
 
@@ -78,34 +71,25 @@ function formatTime(value) {
             hour: "2-digit",
             minute: "2-digit"
         })
-        : "Não informada"
+        : "—"
 }
 
-function getTrackingUrl(value) {
-    if (!value) return null
+function getOrderNumber(order) {
+    return String(order._id)
+        .slice(-6)
+        .toUpperCase()
+}
 
-    try {
-        const url = new URL(value)
-
-        const allowed = [
-            "uber.com",
-            "ubereats.com"
-        ].some(domain =>
-            url.hostname === domain ||
-            url.hostname.endsWith(`.${domain}`)
-        )
-
-        return url.protocol === "https:" && allowed
-            ? value
-            : null
-
-    } catch {
-        return null
-    }
+function getItemCount(order) {
+    return (order.items || []).reduce(
+        (total, item) =>
+            total + Number(item.quantity || 0),
+        0
+    )
 }
 
 // =====================================
-// DESCRIÇÕES DE PENDÊNCIAS
+// DESCRIÇÃO DE PENDÊNCIAS
 // =====================================
 
 function getReviewDescription(order) {
@@ -125,7 +109,7 @@ function getReviewDescription(order) {
     }
 
     if (order.deliveryStatus === "quote_review") {
-        return "O valor da cotação de entrega foi alterado."
+        return "A cotação de entrega precisa ser verificada."
     }
 
     const reason =
@@ -163,194 +147,100 @@ function getReviewDescription(order) {
 }
 
 // =====================================
-// IDENTIFICAÇÃO DO ENTREGADOR
+// STATUS DO PEDIDO
 // =====================================
 
-function CourierInfo({ delivery }) {
-    const terminal = [
-        "delivered",
-        "canceled",
-        "returned"
-    ].includes(delivery.providerStatus)
-
-    const courier =
-        terminal
-            ? delivery.lastCourier
-            : delivery.courier
-
-    if (!courier) {
-        return (
-            <p className="online-order__notice">
-                {terminal
-                    ? "Identificação do entregador indisponível."
-                    : "Aguardando informações do entregador."}
-            </p>
-        )
-    }
-
-    const vehicle = [
-        courier.vehicleMake,
-        courier.vehicleModel
-    ].filter(Boolean).join(" ")
-
+function OrderStatus({ order, review = false }) {
     return (
-        <div className="online-order__courier">
-            <p className="online-order__courier-label">
-                {terminal
-                    ? "Último entregador registrado"
-                    : "Entregador designado"}
-            </p>
-
-            <strong className="online-order__courier-name">
-                {courier.name || "Nome não informado"}
-            </strong>
-
-            <div className="online-order__vehicle-grid">
-                <div>
-                    <span>Veículo</span>
-                    <strong>
-                        {vehicle || "Não informado"}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Tipo</span>
-                    <strong>
-                        {courier.vehicleType || "Não informado"}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Cor</span>
-                    <strong>
-                        {courier.vehicleColor || "Não informada"}
-                    </strong>
-                </div>
-
-                <div>
-                    <span>Placa informada</span>
-                    <strong className="online-order__plate">
-                        {courier.vehicleLicensePlate ||
-                            "Não informada"}
-                    </strong>
-                </div>
-            </div>
-
-            {!terminal && (
-                <p className="online-order__notice">
-                    Confira a identificação e o número do
-                    pedido antes de entregar os produtos.
-                </p>
-            )}
-
-            {courier.observedAt && (
-                <p className="online-order__small">
-                    Identificação atualizada em{" "}
-                    {formatDate(courier.observedAt)}
-                </p>
-            )}
-        </div>
+        <span
+            className={
+                "online-order__status " +
+                (
+                    review
+                        ? "order-workspace__status--review"
+                        : `online-order__status--${order.status}`
+                )
+            }
+        >
+            {review
+                ? "Em análise"
+                : statusLabels[order.status] ||
+                    order.status}
+        </span>
     )
 }
 
 // =====================================
-// INFORMAÇÕES DA ENTREGA
+// ITEM DA LISTA DE PEDIDOS
 // =====================================
 
-function DeliveryInfo({ delivery }) {
-    const trackingUrl =
-        getTrackingUrl(delivery.trackingUrl)
-
-    const terminal = [
-        "delivered",
-        "canceled",
-        "returned"
-    ].includes(delivery.providerStatus)
-
-    const collected = [
-        "pickup_complete",
-        "dropoff"
-    ].includes(delivery.providerStatus)
-
-    const status =
-        delivery.status === "needs_review" ||
-        delivery.dispatchStalled
-            ? "Entrega em verificação"
-            : delivery.status === "dispatching"
-                ? "Confirmando contratação"
-                : deliveryLabels[delivery.providerStatus] ||
-                    "Aguardando informações"
+function OrderListItem({
+    order,
+    selected,
+    onSelect,
+    review
+}) {
+    const itemCount =
+        getItemCount(order)
 
     return (
-        <section className="online-order__delivery">
-            <div className="online-order__delivery-header">
-                <h3>Uber Direct</h3>
+        <button
+            type="button"
+            className={
+                "order-workspace__list-item" +
+                (
+                    selected
+                        ? " order-workspace__list-item--selected"
+                        : ""
+                )
+            }
+            aria-pressed={selected}
+            onClick={() => onSelect(order._id)}
+        >
+            <div className="order-workspace__list-top">
+                <strong>
+                    #{getOrderNumber(order)}
+                </strong>
 
-                <span className="online-order__delivery-tag">
-                    {status}
+                <time dateTime={order.createdAt}>
+                    {formatTime(order.createdAt)}
+                </time>
+            </div>
+
+            <span className="order-workspace__list-customer">
+                {order.customer?.name ||
+                    "Cliente não identificado"}
+            </span>
+
+            <OrderStatus
+                order={order}
+                review={review}
+            />
+
+            <div className="order-workspace__list-bottom">
+                <span>
+                    {itemCount}{" "}
+                    {itemCount === 1
+                        ? "unidade"
+                        : "unidades"}
                 </span>
+
+                <strong>
+                    {formatMoney(order.total)}
+                </strong>
             </div>
-
-            {!terminal && (
-                <>
-                    {delivery.courierImminent && (
-                        <div className="online-order__arrival">
-                            {delivery.providerStatus === "pickup"
-                                ? "Entregador próximo à loja"
-                                : collected
-                                    ? "Entregador próximo ao destino"
-                                    : "Entregador próximo ao ponto de atendimento"}
-                        </div>
-                    )}
-
-                    <div className="online-order__eta">
-                        <span>
-                            {collected
-                                ? "Previsão de entrega"
-                                : "Previsão de coleta"}
-                        </span>
-
-                        <strong>
-                            {formatTime(
-                                collected
-                                    ? delivery.dropoffEta
-                                    : delivery.pickupEta
-                            )}
-                        </strong>
-                    </div>
-                </>
-            )}
-
-            <CourierInfo delivery={delivery} />
-
-            {trackingUrl && !terminal && (
-                <a
-                    className="online-order__tracking"
-                    href={trackingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    Acompanhar entrega
-                </a>
-            )}
-
-            {delivery.lastSyncedAt && (
-                <p className="online-order__small">
-                    Última consulta à Uber:{" "}
-                    {formatDate(delivery.lastSyncedAt)}
-                </p>
-            )}
-        </section>
+        </button>
     )
 }
 
 // =====================================
-// CARD DO PEDIDO
+// PAINEL DE DETALHES
 // =====================================
 
-function OrderCard({
+function OrderDetails({
     order,
     onAction,
+    onBack,
     busyId,
     canPrepare,
     canDispatch,
@@ -402,6 +292,10 @@ function OrderCard({
             delivery.dispatchStalled
         )
 
+    // =====================================
+    // SOLICITAR ENTREGADOR
+    // =====================================
+
     function handleRequestDelivery() {
         if (
             !canRequestDelivery ||
@@ -425,8 +319,13 @@ function OrderCard({
         }
     }
 
+    // =====================================
+    // RECUPERAÇÃO ADMINISTRATIVA
+    // =====================================
+
     function handleRecoverDelivery() {
-        const id = recoveryId.trim()
+        const id =
+            recoveryId.trim()
 
         if (
             !canRecoverDelivery ||
@@ -436,336 +335,458 @@ function OrderCard({
             return
         }
 
-        onAction(order._id, "recover", id)
+        onAction(
+            order._id,
+            "recover",
+            id
+        )
     }
 
     return (
-        <article
-            className={
-                "online-order" +
-                (review ? " online-order--review" : "")
-            }
-        >
-            <header className="online-order__header">
-                <div>
-                    <span className="online-order__number">
-                        Pedido #{order._id.slice(-6).toUpperCase()}
-                    </span>
+        <article className="order-workspace__detail-card">
 
-                    <p className="online-order__date">
-                        {formatDate(order.createdAt)}
-                    </p>
-                </div>
+            {/* CABEÇALHO FIXO DOS DETALHES */}
 
-                <span
-                    className={
-                        `online-order__status online-order__status--${order.status}`
-                    }
-                >
-                    {statusLabels[order.status] ||
-                        order.status}
-                </span>
-            </header>
+            <header className="order-workspace__detail-header">
 
-            <div
-                className={
-                    "online-order__payment" +
-                    (
-                        order.paymentStatus !== "paid"
-                            ? " online-order__payment--review"
-                            : ""
-                    )
-                }
-            >
-                {paymentLabels[order.paymentStatus] ||
-                    order.paymentStatus}
-            </div>
-
-            {review && (
-                <div className="online-order__warning">
-                    <strong>Atenção necessária</strong>
-
-                    <p>
-                        {getReviewDescription(order)}
-                    </p>
-
-                    {order.deliveryStatus === "quote_review" &&
-                        order.latestDeliveryFee !== null && (
-                            <>
-                                <p>
-                                    Frete pago pelo cliente:{" "}
-                                    {formatMoney(order.deliveryFee)}
-                                </p>
-
-                                <p>
-                                    Nova cotação:{" "}
-                                    {formatMoney(
-                                        order.latestDeliveryFee
-                                    )}
-                                </p>
-                            </>
-                        )}
-                </div>
-            )}
-
-            {/* CLIENTE */}
-
-            <section className="online-order__section">
-                <h3>Cliente</h3>
-
-                <strong>
-                    {order.customer?.name || "Não informado"}
-                </strong>
-
-                <p>
-                    {order.customer?.phone ||
-                        "Telefone não informado"}
-                </p>
-            </section>
-
-            {/* ENDEREÇO */}
-
-            <section className="online-order__section">
-                <h3>Endereço de entrega</h3>
-
-                <p>
-                    {address.street}, {address.number}
-                    {address.complement
-                        ? ` - ${address.complement}`
-                        : ""}
-                </p>
-
-                <p>
-                    {address.neighborhood} -{" "}
-                    {address.city}/{address.state}
-                </p>
-
-                <p>
-                    CEP: {address.zipCode}
-                </p>
-
-                {address.reference && (
-                    <p>
-                        Referência: {address.reference}
-                    </p>
-                )}
-            </section>
-
-            {/* PRODUTOS */}
-
-            <section className="online-order__section">
-                <h3>Produtos</h3>
-
-                <div className="online-order__items">
-                    {(order.items || []).map((item, index) => (
-                        <div
-                            key={item._id || index}
-                            className="online-order__item"
-                        >
-                            <div>
-                                <strong>
-                                    {item.quantity}x {item.name}
-                                </strong>
-
-                                {item.category && (
-                                    <p className="online-order__category">
-                                        {item.category}
-                                    </p>
-                                )}
-                            </div>
-
-                            <span>
-                                {formatMoney(item.subtotal)}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            {/* VALORES */}
-
-            <div className="online-order__totals">
-                <div className="online-order__total-row">
-                    <span>Subtotal</span>
-                    <span>
-                        {formatMoney(order.subtotal)}
-                    </span>
-                </div>
-
-                <div className="online-order__total-row">
-                    <span>Taxa de serviço</span>
-                    <span>
-                        {formatMoney(order.serviceFee)}
-                    </span>
-                </div>
-
-                <div className="online-order__total-row">
-                    <span>Entrega</span>
-                    <span>
-                        {formatMoney(order.deliveryFee)}
-                    </span>
-                </div>
-
-                <div className="online-order__total-row online-order__total-row--final">
-                    <strong>Total</strong>
-
-                    <strong>
-                        {formatMoney(order.total)}
-                    </strong>
-                </div>
-            </div>
-
-            {/* IDENTIFICAÇÃO DO ENTREGADOR */}
-
-            {delivery && (
-                <DeliveryInfo delivery={delivery} />
-            )}
-
-            {/* INICIAR PREPARAÇÃO */}
-
-            {canStartPreparation && (
                 <button
                     type="button"
-                    className="online-order__button"
-                    disabled={busy}
-                    onClick={() =>
-                        onAction(order._id, "prepare")
+                    className="order-workspace__back"
+                    onClick={onBack}
+                >
+                    ← Voltar aos pedidos
+                </button>
+
+                <div className="order-workspace__detail-heading">
+                    <div>
+                        <h2>
+                            Pedido #{getOrderNumber(order)}
+                        </h2>
+
+                        <p className="online-order__date">
+                            {formatDate(order.createdAt)}
+                        </p>
+                    </div>
+
+                    <OrderStatus
+                        order={order}
+                        review={review}
+                    />
+                </div>
+
+                <div
+                    className={
+                        "online-order__payment" +
+                        (
+                            order.paymentStatus !== "paid"
+                                ? " online-order__payment--review"
+                                : ""
+                        )
                     }
                 >
-                    {currentBusy
-                        ? "Atualizando..."
-                        : "Iniciar preparação"}
-                </button>
-            )}
+                    {paymentLabels[order.paymentStatus] ||
+                        order.paymentStatus}
+                </div>
+            </header>
 
-            {/* SOLICITAR ENTREGADOR */}
+            {/* ÁREA DE ROLAGEM DOS DETALHES */}
 
-            {canRequestDelivery && (
-                <div className="online-order__dispatch">
-                    <label htmlFor={`package-${order._id}`}>
-                        Tamanho da embalagem
-                    </label>
+            <div className="order-workspace__detail-scroll">
 
-                    <select
-                        id={`package-${order._id}`}
-                        value={packageSize}
-                        disabled={busy}
-                        onChange={event =>
-                            setPackageSize(event.target.value)
-                        }
-                    >
-                        <option value="">
-                            Selecione o tamanho
-                        </option>
+                {review && (
+                    <div className="online-order__warning">
+                        <strong>
+                            Atenção necessária
+                        </strong>
 
-                        {packageSizes.map(size => (
-                            <option
-                                key={size.value}
-                                value={size.value}
+                        <p>
+                            {getReviewDescription(order)}
+                        </p>
+
+                        {order.deliveryStatus === "quote_review" &&
+                            order.latestDeliveryFee != null && (
+                                <>
+                                    <p>
+                                        Frete pago pelo cliente:{" "}
+                                        {formatMoney(order.deliveryFee)}
+                                    </p>
+
+                                    <p>
+                                        Nova cotação:{" "}
+                                        {formatMoney(
+                                            order.latestDeliveryFee
+                                        )}
+                                    </p>
+                                </>
+                            )}
+                    </div>
+                )}
+
+                <div className="order-workspace__detail-grid">
+
+                    {/* COLUNA DE DADOS DO PEDIDO */}
+
+                    <div className="order-workspace__detail-column">
+
+                        {/* CLIENTE */}
+
+                        <section className="order-workspace__section online-order__section">
+                            <h3>Cliente</h3>
+
+                            <strong>
+                                {order.customer?.name ||
+                                    "Não informado"}
+                            </strong>
+
+                            <p>
+                                {order.customer?.phone ||
+                                    "Telefone não informado"}
+                            </p>
+                        </section>
+
+                        {/* ENDEREÇO */}
+
+                        <section className="order-workspace__section online-order__section">
+                            <h3>
+                                {order.fulfillmentMethod === "pickup"
+                                    ? "Forma de recebimento"
+                                    : "Endereço de entrega"}
+                            </h3>
+
+                            {order.fulfillmentMethod === "pickup" ? (
+                                <p>Retirada na loja</p>
+                            ) : (
+                                <>
+                                    <p>
+                                        {address.street}, {address.number}
+
+                                        {address.complement
+                                            ? ` - ${address.complement}`
+                                            : ""}
+                                    </p>
+
+                                    <p>
+                                        {address.neighborhood} -{" "}
+                                        {address.city}/{address.state}
+                                    </p>
+
+                                    <p>
+                                        CEP: {address.zipCode}
+                                    </p>
+
+                                    {address.reference && (
+                                        <p>
+                                            Referência: {address.reference}
+                                        </p>
+                                    )}
+                                </>
+                            )}
+                        </section>
+
+                        {/* PRODUTOS */}
+
+                        <section className="order-workspace__section online-order__section">
+                            <div className="order-workspace__section-heading">
+                                <h3>Produtos do pedido</h3>
+
+                                <span>
+                                    {getItemCount(order)} un.
+                                </span>
+                            </div>
+
+                            <div className="online-order__items">
+                                {(order.items || []).map(
+                                    (item, index) => (
+                                        <div
+                                            key={item._id || index}
+                                            className="order-workspace__product online-order__item"
+                                        >
+                                            <div className="order-workspace__product-quantity">
+                                                {item.quantity}x
+                                            </div>
+
+                                            <div className="order-workspace__product-name">
+                                                <strong>
+                                                    {item.name}
+                                                </strong>
+
+                                                {item.category && (
+                                                    <p className="online-order__category">
+                                                        {item.category}
+                                                    </p>
+                                                )}
+
+                                                <p className="order-workspace__unit-price">
+                                                    {formatMoney(item.unitPrice)}
+                                                    {" / un."}
+                                                </p>
+                                            </div>
+
+                                            <strong>
+                                                {formatMoney(
+                                                    item.subtotal
+                                                )}
+                                            </strong>
+                                        </div>
+                                    )
+                                )}
+                            </div>
+                        </section>
+                    </div>
+
+                    {/* COLUNA FINANCEIRA E DE ENTREGA */}
+
+                    <div className="order-workspace__detail-column">
+
+                        <section className="order-workspace__section">
+                            <h3>
+                                Resumo financeiro
+                            </h3>
+
+                            <div className="online-order__totals">
+                                <div className="online-order__total-row">
+                                    <span>Subtotal</span>
+
+                                    <span>
+                                        {formatMoney(order.subtotal)}
+                                    </span>
+                                </div>
+
+                                <div className="online-order__total-row">
+                                    <span>Taxa de serviço</span>
+
+                                    <span>
+                                        {formatMoney(order.serviceFee)}
+                                    </span>
+                                </div>
+
+                                <div className="online-order__total-row">
+                                    <span>Entrega</span>
+
+                                    <span>
+                                        {formatMoney(order.deliveryFee)}
+                                    </span>
+                                </div>
+
+                                <div className="online-order__total-row online-order__total-row--final">
+                                    <strong>Total</strong>
+
+                                    <strong>
+                                        {formatMoney(order.total)}
+                                    </strong>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* INFORMAÇÕES UBER DIRECT */}
+
+                        {delivery && (
+                            <DeliveryInfo
+                                delivery={delivery}
+                            />
+                        )}
+
+                        {/* SOLICITAÇÃO DE ENTREGADOR */}
+
+                        {canRequestDelivery && (
+                            <section className="order-workspace__section online-order__dispatch">
+                                <h3>Solicitar entrega</h3>
+
+                                <label htmlFor={`package-${order._id}`}>
+                                    Tamanho da embalagem
+                                </label>
+
+                                <select
+                                    id={`package-${order._id}`}
+                                    value={packageSize}
+                                    disabled={busy}
+                                    onChange={event =>
+                                        setPackageSize(
+                                            event.target.value
+                                        )
+                                    }
+                                >
+                                    <option value="">
+                                        Selecione o tamanho
+                                    </option>
+
+                                    {packageSizes.map(size => (
+                                        <option
+                                            key={size.value}
+                                            value={size.value}
+                                        >
+                                            {size.label}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                <button
+                                    type="button"
+                                    className="online-order__button"
+                                    disabled={busy || !packageSize}
+                                    onClick={handleRequestDelivery}
+                                >
+                                    {currentBusy
+                                        ? "Solicitando..."
+                                        : "Solicitar entregador"}
+                                </button>
+
+                                <p className="online-order__notice">
+                                    Solicite a coleta somente quando
+                                    os produtos estiverem prontos.
+                                </p>
+                            </section>
+                        )}
+
+                        {!review &&
+                            order.status === "preparing" &&
+                            !delivery &&
+                            !canRequestDelivery && (
+                                <p className="online-order__notice">
+                                    Pedido em preparação.
+                                    Solicitação de entrega indisponível.
+                                </p>
+                            )}
+
+                        {/* ATUALIZAR ENTREGA */}
+
+                        {canRefreshDelivery && (
+                            <button
+                                type="button"
+                                className="online-order__secondary"
+                                disabled={busy}
+                                onClick={() =>
+                                    onAction(
+                                        order._id,
+                                        "refresh"
+                                    )
+                                }
                             >
-                                {size.label}
-                            </option>
-                        ))}
-                    </select>
+                                {currentBusy
+                                    ? "Consultando..."
+                                    : "Atualizar situação da entrega"}
+                            </button>
+                        )}
 
+                        {/* RECUPERAÇÃO ADMINISTRATIVA */}
+
+                        {canRecoverDelivery && (
+                            <section className="online-order__recovery">
+                                <strong>
+                                    Recuperação administrativa
+                                </strong>
+
+                                <p>
+                                    Localize o identificador da entrega
+                                    no painel da Uber Direct.
+                                    Não solicite uma nova entrega.
+                                </p>
+
+                                <label htmlFor={`recovery-${order._id}`}>
+                                    Identificador Uber
+                                </label>
+
+                                <input
+                                    id={`recovery-${order._id}`}
+                                    type="text"
+                                    placeholder="del_..."
+                                    value={recoveryId}
+                                    maxLength={200}
+                                    disabled={busy}
+                                    onChange={event =>
+                                        setRecoveryId(
+                                            event.target.value
+                                        )
+                                    }
+                                />
+
+                                <button
+                                    type="button"
+                                    className="online-order__secondary"
+                                    disabled={
+                                        busy ||
+                                        !/^del_[a-zA-Z0-9_-]+$/.test(
+                                            recoveryId.trim()
+                                        )
+                                    }
+                                    onClick={handleRecoverDelivery}
+                                >
+                                    Recuperar entrega
+                                </button>
+                            </section>
+                        )}
+
+                        {review && (
+                            <p className="online-order__notice">
+                                Resolva a pendência antes de
+                                prosseguir com o atendimento.
+                            </p>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* AÇÃO PRINCIPAL FIXA NO RODAPÉ */}
+
+            {canStartPreparation && (
+                <footer className="order-workspace__detail-footer">
                     <button
                         type="button"
                         className="online-order__button"
-                        disabled={busy || !packageSize}
-                        onClick={handleRequestDelivery}
-                    >
-                        {currentBusy
-                            ? "Solicitando..."
-                            : "Solicitar entregador"}
-                    </button>
-
-                    <p className="online-order__notice">
-                        Solicite a coleta somente quando
-                        os produtos estiverem prontos.
-                    </p>
-                </div>
-            )}
-
-            {!review &&
-                order.status === "preparing" &&
-                !delivery &&
-                !canRequestDelivery && (
-                    <p className="online-order__notice">
-                        Pedido em preparação.
-                        Solicitação de entrega indisponível.
-                    </p>
-                )}
-
-            {/* ATUALIZAR ENTREGA */}
-
-            {canRefreshDelivery && (
-                <button
-                    type="button"
-                    className="online-order__secondary"
-                    disabled={busy}
-                    onClick={() =>
-                        onAction(order._id, "refresh")
-                    }
-                >
-                    {currentBusy
-                        ? "Consultando..."
-                        : "Atualizar situação da entrega"}
-                </button>
-            )}
-
-            {/* RECUPERAÇÃO ADMINISTRATIVA */}
-
-            {canRecoverDelivery && (
-                <div className="online-order__recovery">
-                    <strong>
-                        Recuperação administrativa
-                    </strong>
-
-                    <p>
-                        Localize o identificador da entrega
-                        no painel da Uber Direct.
-                        Não solicite uma nova entrega.
-                    </p>
-
-                    <label htmlFor={`recovery-${order._id}`}>
-                        Identificador Uber
-                    </label>
-
-                    <input
-                        id={`recovery-${order._id}`}
-                        type="text"
-                        placeholder="del_..."
-                        value={recoveryId}
-                        maxLength={200}
                         disabled={busy}
-                        onChange={event =>
-                            setRecoveryId(event.target.value)
-                        }
-                    />
-
-                    <button
-                        type="button"
-                        className="online-order__secondary"
-                        disabled={
-                            busy ||
-                            !/^del_[a-zA-Z0-9_-]+$/.test(
-                                recoveryId.trim()
+                        onClick={() =>
+                            onAction(
+                                order._id,
+                                "prepare"
                             )
                         }
-                        onClick={handleRecoverDelivery}
                     >
-                        Recuperar entrega
+                        {currentBusy
+                            ? "Atualizando..."
+                            : "Iniciar preparação"}
                     </button>
-                </div>
-            )}
-
-            {review && (
-                <p className="online-order__notice">
-                    Resolva a pendência antes de
-                    prosseguir com o atendimento.
-                </p>
+                </footer>
             )}
         </article>
+    )
+}
+
+// =====================================
+// ESTADO VAZIO
+// =====================================
+
+function EmptyDetails() {
+    return (
+        <div className="order-workspace__detail-empty">
+            <svg
+                width="60"
+                height="60"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <rect
+                    x="5"
+                    y="3"
+                    width="14"
+                    height="18"
+                    rx="2"
+                />
+
+                <path d="M9 8h6M9 12h6M9 16h4" />
+            </svg>
+
+            <h3>Nenhum pedido selecionado</h3>
+
+            <p>
+                Selecione um pedido na lista para
+                visualizar todas as informações.
+            </p>
+        </div>
     )
 }
 
@@ -774,8 +795,6 @@ function OrderCard({
 // =====================================
 
 export default function Orders() {
-    // Dados compartilhados pelo monitor global.
-
     const {
         data,
         loading,
@@ -785,138 +804,47 @@ export default function Orders() {
         refresh
     } = useOrderMonitor()
 
-    const orders = data.orders
-    const reviewOrders = data.reviewOrders
+    const orders =
+        data.orders || []
 
-    const store = data.store
+    const reviewOrders =
+        data.reviewOrders || []
+
+    const store =
+        data.store
 
     const canPrepare =
-        !error && data.canPrepare === true
+        !error &&
+        data.canPrepare === true
 
     const canDispatch =
-        !error && data.canDispatch === true
+        !error &&
+        data.canDispatch === true
 
     const canRecover =
-        !error && data.canRecover === true
+        !error &&
+        data.canRecover === true
 
-    const [busyId, setBusyId] = useState("")
-    const [actionError, setActionError] = useState("")
+    const [busyId, setBusyId] =
+        useState("")
+
+    const [actionError, setActionError] =
+        useState("")
 
     const [selectedTab, setSelectedTab] =
         useState("confirmed")
 
-    const actionRef = useRef(false)
+    const [selectedOrderId, setSelectedOrderId] =
+        useState("")
+
+    const [mobileDetailOpen, setMobileDetailOpen] =
+        useState(false)
+
+    const actionRef =
+        useRef(false)
 
     // =====================================
-    // EXECUTAR AÇÃO
-    // =====================================
-
-    async function handleOrderAction(
-        orderId,
-        action,
-        value
-    ) {
-        if (actionRef.current || error) return
-
-        if (
-            action === "prepare" &&
-            !canPrepare
-        ) {
-            return
-        }
-
-        if (
-            ["dispatch", "refresh"].includes(action) &&
-            !canDispatch
-        ) {
-            return
-        }
-
-        if (
-            action === "recover" &&
-            !canRecover
-        ) {
-            return
-        }
-
-        actionRef.current = true
-
-        setBusyId(orderId)
-        setActionError("")
-
-        try {
-            let response
-
-            switch (action) {
-                case "prepare":
-                    response =
-                        await api.prepareOnlineOrder(orderId)
-
-                    if (response?.status !== "preparing") {
-                        throw new Error(
-                            "Resposta de preparação inválida."
-                        )
-                    }
-
-                    break
-
-                case "dispatch":
-                    response =
-                        await api.requestOnlineDelivery(
-                            orderId,
-                            value
-                        )
-                    break
-
-                case "refresh":
-                    response =
-                        await api.refreshOnlineDelivery(
-                            orderId
-                        )
-                    break
-
-                case "recover":
-                    response =
-                        await api.recoverOnlineDelivery(
-                            orderId,
-                            value
-                        )
-                    break
-
-                default:
-                    throw new Error("Operação inválida.")
-            }
-
-            if (response?.orderId !== orderId) {
-                throw new Error(
-                    "Resposta incompatível com o pedido."
-                )
-            }
-
-            if (action === "prepare") {
-                setSelectedTab("preparing")
-            }
-
-        } catch (error) {
-            setActionError(
-                error.message ||
-                "Não foi possível concluir a operação."
-            )
-
-        } finally {
-            // Forçar uma consulta atualizada após
-            // qualquer operação, mesmo em caso de erro.
-
-            await refresh(true)
-
-            actionRef.current = false
-
-            setBusyId("")
-        }
-    }
-
-    // =====================================
-    // FILTRAR PEDIDOS
+    // SEPARAR PEDIDOS POR STATUS
     // =====================================
 
     const confirmedOrders = orders.filter(
@@ -963,40 +891,227 @@ export default function Orders() {
         }
     ]
 
-    const visibleOrders =
+    const activeTab =
         tabs.find(
             tab => tab.id === selectedTab
-        )?.orders || []
+        )
+
+    const visibleOrders =
+        activeTab?.orders || []
+
+    const selectedOrder =
+        visibleOrders.find(
+            order =>
+                order._id === selectedOrderId
+        ) ||
+        visibleOrders[0] ||
+        null
+
+    const effectiveOrderId =
+        selectedOrder?._id || ""
+
+    // Manter a seleção mesmo quando a lista
+    // for atualizada pelo monitor.
+
+    useEffect(() => {
+        if (
+            selectedOrderId !== effectiveOrderId &&
+            !busyId
+        ) {
+            setSelectedOrderId(
+                effectiveOrderId
+            )
+        }
+
+        if (!effectiveOrderId && !busyId) {
+            setMobileDetailOpen(false)
+        }
+    }, [
+        selectedOrderId,
+        effectiveOrderId,
+        busyId
+    ])
+
+    // =====================================
+    // INDICADORES
+    // =====================================
 
     const stats = [
         {
             label: "Novos pedidos",
             value: confirmedOrders.length,
-            type: "new"
+            type: "new",
+            tab: "confirmed"
         },
         {
             label: "Em preparação",
             value: preparingOrders.length,
-            type: "preparing"
+            type: "preparing",
+            tab: "preparing"
         },
         {
             label: "Em entrega",
             value: deliveryOrders.length,
-            type: "delivery"
+            type: "delivery",
+            tab: "out_for_delivery"
         },
         {
             label: "Em análise",
             value: reviewOrders.length,
-            type: "review"
+            type: "review",
+            tab: "review"
         }
     ]
+
+    // =====================================
+    // SELEÇÃO
+    // =====================================
+
+    function handleSelectTab(tabId) {
+        setSelectedTab(tabId)
+        setSelectedOrderId("")
+        setMobileDetailOpen(false)
+        setActionError("")
+    }
+
+    function handleSelectOrder(orderId) {
+        setSelectedOrderId(orderId)
+        setMobileDetailOpen(true)
+        setActionError("")
+    }
+
+    // =====================================
+    // EXECUTAR AÇÕES
+    // =====================================
+
+    async function handleOrderAction(
+        orderId,
+        action,
+        value
+    ) {
+        if (
+            actionRef.current ||
+            error
+        ) {
+            return
+        }
+
+        if (
+            action === "prepare" &&
+            !canPrepare
+        ) {
+            return
+        }
+
+        if (
+            ["dispatch", "refresh"].includes(action) &&
+            !canDispatch
+        ) {
+            return
+        }
+
+        if (
+            action === "recover" &&
+            !canRecover
+        ) {
+            return
+        }
+
+        actionRef.current = true
+
+        setBusyId(orderId)
+        setActionError("")
+
+        try {
+            let response
+
+            switch (action) {
+                case "prepare":
+                    response =
+                        await api.prepareOnlineOrder(
+                            orderId
+                        )
+
+                    if (
+                        response?.status !== "preparing"
+                    ) {
+                        throw new Error(
+                            "Resposta de preparação inválida."
+                        )
+                    }
+
+                    break
+
+                case "dispatch":
+                    response =
+                        await api.requestOnlineDelivery(
+                            orderId,
+                            value
+                        )
+
+                    break
+
+                case "refresh":
+                    response =
+                        await api.refreshOnlineDelivery(
+                            orderId
+                        )
+
+                    break
+
+                case "recover":
+                    response =
+                        await api.recoverOnlineDelivery(
+                            orderId,
+                            value
+                        )
+
+                    break
+
+                default:
+                    throw new Error(
+                        "Operação inválida."
+                    )
+            }
+
+            if (
+                response?.orderId !== orderId
+            ) {
+                throw new Error(
+                    "Resposta incompatível com o pedido."
+                )
+            }
+
+            if (action === "prepare") {
+                setSelectedTab("preparing")
+                setSelectedOrderId(orderId)
+            }
+
+        } catch (error) {
+            setActionError(
+                error.message ||
+                "Não foi possível concluir a operação."
+            )
+
+        } finally {
+            try {
+                await refresh(true)
+            } finally {
+                actionRef.current = false
+                setBusyId("")
+            }
+        }
+    }
 
     // =====================================
     // RENDERIZAÇÃO
     // =====================================
 
     return (
-        <section className="online-orders">
+        <section className="online-orders online-orders--workspace">
+
+            {/* CABEÇALHO */}
+
             <header className="online-orders__header">
                 <div>
                     <h1 className="online-orders__title">
@@ -1004,7 +1119,8 @@ export default function Orders() {
                     </h1>
 
                     <p className="online-orders__subtitle">
-                        {store?.name || "Eskimó"} — Central de atendimento
+                        {store?.name || "Eskimó"}
+                        {" — Central de atendimento"}
                     </p>
                 </div>
 
@@ -1024,50 +1140,55 @@ export default function Orders() {
                 </button>
             </header>
 
-            <div className="online-orders__environment">
-                Ambiente de teste — não realizar entregas reais.
-            </div>
+            {/* AMBIENTE E MONITORAMENTO */}
 
-            {!loading && !error && !canPrepare && (
-                <p className="online-orders__environment">
-                    Operações desativadas.
-                    Apenas consulta disponível.
-                </p>
-            )}
+            <div className="order-workspace__information">
+                <div className="online-orders__environment">
+                    Ambiente de teste — não realizar entregas reais.
 
-            {!loading &&
-                !error &&
-                canPrepare &&
-                !canDispatch && (
-                    <p className="online-orders__environment">
-                        Contratação de entregas desativada.
+                    {!loading && !error && !canPrepare &&
+                        " Apenas consulta disponível."}
+
+                    {!loading && !error && canPrepare &&
+                        !canDispatch &&
+                        " Entregas desativadas."}
+                </div>
+
+                {lastUpdate && (
+                    <p className="online-orders__updated">
+                        Última atualização:{" "}
+                        {lastUpdate.toLocaleTimeString("pt-BR")}
+
+                        {!error &&
+                            " — Monitoramento automático ativo"}
                     </p>
                 )}
-
-            {lastUpdate && (
-                <p className="online-orders__updated">
-                    Última atualização:{" "}
-                    {lastUpdate.toLocaleTimeString("pt-BR")}
-
-                    {!error && " — Monitoramento automático ativo"}
-                </p>
-            )}
+            </div>
 
             {/* INDICADORES */}
 
             <div className="online-orders__stats">
                 {stats.map(stat => (
-                    <div
+                    <button
                         key={stat.type}
+                        type="button"
                         className={
                             `online-orders__stat online-orders__stat--${stat.type}`
+                        }
+                        aria-pressed={
+                            selectedTab === stat.tab
+                        }
+                        disabled={Boolean(busyId)}
+                        onClick={() =>
+                            handleSelectTab(stat.tab)
                         }
                     >
                         <div className="online-orders__stat-container">
                             <span>{stat.label}</span>
+
                             <strong>{stat.value}</strong>
                         </div>
-                    </div>
+                    </button>
                 ))}
             </div>
 
@@ -1092,8 +1213,9 @@ export default function Orders() {
                         aria-pressed={
                             selectedTab === tab.id
                         }
+                        disabled={Boolean(busyId)}
                         onClick={() =>
-                            setSelectedTab(tab.id)
+                            handleSelectTab(tab.id)
                         }
                     >
                         {tab.label}
@@ -1107,12 +1229,6 @@ export default function Orders() {
 
             {/* MENSAGENS */}
 
-            {loading && (
-                <p role="status">
-                    Carregando pedidos...
-                </p>
-            )}
-
             {error && (
                 <p
                     className="online-orders__error"
@@ -1120,11 +1236,9 @@ export default function Orders() {
                 >
                     {error}
 
-                    {" — "}
+                    {" — Dados possivelmente desatualizados. "}
 
-                    Os dados podem estar desatualizados.
-                    As operações foram bloqueadas até
-                    a reconexão.
+                    Operações bloqueadas até a reconexão.
                 </p>
             )}
 
@@ -1137,35 +1251,105 @@ export default function Orders() {
                 </p>
             )}
 
-            {!loading &&
-                !error &&
-                visibleOrders.length === 0 && (
-                    <div className="online-orders__empty">
-                        <h3>
-                            Nenhum pedido nesta seção
-                        </h3>
+            {/* CENTRAL DE PEDIDOS */}
+
+            <div
+                className={
+                    "order-workspace" +
+                    (
+                        mobileDetailOpen &&
+                        selectedOrder
+                            ? " order-workspace--detail-open"
+                            : ""
+                    )
+                }
+            >
+
+                {/* LISTA VERTICAL À ESQUERDA */}
+
+                <aside
+                    className="order-workspace__list-panel"
+                    aria-label="Lista de pedidos"
+                >
+                    <header className="order-workspace__list-header">
+                        <h2>
+                            {activeTab?.label || "Pedidos"}
+                        </h2>
 
                         <p>
-                            Os pedidos aparecerão automaticamente aqui.
+                            {visibleOrders.length}{" "}
+                            {visibleOrders.length === 1
+                                ? "pedido encontrado"
+                                : "pedidos encontrados"}
                         </p>
+                    </header>
+
+                    <div className="order-workspace__list-scroll">
+
+                        {loading && (
+                            <p
+                                className="order-workspace__list-empty"
+                                role="status"
+                            >
+                                Carregando pedidos...
+                            </p>
+                        )}
+
+                        {!loading &&
+                            visibleOrders.length === 0 && (
+                                <p className="order-workspace__list-empty">
+                                    {error
+                                        ? "Não foi possível consultar os pedidos."
+                                        : "Nenhum pedido nesta seção."}
+                                </p>
+                            )}
+
+                        {visibleOrders.map(order => (
+                            <OrderListItem
+                                key={order._id}
+                                order={order}
+                                selected={
+                                    effectiveOrderId === order._id
+                                }
+                                review={
+                                    selectedTab === "review"
+                                }
+                                onSelect={orderId => {
+                                    if (!busyId) {
+                                        handleSelectOrder(orderId)
+                                    }
+                                }}
+                            />
+                        ))}
                     </div>
-                )}
+                </aside>
 
-            {/* LISTA DE PEDIDOS */}
+                {/* PEDIDO DETALHADO À DIREITA */}
 
-            <div className="online-orders__grid">
-                {visibleOrders.map(order => (
-                    <OrderCard
-                        key={order._id}
-                        order={order}
-                        onAction={handleOrderAction}
-                        busyId={busyId}
-                        canPrepare={canPrepare}
-                        canDispatch={canDispatch}
-                        canRecover={canRecover}
-                        review={selectedTab === "review"}
-                    />
-                ))}
+                <main
+                    className="order-workspace__detail-panel"
+                    aria-label="Detalhes do pedido"
+                >
+                    {selectedOrder ? (
+                        <OrderDetails
+                            key={selectedOrder._id}
+                            order={selectedOrder}
+                            busyId={busyId}
+                            canPrepare={canPrepare}
+                            canDispatch={canDispatch}
+                            canRecover={canRecover}
+                            review={
+                                selectedTab === "review"
+                            }
+                            onAction={handleOrderAction}
+                            onBack={() =>
+                                setMobileDetailOpen(false)
+                            }
+                        />
+                    ) : (
+                        <EmptyDetails />
+                    )}
+                </main>
             </div>
         </section>
     )
