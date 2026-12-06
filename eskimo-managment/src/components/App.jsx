@@ -1,6 +1,4 @@
-
 import { useEffect, useState } from "react"
-
 import { Routes, Route } from "react-router-dom"
 
 import Sidebar from "./Sidebar/Sidebar"
@@ -10,32 +8,45 @@ import Orders from "./Orders/Orders"
 import OrderMonitor from "./Orders/OrderMonitor"
 import ProtectedRoute from "./ProtectedRoute/ProtectedRoute"
 import Login from "./Login/Login"
+import Settings from "./Settings/Settings"
+import Cash from "./Cash/Cash"
+import PDV from "./PDV/PDV"
 
 import api from "../utils/api"
+import settingsApi from "../utils/settingsApi"
 
 import CurrentUserContext from "../contexts/CurrentUserContext"
 
+const PAGES = [
+    { path: "/", Component: Dashboard },
+    { path: "/pdv", Component: PDV },
+    { path: "/menu", Component: Menu },
+    { path: "/orders", Component: Orders },
+    { path: "/cash", Component: Cash },
+    { path: "/settings", Component: Settings }
+]
+
 function App() {
     const [isLoggedIn, setIsLoggedIn] = useState(false)
+    const [isAuthChecking, setIsAuthChecking] = useState(true)
+    const [currentUser, setCurrentUser] = useState(null)
 
-    const [isAuthChecking, setIsAuthChecking] =
-        useState(true)
+    const [stores, setStores] = useState([])
+    const [selectedStoreId, setSelectedStoreId] = useState("")
+    const [storesLoading, setStoresLoading] = useState(true)
+    const [storesError, setStoresError] = useState("")
+    const [storesRevision, setStoresRevision] = useState(0)
 
-    const [products, setProducts] = useState([])
-    const [popup, setPopup] = useState(null)
-
-    const [currentUser, setCurrentUser] =
-        useState(null)
+    const [hasCart, setHasCart] = useState(false)
 
     // =====================================
-    // VERIFICAR AUTENTICAÇÃO
+    // AUTENTICAÇÃO
     // =====================================
 
     useEffect(() => {
         let active = true
 
-        const token =
-            localStorage.getItem("jwt")
+        const token = localStorage.getItem("jwt")
 
         if (!token) {
             setIsAuthChecking(false)
@@ -47,9 +58,7 @@ function App() {
                 if (
                     !active ||
                     localStorage.getItem("jwt") !== token
-                ) {
-                    return
-                }
+                ) return
 
                 setCurrentUser(user)
                 setIsLoggedIn(true)
@@ -58,19 +67,14 @@ function App() {
                 if (
                     !active ||
                     localStorage.getItem("jwt") !== token
-                ) {
-                    return
-                }
+                ) return
 
                 localStorage.removeItem("jwt")
-
                 setCurrentUser(null)
                 setIsLoggedIn(false)
             })
             .finally(() => {
-                if (active) {
-                    setIsAuthChecking(false)
-                }
+                if (active) setIsAuthChecking(false)
             })
 
         return () => {
@@ -79,26 +83,101 @@ function App() {
     }, [])
 
     // =====================================
-    // CARREGAR PRODUTOS
+    // CARREGAR UNIDADES AUTORIZADAS
     // =====================================
 
     useEffect(() => {
-        let active = true
+        if (!currentUser || !isLoggedIn) {
+            setStores([])
+            setSelectedStoreId("")
+            setStoresError("")
+            setStoresLoading(false)
+            setHasCart(false)
+            return
+        }
 
-        api.getProducts()
-            .then(products => {
-                if (active) {
-                    setProducts(products)
+        let active = true
+        const controller = new AbortController()
+
+        setStoresLoading(true)
+        setStoresError("")
+        setStores([])
+        setSelectedStoreId("")
+
+        settingsApi.getStores(controller.signal)
+            .then(response => {
+                if (!active) return
+
+                if (!Array.isArray(response)) {
+                    throw new Error("Lista de unidades inválida")
                 }
+
+                let allowed = response.filter(
+                    store => store.active !== false
+                )
+
+                if (currentUser.role !== "owner") {
+                    const employeeStoreId =
+                        currentUser.store?._id ||
+                        currentUser.store
+
+                    if (employeeStoreId) {
+                        allowed = allowed.filter(store =>
+                            String(store._id) ===
+                            String(employeeStoreId)
+                        )
+                    }
+
+                    if (allowed.length > 1) {
+                        throw new Error(
+                            "Não foi possível identificar a unidade do funcionário."
+                        )
+                    }
+                }
+
+                setStores(allowed)
+                setSelectedStoreId(allowed[0]?._id || "")
             })
             .catch(error => {
-                console.error(error)
+                if (!active || error.name === "AbortError") {
+                    return
+                }
+
+                setStoresError(error.message)
+            })
+            .finally(() => {
+                if (active) setStoresLoading(false)
             })
 
         return () => {
             active = false
+            controller.abort()
         }
-    }, [])
+    }, [currentUser, isLoggedIn, storesRevision])
+
+    const selectedStore =
+        stores.find(store => store._id === selectedStoreId) ||
+        null
+
+    const canChangeStore =
+        currentUser?.role === "owner" &&
+        stores.length > 1
+
+    function changeStore(storeId) {
+        if (!canChangeStore || hasCart || storesLoading) return
+
+        if (!stores.some(store => store._id === storeId)) {
+            return
+        }
+
+        setSelectedStoreId(storeId)
+    }
+
+    function reloadStores() {
+        if (hasCart) return
+
+        setStoresRevision(value => value + 1)
+    }
 
     // =====================================
     // LOGIN
@@ -108,141 +187,60 @@ function App() {
         return api.signIn(email, password)
             .then(data => {
                 if (!data?.token) {
-                    throw new Error(
-                        "Token não recebido."
-                    )
+                    throw new Error("Token não recebido.")
                 }
 
-                localStorage.setItem(
-                    "jwt",
-                    data.token
-                )
+                localStorage.setItem("jwt", data.token)
 
                 return api.getCurrentUser()
             })
             .then(user => {
+                setStoresLoading(true)
                 setCurrentUser(user)
                 setIsLoggedIn(true)
                 setIsAuthChecking(false)
             })
             .catch(error => {
                 api.logout()
-
                 setCurrentUser(null)
                 setIsLoggedIn(false)
                 setIsAuthChecking(false)
-
                 throw error
             })
     }
 
-    // =====================================
-    // LOGOUT
-    // =====================================
-
     function handleLogout() {
         api.logout()
-
         setCurrentUser(null)
         setIsLoggedIn(false)
         setIsAuthChecking(false)
-        setPopup(null)
+        setHasCart(false)
     }
-
-    // =====================================
-    // POPUPS
-    // =====================================
-
-    function handleOpenPopup(popupItem) {
-        setPopup(popupItem)
-    }
-
-    function handleClosePopup() {
-        setPopup(null)
-    }
-
-    // =====================================
-    // CRIAR PRODUTO
-    // =====================================
-
-    function handleCreateProduct(productData) {
-        return api.createProduct(productData)
-            .then(newProduct => {
-                setProducts(currentProducts => [
-                    ...currentProducts,
-                    newProduct
-                ])
-
-                handleClosePopup()
-            })
-    }
-
-    // =====================================
-    // ATUALIZAR PRODUTO
-    // =====================================
-
-    function handleUpdateProduct(
-        productId,
-        productData
-    ) {
-        return api.updateProduct(
-            productId,
-            productData
-        )
-            .then(updatedProduct => {
-                setProducts(currentProducts =>
-                    currentProducts.map(product =>
-                        product._id === updatedProduct._id
-                            ? updatedProduct
-                            : product
-                    )
-                )
-
-                handleClosePopup()
-            })
-    }
-
-    // =====================================
-    // EXCLUIR PRODUTO
-    // =====================================
-
-    function handleDeleteProduct(product) {
-        return api.deleteProduct(product._id)
-            .then(() => {
-                setProducts(currentProducts =>
-                    currentProducts.filter(
-                        currentProduct =>
-                            currentProduct._id !== product._id
-                    )
-                )
-            })
-    }
-
-    // =====================================
-    // MONITOR DE PEDIDOS
-    // =====================================
 
     const monitorEnabled =
         isLoggedIn &&
         !isAuthChecking &&
         Boolean(currentUser)
 
-    const monitorKey =
-        monitorEnabled
-            ? String(
-                currentUser._id ||
-                currentUser.id ||
-                "authenticated"
-            )
-            : "guest"
-
-    // =====================================
-    // RENDERIZAÇÃO
-    // =====================================
+    const monitorKey = monitorEnabled
+        ? String(currentUser._id || currentUser.id)
+        : "guest"
 
     return (
         <CurrentUserContext.Provider
-            value={{ currentUser }}
+            value={{
+                currentUser,
+                stores,
+                selectedStore,
+                selectedStoreId,
+                storesLoading,
+                storesError,
+                canChangeStore,
+                changeStore,
+                reloadStores,
+                hasCart,
+                setHasCart
+            }}
         >
             <OrderMonitor
                 key={monitorKey}
@@ -252,79 +250,32 @@ function App() {
                     <Route
                         path="/signin"
                         element={
-                            <Login
-                                handleLogin={handleLogin}
-                            />
+                            <Login handleLogin={handleLogin} />
                         }
                     />
 
-                    <Route
-                        path="/"
-                        element={
-                            <ProtectedRoute
-                                isLoggedIn={isLoggedIn}
-                                isAuthChecking={isAuthChecking}
-                            >
-                                <div className="page">
-                                    <Sidebar
-                                        handleLogout={handleLogout}
-                                    />
-
-                                    <div className="page__menu">
-                                        <Dashboard />
-                                    </div>
-                                </div>
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    <Route
-                        path="/menu"
-                        element={
-                            <ProtectedRoute
-                                isLoggedIn={isLoggedIn}
-                                isAuthChecking={isAuthChecking}
-                            >
-                                <div className="page">
-                                    <Sidebar
-                                        handleLogout={handleLogout}
-                                    />
-
-                                    <div className="page__menu">
-                                        <Menu
-                                            products={products}
-                                            popup={popup}
-                                            onOpenPopup={handleOpenPopup}
-                                            onClosePopup={handleClosePopup}
-                                            handleCreateProduct={handleCreateProduct}
-                                            handleUpdateProduct={handleUpdateProduct}
-                                            handleDeleteProduct={handleDeleteProduct}
+                    {PAGES.map(({ path, Component }) => (
+                        <Route
+                            key={path}
+                            path={path}
+                            element={
+                                <ProtectedRoute
+                                    isLoggedIn={isLoggedIn}
+                                    isAuthChecking={isAuthChecking}
+                                >
+                                    <div className="page">
+                                        <Sidebar
+                                            handleLogout={handleLogout}
                                         />
-                                    </div>
-                                </div>
-                            </ProtectedRoute>
-                        }
-                    />
 
-                    <Route
-                        path="/orders"
-                        element={
-                            <ProtectedRoute
-                                isLoggedIn={isLoggedIn}
-                                isAuthChecking={isAuthChecking}
-                            >
-                                <div className="page">
-                                    <Sidebar
-                                        handleLogout={handleLogout}
-                                    />
-
-                                    <div className="page__menu">
-                                        <Orders />
+                                        <div className="page__menu">
+                                            <Component key={path} />
+                                        </div>
                                     </div>
-                                </div>
-                            </ProtectedRoute>
-                        }
-                    />
+                                </ProtectedRoute>
+                            }
+                        />
+                    ))}
                 </Routes>
             </OrderMonitor>
         </CurrentUserContext.Provider>

@@ -21,6 +21,7 @@ button{
 }
 .page__menu{
   width: 100%;
+  padding: 40px 80px;
 }
 .title{
   font-size: 24px;

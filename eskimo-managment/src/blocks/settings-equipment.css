@@ -1,0 +1,559 @@
+
+/* =====================================
+   NAVEGAÇÃO DE CONFIGURAÇÕES
+===================================== */
+
+.equipment__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.equipment__tab {
+    min-height: 42px;
+
+    padding: 10px 20px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+
+    background-color: #fff;
+    color: #52525b;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    transition:
+        background-color 150ms,
+        color 150ms,
+        border-color 150ms;
+}
+
+.equipment__tab:hover:not(:disabled) {
+    border-color: #ed3136;
+}
+
+.equipment__tab--active {
+    background-color: #ed3136;
+    border-color: #ed3136;
+    color: #fff;
+}
+
+.equipment__tab:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   ESTRUTURA
+===================================== */
+
+.equipment {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.equipment__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.equipment__header h2 {
+    margin-bottom: 5px;
+
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.equipment__header p {
+    color: #71717a;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   FORMULÁRIOS
+===================================== */
+
+.equipment__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+.equipment__form h2 {
+    margin-bottom: 0;
+}
+
+.equipment__form h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.equipment__form .settings__description {
+    margin-bottom: 0;
+}
+
+.equipment__form .settings__divider {
+    margin: 4px 0;
+}
+
+.equipment__fields {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+.equipment__fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.equipment__fields input,
+.equipment__table input,
+.equipment__table select {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+
+    padding: 9px 10px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+
+    color: #27272a;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.equipment__fields input:focus,
+.equipment__table input:focus,
+.equipment__table select:focus {
+    border-color: #ed3136;
+    outline: 2px solid #ed313620;
+}
+
+.equipment__fields input:read-only {
+    background-color: #f0f0f1;
+    color: #71717a;
+}
+
+.equipment__fields input:disabled,
+.equipment__table input:disabled,
+.equipment__table select:disabled {
+    opacity: 0.6;
+}
+
+/* =====================================
+   LISTA DE CAIXAS
+===================================== */
+
+.equipment__register-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(190px, 0.7fr)
+        minmax(0, 2fr);
+
+    align-items: start;
+
+    gap: 16px;
+}
+
+.equipment__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.equipment__list-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 16px;
+
+    background-color: #fff;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+
+    text-align: left;
+    font-family: inherit;
+}
+
+.equipment__list-item:hover:not(:disabled) {
+    border-color: #ed3136;
+}
+
+.equipment__list-item--selected {
+    background-color: #fff4f4;
+    border-color: #ed3136;
+}
+
+.equipment__list-item:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.equipment__list-item strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.equipment__list-item > span {
+    font-size: 11px;
+    color: #71717a;
+}
+
+.equipment__details {
+    min-width: 0;
+}
+
+/* =====================================
+   TABELAS
+===================================== */
+
+.equipment__table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.equipment__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.equipment__table th {
+    padding: 12px 8px;
+
+    background-color: #f4f4f5;
+
+    color: #52525b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.equipment__table td {
+    padding: 10px 8px;
+
+    border-bottom: 1px solid #ededee;
+
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.equipment__table input {
+    min-width: 75px;
+    max-width: 120px;
+}
+
+.equipment__table select {
+    min-width: 90px;
+}
+
+.equipment__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    padding: 18px;
+
+    background-color: #f0fdf4;
+    color: #166534;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+}
+
+.equipment__total span {
+    font-size: 12px;
+}
+
+.equipment__total strong {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.equipment__information {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 12px;
+
+    border-radius: 7px;
+    background-color: #f4f4f5;
+
+    color: #71717a;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   CHECKBOXES
+===================================== */
+
+.equipment__checkbox-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.equipment__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    cursor: pointer;
+}
+
+.equipment__checkbox-grid
+.equipment__checkbox {
+    padding: 12px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+}
+
+.equipment__checkbox input {
+    width: 16px;
+    height: 16px;
+
+    flex-shrink: 0;
+
+    accent-color: #ed3136;
+}
+
+.equipment__checkbox:has(input:checked) {
+    border-color: #ed3136;
+}
+
+.equipment__checkbox:has(input:disabled) {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.equipment__hint {
+    color: #71717a;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.equipment__remove {
+    padding: 8px;
+
+    color: #dc2626;
+
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.equipment__remove:hover:not(:disabled) {
+    background-color: #fef2f2;
+    border-radius: 4px;
+}
+
+.equipment__remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.equipment__add-rule {
+    align-self: flex-start;
+}
+
+/* =====================================
+   MAQUININHAS
+===================================== */
+
+.equipment__machines {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+.equipment__machine {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    min-width: 0;
+}
+
+.equipment__machine-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    gap: 10px;
+}
+
+.equipment__machine-header h3 {
+    margin-bottom: 5px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.equipment__machine-header p {
+    color: #71717a;
+
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.equipment__active {
+    color: #15803d !important;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.equipment__inactive {
+    color: #71717a !important;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.equipment__method-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.equipment__method {
+    padding: 5px 9px;
+
+    background-color: #f4f4f5;
+    color: #52525b;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.equipment__machine-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: auto;
+    padding-top: 12px;
+
+    border-top: 1px solid #ededee;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 1100px) {
+
+    .equipment__machines {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .equipment__register-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .equipment__list {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 700px) {
+
+    .equipment__fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .equipment__list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .equipment__tab {
+        flex: 1;
+
+        padding: 10px;
+
+        font-size: 11px;
+    }
+
+    .equipment__header {
+        align-items: stretch;
+    }
+
+    .equipment__header > button {
+        width: 100%;
+    }
+
+    .equipment__table td,
+    .equipment__table th {
+        padding: 10px 6px;
+    }
+
+    .equipment__total strong {
+        font-size: 18px;
+    }
+}

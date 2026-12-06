@@ -1,0 +1,398 @@
+
+/* =====================================
+   POPUP DE PRODUTOS
+===================================== */
+
+.popup__container:has(.product-form) {
+    width: min(900px, calc(100vw - 72px));
+    padding: 24px;
+}
+
+.popup__container:has(.product-form)
+.popup__title {
+    margin-bottom: 12px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.product-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+    min-width: 0;
+    max-height: min(72vh, calc(100dvh - 170px));
+
+    color: #27272a;
+}
+
+.product-form__store {
+    color: #71717a;
+    font-size: 12px;
+}
+
+/* =====================================
+   ABAS
+===================================== */
+
+.product-form__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.product-form__tab {
+    padding: 11px 15px;
+
+    background-color: #f4f4f5;
+    color: #52525b;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.product-form__tab--active {
+    background-color: #ed3136;
+    border-color: #ed3136;
+    color: #fff;
+}
+
+.product-form__tab:hover:not(:disabled) {
+    border-color: #ed3136;
+}
+
+.product-form__tab:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   ÁREA DE ROLAGEM
+===================================== */
+
+.product-form__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+
+    padding: 4px 10px 12px 0;
+}
+
+.product-form__body fieldset {
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.product-form__section {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+.product-form__section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.product-form__grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+/* =====================================
+   CAMPOS
+===================================== */
+
+.product-form__section label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.product-form input:not([type="checkbox"]),
+.product-form select,
+.product-form textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+
+    padding: 10px 12px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+
+    color: #27272a;
+
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.product-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.product-form input:focus,
+.product-form textarea:focus,
+.product-form select:focus {
+    border-color: #ed3136;
+    outline: 2px solid #ed313620;
+}
+
+.product-form input:read-only {
+    background-color: #f0f0f1;
+    color: #71717a;
+}
+
+/* =====================================
+   IMAGEM
+===================================== */
+
+.product-form__image-area {
+    display: grid;
+
+    grid-template-columns:
+        160px minmax(0, 1fr);
+
+    align-items: center;
+    gap: 18px;
+
+    padding: 16px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.product-form__image-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 160px;
+    height: 160px;
+
+    background-color: #fafafa;
+
+    border: 1px dashed #d4d4d8;
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    color: #71717a;
+    font-size: 12px;
+}
+
+.product-form__image-preview img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+.product-form__image-area button {
+    margin-top: 10px;
+}
+
+/* =====================================
+   INDICADORES COMERCIAIS
+===================================== */
+
+.product-form__metric {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    padding: 16px;
+
+    background-color: #f4f4f5;
+    border-radius: 8px;
+}
+
+.product-form__metric span,
+.product-form__metric small {
+    color: #71717a;
+    font-size: 11px;
+}
+
+.product-form__metric strong {
+    color: #27272a;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.product-form__hint {
+    color: #71717a;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =====================================
+   CHECKBOXES
+===================================== */
+
+.product-form__section
+.product-form__checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+.product-form__checkbox:has(input:checked) {
+    border-color: #ed3136;
+    background-color: #fff4f4;
+}
+
+.product-form__checkbox input {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+
+    accent-color: #ed3136;
+}
+
+.product-form__allergens {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+/* =====================================
+   TABELA NUTRICIONAL
+===================================== */
+
+.product-form__table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.product-form__table {
+    width: 100%;
+    min-width: 470px;
+
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.product-form__table th {
+    padding: 10px;
+
+    background-color: #f4f4f5;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.product-form__table td {
+    padding: 7px 8px;
+
+    border-bottom: 1px solid #ededee;
+
+    font-size: 11px;
+}
+
+.product-form__table td:first-child {
+    width: 35%;
+}
+
+.product-form__table input {
+    min-height: 36px;
+    padding: 7px;
+}
+
+/* =====================================
+   RODAPÉ
+===================================== */
+
+.product-form__footer {
+    display: flex;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding-top: 14px;
+
+    border-top: 1px solid #e4e4e7;
+}
+
+.product-form__error {
+    padding: 12px;
+
+    background-color: #fef2f2;
+    color: #b91c1c;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 700px) {
+
+    .popup__container:has(.product-form) {
+        width: calc(100vw - 48px);
+        padding: 16px;
+    }
+
+    .product-form__grid,
+    .product-form__image-area {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .product-form__allergens {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .product-form__tab {
+        flex: 1;
+        font-size: 10px;
+        padding: 9px;
+    }
+
+    .product-form__footer button {
+        flex: 1;
+    }
+}

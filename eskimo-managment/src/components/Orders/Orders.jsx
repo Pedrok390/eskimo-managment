@@ -7,7 +7,6 @@ import { useOrderMonitor } from "./OrderMonitor"
 
 import DeliveryInfo from "./DeliveryInfo"
 
-
 // =====================================
 // STATUS
 // =====================================
@@ -180,8 +179,7 @@ function OrderListItem({
     onSelect,
     review
 }) {
-    const itemCount =
-        getItemCount(order)
+    const itemCount = getItemCount(order)
 
     return (
         <button
@@ -256,11 +254,9 @@ function OrderDetails({
     const address =
         order.customer?.address || {}
 
-    const delivery =
-        order.delivery
+    const delivery = order.delivery
 
-    const busy =
-        Boolean(busyId)
+    const busy = Boolean(busyId)
 
     const currentBusy =
         busyId === order._id
@@ -324,8 +320,7 @@ function OrderDetails({
     // =====================================
 
     function handleRecoverDelivery() {
-        const id =
-            recoveryId.trim()
+        const id = recoveryId.trim()
 
         if (
             !canRecoverDelivery ||
@@ -523,9 +518,7 @@ function OrderDetails({
                                             </div>
 
                                             <strong>
-                                                {formatMoney(
-                                                    item.subtotal
-                                                )}
+                                                {formatMoney(item.subtotal)}
                                             </strong>
                                         </div>
                                     )
@@ -539,9 +532,7 @@ function OrderDetails({
                     <div className="order-workspace__detail-column">
 
                         <section className="order-workspace__section">
-                            <h3>
-                                Resumo financeiro
-                            </h3>
+                            <h3>Resumo financeiro</h3>
 
                             <div className="online-order__totals">
                                 <div className="online-order__total-row">
@@ -810,8 +801,7 @@ export default function Orders() {
     const reviewOrders =
         data.reviewOrders || []
 
-    const store =
-        data.store
+    const store = data.store
 
     const canPrepare =
         !error &&
@@ -840,8 +830,7 @@ export default function Orders() {
     const [mobileDetailOpen, setMobileDetailOpen] =
         useState(false)
 
-    const actionRef =
-        useRef(false)
+    const actionRef = useRef(false)
 
     // =====================================
     // SEPARAR PEDIDOS POR STATUS
@@ -891,7 +880,23 @@ export default function Orders() {
         }
     ]
 
+    // =====================================
+    // MANTER PEDIDO SELECIONADO
+    // =====================================
+
+    // Localizar o pedido selecionado em todas
+    // as abas, inclusive após mudar de status.
+
+    const selectedOrderTab = selectedOrderId
+        ? tabs.find(tab =>
+            tab.orders.some(
+                order => order._id === selectedOrderId
+            )
+        )
+        : null
+
     const activeTab =
+        selectedOrderTab ||
         tabs.find(
             tab => tab.id === selectedTab
         )
@@ -901,8 +906,7 @@ export default function Orders() {
 
     const selectedOrder =
         visibleOrders.find(
-            order =>
-                order._id === selectedOrderId
+            order => order._id === selectedOrderId
         ) ||
         visibleOrders[0] ||
         null
@@ -910,23 +914,29 @@ export default function Orders() {
     const effectiveOrderId =
         selectedOrder?._id || ""
 
-    // Manter a seleção mesmo quando a lista
-    // for atualizada pelo monitor.
+    const effectiveTabId =
+        activeTab?.id || selectedTab
+
+    // Sincronizar a seleção quando o monitor
+    // atualizar os dados dos pedidos.
 
     useEffect(() => {
-        if (
-            selectedOrderId !== effectiveOrderId &&
-            !busyId
-        ) {
-            setSelectedOrderId(
-                effectiveOrderId
-            )
+        if (busyId) return
+
+        if (selectedTab !== effectiveTabId) {
+            setSelectedTab(effectiveTabId)
         }
 
-        if (!effectiveOrderId && !busyId) {
+        if (selectedOrderId !== effectiveOrderId) {
+            setSelectedOrderId(effectiveOrderId)
+        }
+
+        if (!effectiveOrderId) {
             setMobileDetailOpen(false)
         }
     }, [
+        selectedTab,
+        effectiveTabId,
         selectedOrderId,
         effectiveOrderId,
         busyId
@@ -1176,7 +1186,7 @@ export default function Orders() {
                             `online-orders__stat online-orders__stat--${stat.type}`
                         }
                         aria-pressed={
-                            selectedTab === stat.tab
+                            effectiveTabId === stat.tab
                         }
                         disabled={Boolean(busyId)}
                         onClick={() =>
@@ -1205,13 +1215,13 @@ export default function Orders() {
                         className={
                             "online-orders__tab" +
                             (
-                                selectedTab === tab.id
+                                effectiveTabId === tab.id
                                     ? " online-orders__tab--active"
                                     : ""
                             )
                         }
                         aria-pressed={
-                            selectedTab === tab.id
+                            effectiveTabId === tab.id
                         }
                         disabled={Boolean(busyId)}
                         onClick={() =>
@@ -1312,7 +1322,7 @@ export default function Orders() {
                                     effectiveOrderId === order._id
                                 }
                                 review={
-                                    selectedTab === "review"
+                                    effectiveTabId === "review"
                                 }
                                 onSelect={orderId => {
                                     if (!busyId) {
@@ -1339,7 +1349,7 @@ export default function Orders() {
                             canDispatch={canDispatch}
                             canRecover={canRecover}
                             review={
-                                selectedTab === "review"
+                                effectiveTabId === "review"
                             }
                             onAction={handleOrderAction}
                             onBack={() =>

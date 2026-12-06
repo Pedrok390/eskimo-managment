@@ -9,3 +9,12 @@
 @import url('./blocks/ordermonitor.css');
 @import url('./blocks/delivery-info.css');
 @import url('./blocks/orders-workspace.css');
+@import url('./blocks/settings.css');
+@import url('./blocks/settings-equipment.css');
+@import url('./blocks/cash.css');
+@import url('./blocks/product-form.css');
+@import url('./blocks/categories.css');
+@import url('./blocks/category-promotion.css');
+@import url('./blocks/pdv.css');
+@import url('./blocks/payment-form.css');
+@import url('./blocks/cash-register-settings.css');

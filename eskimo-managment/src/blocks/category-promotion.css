@@ -1,0 +1,272 @@
+
+/* =====================================
+   POPUP DE CATEGORIA
+===================================== */
+
+.popup__container:has(.category-form--promotion) {
+    width: min(760px, calc(100vw - 64px));
+    max-width: 760px;
+}
+
+.category-form--promotion {
+    display: flex;
+    flex-direction: column;
+
+    max-height: min(75vh, calc(100dvh - 180px));
+
+    overflow: hidden;
+}
+
+/* =====================================
+   ABAS
+===================================== */
+
+.category-promotion__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.category-promotion__tab {
+    min-height: 38px;
+    padding: 10px 14px;
+
+    background-color: #f4f4f5;
+    color: #52525b;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.category-promotion__tab--active {
+    background-color: #ed3136;
+    border-color: #ed3136;
+    color: #fff;
+}
+
+.category-promotion__tab:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   CONTEÚDO
+===================================== */
+
+.category-promotion__body {
+    flex: 1;
+    min-height: 0;
+
+    padding: 4px 8px 4px 2px;
+
+    overflow-y: auto;
+}
+
+.category-promotion__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.category-promotion__section h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.category-promotion__fields {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+/* =====================================
+   RESUMO PROMOCIONAL
+===================================== */
+
+.category-promotion__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 16px;
+
+    background-color: #f4f4f5;
+    border-radius: 8px;
+}
+
+.category-promotion__summary span {
+    font-size: 12px;
+    color: #71717a;
+}
+
+.category-promotion__summary strong {
+    font-size: 20px;
+    font-weight: 600;
+    color: #27272a;
+}
+
+/* =====================================
+   INDICADORES
+===================================== */
+
+.category-promotion__metrics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.category-promotion__metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 14px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+}
+
+.category-promotion__metrics span {
+    font-size: 11px;
+    color: #71717a;
+}
+
+.category-promotion__metrics strong {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* =====================================
+   MIGRAÇÃO DE PRODUTOS
+===================================== */
+
+.category-promotion__migration {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 14px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.category-promotion__migration p {
+    flex: 1;
+    min-width: 180px;
+}
+
+/* =====================================
+   PRODUTO INDIVIDUAL
+===================================== */
+
+.category-promotion__product {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 16px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.category-promotion__product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.category-promotion__product-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    flex: 1;
+    min-width: 140px;
+}
+
+.category-promotion__product-header strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.category-promotion__product-header span {
+    font-size: 11px;
+    color: #71717a;
+}
+
+.category-promotion__product-header select {
+    min-height: 38px;
+    padding: 8px 12px;
+
+    background-color: #fafafa;
+    color: #27272a;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.category-promotion__product-header select:focus {
+    border-color: #ed3136;
+    outline: 2px solid #ed313620;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 600px) {
+
+    .category-promotion__fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .category-promotion__tab {
+        flex: 1;
+        font-size: 10px;
+        padding: 8px;
+    }
+
+    .category-promotion__metrics > div {
+        padding: 10px;
+    }
+
+    .category-promotion__metrics span {
+        font-size: 10px;
+    }
+
+    .category-promotion__product-header select {
+        width: 100%;
+    }
+
+    .category-promotion__migration button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,896 @@
+/* =====================================
+   CONTAINER PRINCIPAL
+===================================== */
+
+.cash-register-settings {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 18px;
+
+    color: #27272a;
+    font-family: "Poppins", sans-serif;
+}
+
+.cash-register-settings * {
+    box-sizing: border-box;
+}
+
+.register-settings__card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 20px;
+    padding: 22px;
+
+    background-color: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+}
+
+.register-settings__card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.register-settings__section-title {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.register-settings__section-title h3 {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.register-settings__section-title p,
+.register-settings__header p {
+    color: #71717a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   FORMULÁRIO DE CADASTRO
+===================================== */
+
+.register-settings__create-form {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 2fr)
+        minmax(0, 1fr)
+        auto;
+
+    align-items: end;
+    gap: 14px;
+}
+
+.register-settings__create-form label {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 7px;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.register-settings__create-form input,
+.register-settings__table input {
+    min-width: 0;
+    min-height: 42px;
+
+    padding: 10px 12px;
+
+    background-color: #fafafa;
+    color: #27272a;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font: inherit;
+    font-size: 14px;
+}
+
+.register-settings__create-form input {
+    width: 100%;
+}
+
+.register-settings__create-form input:focus,
+.register-settings__table input:focus {
+    outline: 2px solid #ed313620;
+    border-color: #ed3136;
+}
+
+/* =====================================
+   BOTÕES
+===================================== */
+
+.register-settings__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+
+    gap: 8px;
+    padding: 10px 16px;
+
+    background-color: #fff;
+    color: #52525b;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.register-settings__button:hover:not(:disabled) {
+    background-color: #f4f4f5;
+}
+
+.register-settings__button--primary {
+    background-color: #ed3136;
+    color: #fff;
+    border-color: #ed3136;
+}
+
+.register-settings__button--primary:hover:not(:disabled) {
+    background-color: #d6282d;
+    border-color: #d6282d;
+}
+
+.register-settings__button--danger {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.register-settings__button--danger:hover:not(:disabled) {
+    background-color: #fef2f2;
+    border-color: #b91c1c;
+}
+
+.cash-register-settings button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   CABEÇALHO DA LISTA
+===================================== */
+
+.register-settings__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 15px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid #ededee;
+}
+
+.register-settings__header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* =====================================
+   DIVISÃO PRINCIPAL
+===================================== */
+
+.register-settings__layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(190px, 240px)
+        minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 24px;
+    min-width: 0;
+}
+
+/* =====================================
+   LISTA LATERAL DE CAIXAS
+===================================== */
+
+.register-settings__list {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 9px;
+}
+
+.register-settings__list > h3 {
+    margin-bottom: 3px;
+
+    color: #71717a;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.register-settings__list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 10px;
+    padding: 14px;
+
+    background-color: #fff;
+    color: #27272a;
+
+    border: 1px solid #e4e4e7;
+    border-left: 4px solid transparent;
+    border-radius: 7px;
+
+    font: inherit;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.register-settings__list-item > div {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 5px;
+}
+
+.register-settings__list-item strong {
+    font-size: 14px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.register-settings__list-item span {
+    color: #71717a;
+    font-size: 12px;
+}
+
+.register-settings__list-item:hover:not(:disabled) {
+    background-color: #fafafa;
+    border-color: #ed3136;
+}
+
+.register-settings__list-item--active {
+    background-color: #fff1f2;
+    border-color: #ed3136;
+    border-left-color: #ed3136;
+}
+
+.register-settings__list-item--active strong,
+.register-settings__list-item--active span {
+    color: #ed3136;
+}
+
+.register-settings__selected-icon {
+    flex-shrink: 0;
+
+    font-size: 17px !important;
+    font-weight: 700;
+}
+
+/* =====================================
+   PAINEL DE CONFIGURAÇÕES
+===================================== */
+
+.register-settings__details {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 20px;
+
+    padding-left: 24px;
+
+    border-left: 1px solid #e4e4e7;
+}
+
+.register-settings__details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 14px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.register-settings__identity {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 4px;
+}
+
+.register-settings__identity h2 {
+    font-size: 23px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.register-settings__identity p {
+    color: #71717a;
+    font-size: 13px;
+}
+
+.register-settings__status-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+/* =====================================
+   STATUS DO CAIXA
+===================================== */
+
+.register-settings__status {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+    padding: 7px 10px;
+
+    background-color: #f4f4f5;
+    color: #71717a;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.register-settings__status-dot {
+    width: 8px;
+    height: 8px;
+
+    flex-shrink: 0;
+
+    background-color: currentColor;
+    border-radius: 50%;
+}
+
+.register-settings__status--open {
+    background-color: #ecfdf5;
+    color: #15803d;
+}
+
+.register-settings__status--closed {
+    background-color: #f4f4f5;
+    color: #52525b;
+}
+
+/* =====================================
+   CONFIGURAÇÃO DE NOTAS
+===================================== */
+
+.register-settings__banknotes {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 15px;
+}
+
+.register-settings__table-wrapper {
+    width: 100%;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+
+    overflow-x: auto;
+}
+
+.register-settings__table {
+    width: 100%;
+
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    font-size: 14px;
+}
+
+.register-settings__table th {
+    padding: 11px 15px;
+
+    background-color: #f4f4f5;
+    color: #52525b;
+
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.register-settings__table td {
+    padding: 9px 15px;
+
+    border-bottom: 1px solid #ededee;
+
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+}
+
+.register-settings__table tr:last-child td {
+    border-bottom: 0;
+}
+
+.register-settings__table th:nth-child(2),
+.register-settings__table td:nth-child(2) {
+    text-align: center;
+}
+
+.register-settings__table th:last-child,
+.register-settings__table td:last-child {
+    text-align: right;
+}
+
+.register-settings__table td:first-child {
+    font-weight: 500;
+}
+
+.register-settings__table input {
+    width: 100%;
+    max-width: 100px;
+
+    min-height: 37px;
+    padding: 7px 10px;
+
+    text-align: center;
+}
+
+/* =====================================
+   TOTAL DO TROCO
+===================================== */
+
+.register-settings__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+    padding: 16px;
+
+    background-color: #f0fdf4;
+    color: #166534;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+}
+
+.register-settings__total span {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.register-settings__total strong {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   INFORMAÇÕES COMPLEMENTARES
+===================================== */
+
+.register-settings__information {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+
+    padding: 12px 0;
+}
+
+.register-settings__information > div {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 5px;
+}
+
+.register-settings__information span {
+    color: #71717a;
+    font-size: 12px;
+}
+
+.register-settings__information strong {
+    color: #52525b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* =====================================
+   SALVAR CONFIGURAÇÕES
+===================================== */
+
+.register-settings__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 10px;
+}
+
+/* =====================================
+   EXCLUSÃO DE CAIXA
+===================================== */
+
+.register-settings__danger-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+    margin-top: 4px;
+    padding-top: 18px;
+
+    border-top: 1px solid #e4e4e7;
+}
+
+.register-settings__danger-zone > div {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-width: 180px;
+    gap: 5px;
+}
+
+.register-settings__danger-zone h3 {
+    color: #b91c1c;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.register-settings__danger-zone p {
+    color: #71717a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   MENSAGENS
+===================================== */
+
+.register-settings__hint {
+    color: #71717a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.register-settings__error,
+.register-settings__success {
+    margin: 0;
+    padding: 12px 14px;
+
+    border-radius: 7px;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.register-settings__error {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.register-settings__error button {
+    margin-top: 10px;
+}
+
+.register-settings__success {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.register-settings__empty {
+    padding: 30px 15px;
+
+    text-align: center;
+
+    background-color: #fafafa;
+    border: 1px dashed #d4d4d8;
+    border-radius: 8px;
+}
+
+.register-settings__empty h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.register-settings__empty p {
+    margin-top: 8px;
+
+    color: #71717a;
+    font-size: 13px;
+}
+
+/* =====================================
+   MONITOR DE PEDIDOS NO TOPO
+   SOMENTE NAS CONFIGURAÇÕES DE CAIXAS
+===================================== */
+
+body:has(.cash-register-settings) {
+    overflow: hidden;
+}
+
+#root:has(> .page .cash-register-settings) {
+    display: grid;
+
+    grid-template-columns:
+        clamp(190px, 15vw, 250px)
+        minmax(0, 1fr);
+
+    grid-template-rows:
+        auto minmax(0, 1fr);
+
+    grid-template-areas:
+        "sidebar monitor"
+        "sidebar workspace";
+
+    width: 100%;
+    height: 100dvh;
+
+    overflow: hidden;
+
+    background-color: #f5f6f7;
+    font-family: "Poppins", sans-serif;
+}
+
+#root:has(.cash-register-settings) > .page {
+    display: contents;
+}
+
+#root:has(.cash-register-settings)
+> .page > .sidebar {
+    grid-area: sidebar;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#root:has(.cash-register-settings)
+> .page > .page__menu {
+    grid-area: workspace;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#root:has(.cash-register-settings) .settings-page {
+    height: auto;
+    max-height: none;
+
+    overflow: visible;
+}
+
+#root:has(.cash-register-settings)
+> .order-monitor {
+    grid-area: monitor;
+
+    position: static;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+
+    width: auto;
+    max-width: none;
+    min-width: 0;
+
+    gap: 12px;
+    padding: 10px 14px;
+    margin: 10px 20px 0;
+
+    border-radius: 9px;
+    box-shadow: none;
+
+    font-family: "Poppins", sans-serif;
+}
+
+#root:has(.cash-register-settings)
+.order-monitor__header {
+    flex-shrink: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#root:has(.cash-register-settings)
+.order-monitor__messages {
+    flex: 1;
+
+    min-width: 160px;
+    gap: 3px;
+}
+
+#root:has(.cash-register-settings)
+.order-monitor__link,
+
+#root:has(.cash-register-settings)
+.order-monitor__sound {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 1250px) {
+
+    .register-settings__layout {
+        grid-template-columns:
+            190px minmax(0, 1fr);
+
+        gap: 18px;
+    }
+
+    .register-settings__details {
+        padding-left: 18px;
+    }
+
+    .register-settings__card {
+        padding: 18px;
+    }
+}
+
+@media screen and (max-width: 1000px) {
+
+    .register-settings__layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .register-settings__list {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .register-settings__list > h3 {
+        grid-column: 1 / -1;
+    }
+
+    .register-settings__details {
+        padding-top: 18px;
+        padding-left: 0;
+
+        border-left: 0;
+        border-top: 1px solid #e4e4e7;
+    }
+
+    .register-settings__create-form {
+        grid-template-columns:
+            minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .register-settings__create-form > button {
+        grid-column: 1 / -1;
+    }
+}
+
+@media screen and (max-width: 600px) {
+
+    body:has(.cash-register-settings) {
+        overflow: auto;
+    }
+
+    #root:has(> .page .cash-register-settings) {
+        grid-template-columns: minmax(0, 1fr);
+
+        grid-template-rows: auto auto auto;
+
+        grid-template-areas:
+            "sidebar"
+            "monitor"
+            "workspace";
+
+        height: auto;
+        min-height: 100dvh;
+
+        overflow: visible;
+    }
+
+    #root:has(.cash-register-settings)
+    > .page > .sidebar {
+        height: auto;
+        border-radius: 0;
+    }
+
+    #root:has(.cash-register-settings)
+    > .page > .page__menu {
+        height: auto;
+        overflow: visible;
+    }
+
+    #root:has(.cash-register-settings)
+    > .order-monitor {
+        margin: 10px;
+    }
+
+    .register-settings__card {
+        padding: 14px;
+    }
+
+    .register-settings__create-form,
+    .register-settings__information {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .register-settings__table th,
+    .register-settings__table td {
+        padding: 9px 7px;
+        font-size: 12px;
+    }
+
+    .register-settings__total strong {
+        font-size: 22px;
+    }
+
+    .register-settings__footer > button,
+    .register-settings__danger-zone > button {
+        width: 100%;
+    }
+}

@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useContext,
@@ -12,8 +11,18 @@ import { Link } from "react-router-dom"
 
 import api from "../../utils/api"
 
-const POLLING_INTERVAL = 5000
+import useManagementRealtime from
+    "../../utils/useManagementRealtime"
+
+// =====================================
+// INTERVALOS DE ATUALIZAÇÃO
+// =====================================
+
+const SAFETY_INTERVAL = 60000
+const FALLBACK_INTERVAL = 5000
 const ERROR_INTERVAL = 15000
+
+const EVENT_BATCH_INTERVAL = 250
 
 const OrderMonitorContext = createContext(null)
 
@@ -27,23 +36,21 @@ const INITIAL_DATA = {
 }
 
 // =====================================
-// HOOK PARA ACESSAR OS PEDIDOS
+// HOOK GLOBAL
 // =====================================
 
 export function useOrderMonitor() {
     const context = useContext(OrderMonitorContext)
 
     if (!context) {
-        throw new Error(
-            "OrderMonitor não configurado"
-        )
+        throw new Error("OrderMonitor não configurado")
     }
 
     return context
 }
 
 // =====================================
-// GERAR ALERTA SONORO
+// ALERTA SONORO
 // =====================================
 
 function playOrderSound(context) {
@@ -100,33 +107,29 @@ export default function OrderMonitor({
     enabled,
     children
 }) {
-    const [data, setData] =
-        useState(INITIAL_DATA)
+    const realtime = useManagementRealtime(enabled)
+
+    const {
+        ready: realtimeReady,
+        subscribe
+    } = realtime
+
+    const [data, setData] = useState(INITIAL_DATA)
 
     const [loading, setLoading] =
         useState(Boolean(enabled))
 
-    const [error, setError] =
-        useState("")
+    const [error, setError] = useState("")
 
-    const [lastUpdate, setLastUpdate] =
-        useState(null)
+    const [lastUpdate, setLastUpdate] = useState(null)
 
     const [soundEnabled, setSoundEnabled] =
         useState(false)
 
-    const [soundError, setSoundError] =
-        useState("")
+    const [soundError, setSoundError] = useState("")
 
     const [refreshing, setRefreshing] =
         useState(false)
-
-    const [notificationPermission, setNotificationPermission] =
-        useState(
-            typeof Notification !== "undefined"
-                ? Notification.permission
-                : "unsupported"
-        )
 
     const seenOrdersRef = useRef(new Set())
     const seenReviewsRef = useRef(new Set())
@@ -149,6 +152,7 @@ export default function OrderMonitor({
             mountedRef.current = false
 
             requestRef.current?.controller.abort()
+            requestRef.current = null
 
             const audio = audioRef.current
 
@@ -162,7 +166,7 @@ export default function OrderMonitor({
     }, [])
 
     // =====================================
-    // ATIVAR SOM
+    // ATIVAR E DESATIVAR SOM
     // =====================================
 
     async function handleToggleSound() {
@@ -227,143 +231,75 @@ export default function OrderMonitor({
     }
 
     // =====================================
-    // NOTIFICAÇÕES DO COMPUTADOR
-    // =====================================
-
-    async function handleEnableNotifications() {
-        if (
-            typeof Notification === "undefined" ||
-            !window.isSecureContext
-        ) {
-            return
-        }
-
-        try {
-            const permission =
-                await Notification.requestPermission()
-
-            if (mountedRef.current) {
-                setNotificationPermission(permission)
-            }
-
-        } catch {
-            // O alerta visual continuará funcionando.
-        }
-    }
-
-    // =====================================
     // IDENTIFICAR NOVOS PEDIDOS
     // =====================================
 
     const notifyNewOrders = useCallback(response => {
-        const storeId =
-            response.store?._id || null
+        const storeId = response.store?._id
+            ? String(response.store._id)
+            : null
 
         if (storeRef.current !== storeId) {
             storeRef.current = storeId
+
             seenOrdersRef.current.clear()
             seenReviewsRef.current.clear()
         }
 
-        const confirmedOrders =
-            response.orders.filter(order =>
+        const confirmedOrders = response.orders.filter(
+            order =>
                 order.status === "confirmed" &&
                 order.paymentStatus === "paid" &&
                 order.stockReservationStatus === "consumed"
-            )
+        )
 
-        const newOrders = []
+        let newOrdersCount = 0
+        let newReviewsCount = 0
 
         for (const order of confirmedOrders) {
-            if (
-                !seenOrdersRef.current.has(order._id)
-            ) {
-                seenOrdersRef.current.add(order._id)
-                newOrders.push(order)
+            const id = String(order._id)
+
+            if (!seenOrdersRef.current.has(id)) {
+                seenOrdersRef.current.add(id)
+                newOrdersCount++
             }
         }
-
-        const newReviews = []
 
         for (const order of response.reviewOrders) {
-            if (
-                !seenReviewsRef.current.has(order._id)
-            ) {
-                seenReviewsRef.current.add(order._id)
-                newReviews.push(order)
+            const id = String(order._id)
+
+            if (!seenReviewsRef.current.has(id)) {
+                seenReviewsRef.current.add(id)
+                newReviewsCount++
             }
         }
 
-        if (
-            newOrders.length === 0 &&
-            newReviews.length === 0
-        ) {
+        if (!newOrdersCount && !newReviewsCount) {
             return
         }
 
-        // Um único som por lote de novos pedidos.
-
-        if (soundEnabledRef.current) {
-            try {
-                const played =
-                    playOrderSound(audioRef.current)
-
-                if (!played) {
-                    soundEnabledRef.current = false
-
-                    setSoundEnabled(false)
-
-                    setSoundError(
-                        "Clique para reativar o som."
-                    )
-                }
-
-            } catch {
-                soundEnabledRef.current = false
-
-                setSoundEnabled(false)
-
-                setSoundError(
-                    "Não foi possível reproduzir o alerta."
-                )
-            }
+        if (!soundEnabledRef.current) {
+            return
         }
 
-        // Notificação opcional do sistema operacional.
-        // Nenhum dado pessoal do cliente é exibido.
-
-        if (
-            typeof Notification !== "undefined" &&
-            Notification.permission === "granted"
-        ) {
-            try {
-                const notification = new Notification(
-                    "Eskimó Management",
-                    {
-                        body: [
-                            newOrders.length
-                                ? `${newOrders.length} novo(s) pedido(s) confirmado(s).`
-                                : "",
-                            newReviews.length
-                                ? `${newReviews.length} pedido(s) precisam de análise.`
-                                : ""
-                        ].filter(Boolean).join(" "),
-
-                        tag: "eskimo-online-orders",
-                        silent: true
-                    }
+        try {
+            if (!playOrderSound(audioRef.current)) {
+                throw new Error(
+                    "Clique para reativar o som."
                 )
-
-                notification.onclick = () => {
-                    window.focus()
-                    notification.close()
-                }
-
-            } catch {
-                // Alguns navegadores não suportam
-                // notificações diretamente pela página.
             }
+
+        } catch (error) {
+            soundEnabledRef.current = false
+
+            setSoundEnabled(false)
+
+            setSoundError(
+                error.message ||
+                "Não foi possível reproduzir o alerta."
+            )
         }
+
     }, [])
 
     // =====================================
@@ -382,13 +318,9 @@ export default function OrderMonitor({
                 return requestRef.current.promise
             }
 
-            // Uma atualização manual pode substituir
-            // uma consulta anterior.
-
             requestRef.current?.controller.abort()
 
-            const controller =
-                new AbortController()
+            const controller = new AbortController()
 
             const request = {
                 controller,
@@ -445,10 +377,10 @@ export default function OrderMonitor({
                         "Falha ao atualizar os pedidos."
                     )
 
-                    if (
-                        [401, 403, 404].includes(error.status)
-                    ) {
+                    if ([401, 403, 404].includes(error.status)) {
                         setData(INITIAL_DATA)
+
+                        storeRef.current = null
                     }
 
                     return false
@@ -472,18 +404,83 @@ export default function OrderMonitor({
     )
 
     // =====================================
-    // POLLING GLOBAL
+    // EVENTOS EM TEMPO REAL
+    // =====================================
+
+    useEffect(() => {
+        if (!enabled) return
+
+        let eventTimer = null
+        let active = true
+
+        const unsubscribe = subscribe(event => {
+            if (!active) return
+
+            // Ignorar eventos de caixa neste monitor.
+            // Eles serão utilizados pelo módulo de vendas.
+
+            if (
+                event.resource !== "orders" &&
+                event.resource !== "resync"
+            ) {
+                return
+            }
+
+            // O endpoint de pedidos atualmente consulta
+            // a unidade de teste definida pelo backend.
+
+            if (
+                event.resource === "orders" &&
+                storeRef.current &&
+                String(event.storeId) !== storeRef.current
+            ) {
+                return
+            }
+
+            // Agrupar eventos recebidos juntos.
+            // Evitar uma requisição para cada alteração.
+
+            if (eventTimer !== null) {
+                return
+            }
+
+            eventTimer = window.setTimeout(() => {
+                eventTimer = null
+
+                if (active) {
+                    refresh(true)
+                }
+            }, EVENT_BATCH_INTERVAL)
+        })
+
+        return () => {
+            active = false
+
+            window.clearTimeout(eventTimer)
+
+            unsubscribe()
+        }
+
+    }, [enabled, subscribe, refresh])
+
+    // =====================================
+    // POLLING DE SEGURANÇA E FALLBACK
     // =====================================
 
     useEffect(() => {
         if (!enabled) {
+            requestRef.current?.controller.abort()
+            requestRef.current = null
+
             setData(INITIAL_DATA)
             setLoading(false)
+            setRefreshing(false)
             setLastUpdate(null)
             setError("")
 
             seenOrdersRef.current.clear()
             seenReviewsRef.current.clear()
+
             storeRef.current = null
 
             return
@@ -492,18 +489,22 @@ export default function OrderMonitor({
         let active = true
         let timeout
 
-        async function poll() {
+        async function poll(force = false) {
             if (!active) return
 
-            const success = await refresh()
+            const success = await refresh(force)
 
             if (!active) return
+
+            const interval = !success
+                ? ERROR_INTERVAL
+                : realtimeReady
+                    ? SAFETY_INTERVAL
+                    : FALLBACK_INTERVAL
 
             timeout = window.setTimeout(
-                poll,
-                success
-                    ? POLLING_INTERVAL
-                    : ERROR_INTERVAL
+                () => poll(),
+                interval
             )
         }
 
@@ -517,7 +518,9 @@ export default function OrderMonitor({
         }
 
         function handleOnline() {
-            if (active) refresh()
+            if (active) {
+                refresh(true)
+            }
         }
 
         document.addEventListener(
@@ -530,15 +533,15 @@ export default function OrderMonitor({
             handleOnline
         )
 
-        poll()
+        // Consulta inicial e recuperação imediata
+        // quando a conexão em tempo real mudar.
+
+        poll(true)
 
         return () => {
             active = false
 
             window.clearTimeout(timeout)
-
-            requestRef.current?.controller.abort()
-            requestRef.current = null
 
             document.removeEventListener(
                 "visibilitychange",
@@ -550,7 +553,8 @@ export default function OrderMonitor({
                 handleOnline
             )
         }
-    }, [enabled, refresh])
+
+    }, [enabled, realtimeReady, refresh])
 
     // =====================================
     // INDICADORES
@@ -563,15 +567,14 @@ export default function OrderMonitor({
             order.stockReservationStatus === "consumed"
     ).length
 
-    const reviewCount =
-        data.reviewOrders.length
+    const reviewCount = data.reviewOrders.length
 
     const hasAttention =
         newOrdersCount > 0 ||
         reviewCount > 0
 
     // =====================================
-    // DISPONIBILIZAR DADOS AO MANAGEMENT
+    // INTERFACE
     // =====================================
 
     return (
@@ -582,7 +585,12 @@ export default function OrderMonitor({
                 refreshing,
                 error,
                 lastUpdate,
-                refresh
+                refresh,
+
+                // Disponibilizar a mesma conexão
+                // para os outros módulos.
+
+                realtime
             }}
         >
             {children}
@@ -599,7 +607,9 @@ export default function OrderMonitor({
                     }
                     aria-label="Monitor de pedidos online"
                 >
+
                     <div className="order-monitor__header">
+
                         <span
                             className={
                                 "order-monitor__indicator" +
@@ -611,9 +621,8 @@ export default function OrderMonitor({
                             }
                         />
 
-                        <strong>
-                            Monitor de pedidos
-                        </strong>
+                        <strong>Monitor de pedidos</strong>
+
                     </div>
 
                     <div
@@ -621,17 +630,26 @@ export default function OrderMonitor({
                         role="status"
                         aria-live="polite"
                     >
+
                         {loading ? (
+
                             <p>Conectando ao servidor...</p>
+
                         ) : error ? (
+
                             <p className="order-monitor__error">
                                 Monitor desconectado.
                                 Tentando reconectar.
                             </p>
+
                         ) : (
+
                             <>
+
                                 <p>
-                                    Monitoramento ativo
+                                    {realtimeReady
+                                        ? "Tempo real ativo"
+                                        : "Monitoramento por consultas"}
                                 </p>
 
                                 {newOrdersCount > 0 && (
@@ -644,8 +662,7 @@ export default function OrderMonitor({
 
                                 {reviewCount > 0 && (
                                     <p className="order-monitor__review">
-                                        {reviewCount} pedido(s)
-                                        em análise
+                                        {reviewCount} pedido(s) em análise
                                     </p>
                                 )}
 
@@ -654,14 +671,18 @@ export default function OrderMonitor({
                                         Aguardando novos pedidos...
                                     </p>
                                 )}
+
                             </>
+
                         )}
+
                     </div>
 
                     <Link
                         className="order-monitor__link"
                         to="/orders"
                     >
+
                         Abrir pedidos
 
                         {!error && hasAttention && (
@@ -669,6 +690,7 @@ export default function OrderMonitor({
                                 {newOrdersCount + reviewCount}
                             </span>
                         )}
+
                     </Link>
 
                     <button
@@ -688,25 +710,16 @@ export default function OrderMonitor({
                         </p>
                     )}
 
-                    {notificationPermission === "default" &&
-                        window.isSecureContext && (
-                            <button
-                                className="order-monitor__sound"
-                                type="button"
-                                onClick={handleEnableNotifications}
-                            >
-                                Ativar avisos do computador
-                            </button>
-                        )}
-
                     {lastUpdate && (
                         <small>
                             Última consulta:{" "}
                             {lastUpdate.toLocaleTimeString("pt-BR")}
                         </small>
                     )}
+
                 </aside>
             )}
+
         </OrderMonitorContext.Provider>
     )
 }

@@ -1,0 +1,327 @@
+
+/* =====================================
+   CONTROLE DE CAIXA
+===================================== */
+
+.cash-page {
+    max-width: 1400px;
+}
+
+.cash__layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(180px, 0.7fr)
+        minmax(0, 3fr);
+
+    align-items: start;
+    gap: 20px;
+}
+
+.cash__list-title {
+    margin-bottom: 4px;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.cash__workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+/* =====================================
+   MONITORAMENTO
+===================================== */
+
+.cash__monitor {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    min-height: 48px;
+    padding: 8px 12px;
+
+    background-color: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+
+    color: #71717a;
+    font-size: 11px;
+}
+
+.cash__monitor > span:nth-child(2) {
+    flex: 1;
+}
+
+.cash__monitor-dot {
+    width: 8px;
+    height: 8px;
+
+    flex-shrink: 0;
+
+    background-color: #16a34a;
+    border-radius: 50%;
+}
+
+.cash__monitor-dot--error {
+    background-color: #dc2626;
+}
+
+.cash__monitor button {
+    min-height: 30px;
+    padding: 6px 10px;
+
+    font-size: 10px;
+}
+
+/* =====================================
+   CABEÇALHO DA SESSÃO
+===================================== */
+
+.cash__panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cash__panel-header h2 {
+    margin-bottom: 6px;
+
+    font-size: 19px;
+}
+
+.cash__status {
+    flex-shrink: 0;
+
+    padding: 7px 11px;
+
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cash__status--open {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.cash__status--closed {
+    background-color: #f4f4f5;
+    color: #52525b;
+}
+
+/* =====================================
+   CONTAGEM DE NOTAS E MOEDAS
+===================================== */
+
+.cash__count-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    align-items: start;
+    gap: 18px;
+}
+
+.cash__count-section {
+    min-width: 0;
+}
+
+.cash__count-section h3 {
+    margin-bottom: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cash__table th {
+    font-size: 10px;
+}
+
+.cash__table td {
+    font-size: 11px;
+}
+
+.cash__table th:last-child,
+.cash__table td:last-child {
+    text-align: right;
+}
+
+.cash__quantity {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.cash__quantity input {
+    width: 56px;
+    min-width: 56px;
+
+    padding: 7px 3px;
+
+    text-align: center;
+
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.cash__quantity input::-webkit-inner-spin-button,
+.cash__quantity input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.cash__quantity button {
+    width: 27px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    background-color: #f4f4f5;
+    color: #3f3f46;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 5px;
+
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.cash__quantity button:hover:not(:disabled) {
+    background-color: #fee2e2;
+    border-color: #ed3136;
+}
+
+.cash__quantity button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   SESSÃO ATIVA
+===================================== */
+
+.cash__session-info {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.cash__session-info > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+    padding: 16px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+}
+
+.cash__session-info span {
+    color: #71717a;
+
+    font-size: 11px;
+}
+
+.cash__session-info strong {
+    color: #27272a;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.cash__session-info .cash__amount {
+    color: #166534;
+
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.cash__session-info .cash__session-id {
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.cash__shared-notice {
+    padding: 14px;
+
+    background-color: #f0fdf4;
+    color: #166534;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 1450px) {
+
+    .cash__count-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+}
+
+@media screen and (max-width: 1100px) {
+
+    .cash__layout {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+}
+
+@media screen and (max-width: 700px) {
+
+    .cash__session-info {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .cash__panel-header h2 {
+        font-size: 17px;
+    }
+
+    .cash__monitor {
+        align-items: center;
+    }
+
+    .cash__monitor button {
+        width: 100%;
+    }
+
+    .cash__table th,
+    .cash__table td {
+        padding: 9px 5px;
+    }
+
+    .cash__quantity input {
+        width: 45px;
+        min-width: 45px;
+    }
+
+    .cash__quantity button {
+        width: 24px;
+    }
+}

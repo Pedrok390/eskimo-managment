@@ -1,0 +1,547 @@
+
+/* =====================================
+   POPUP DE PAGAMENTOS
+===================================== */
+
+.popup__container:has(.payment-form) {
+    width: 860px;
+    max-width: calc(100vw - 48px);
+
+    max-height: calc(100dvh - 48px);
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.payment-form,
+.payment-form * {
+    box-sizing: border-box;
+}
+
+.payment-form {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    gap: 14px;
+
+    color: #27272a;
+
+    font-family: "Poppins", sans-serif;
+}
+
+.payment-form__body {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+    max-height: 55dvh;
+
+    gap: 16px;
+    padding: 2px 6px 5px 2px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.payment-form h3 {
+    margin: 0;
+
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* =====================================
+   TOTAL DA COMPRA
+===================================== */
+
+.payment-form__total-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 15px;
+    padding: 16px 20px;
+
+    background-color: #fff5f5;
+
+    border: 1px solid #ed313630;
+    border-radius: 10px;
+}
+
+.payment-form__total-banner > div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.payment-form__total-banner span {
+    color: #52525b;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.payment-form__total-banner strong {
+    color: #ed3136;
+
+    font-size: 34px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.payment-form__total-banner small {
+    color: #ed3136;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* =====================================
+   FORMAS DE PAGAMENTO
+===================================== */
+
+.payment-form__entry {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+}
+
+.payment-form__methods {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.payment-form__method {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 85px;
+
+    gap: 8px;
+    padding: 12px 8px;
+
+    background-color: #fff;
+    color: #52525b;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.payment-form__method:hover:not(:disabled) {
+    border-color: #ed3136;
+    color: #ed3136;
+}
+
+.payment-form__method--active {
+    background-color: #fff1f2;
+    color: #ed3136;
+
+    border-color: #ed3136;
+    box-shadow: inset 0 0 0 1px #ed3136;
+}
+
+/* =====================================
+   CAMPOS
+===================================== */
+
+.payment-form__fields {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+}
+
+.payment-form__fields label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.payment-form__fields input,
+.payment-form__fields select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 10px 12px;
+
+    background-color: #fafafa;
+    color: #27272a;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font: inherit;
+    font-size: 15px;
+}
+
+.payment-form__fields input {
+    font-size: 23px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.payment-form__fields input:focus,
+.payment-form__fields select:focus {
+    outline: 2px solid #ed313620;
+    border-color: #ed3136;
+}
+
+/* =====================================
+   VALORES RÁPIDOS
+===================================== */
+
+.payment-form__quick-values {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.payment-form__quick-values button {
+    flex: 1;
+
+    min-width: 76px;
+    min-height: 42px;
+
+    white-space: nowrap;
+}
+
+.payment-form__change {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    padding: 12px 15px;
+
+    background-color: #f0fdf4;
+    color: #15803d;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+
+    font-size: 14px;
+}
+
+.payment-form__change strong {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.payment-form__add {
+    width: 100%;
+    min-height: 46px;
+
+    font-size: 15px;
+}
+
+/* =====================================
+   PAGAMENTOS ADICIONADOS
+===================================== */
+
+.payment-form__payments {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+.payment-form__payment-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) auto auto;
+
+    align-items: center;
+
+    gap: 12px;
+    padding: 13px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+}
+
+.payment-form__payment-row > div {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 4px;
+
+    overflow-wrap: anywhere;
+}
+
+.payment-form__payment-row strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.payment-form__payment-row small {
+    color: #71717a;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.payment-form__remove {
+    padding: 7px;
+
+    background: transparent;
+    color: #b91c1c;
+
+    border: 0;
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+/* =====================================
+   TOTALIZADORES
+===================================== */
+
+.payment-form__footer {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 9px;
+    padding-top: 13px;
+
+    border-top: 1px solid #d4d4d8;
+}
+
+.payment-form__summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 15px;
+}
+
+.payment-form__summary strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+}
+
+.payment-form__summary--change {
+    color: #15803d;
+}
+
+.payment-form__remaining {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+    padding: 12px 15px;
+
+    background-color: #f4f4f5;
+
+    border-radius: 7px;
+
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.payment-form__remaining strong {
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.payment-form__footer .confirmation__actions {
+    margin-top: 2px;
+}
+
+.payment-form__footer .confirmation__actions button {
+    flex: 1;
+
+    min-height: 46px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =====================================
+   MENSAGENS
+===================================== */
+
+.payment-form__hint {
+    margin: 0;
+
+    color: #71717a;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.payment-form__notice {
+    margin: 0;
+    padding: 10px 13px;
+
+    background-color: #f4f4f5;
+    color: #52525b;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.payment-form__error {
+    margin: 0;
+    padding: 10px 12px;
+
+    background-color: #fef2f2;
+    color: #b91c1c;
+
+    border-radius: 6px;
+
+    font-size: 13px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.payment-form__error button {
+    margin-top: 8px;
+}
+
+.payment-form__reviewed-status {
+    margin: 0;
+    padding: 9px 10px;
+
+    background-color: #f0fdf4;
+    color: #15803d;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-form button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-height: 780px) {
+
+    .payment-form__body {
+        max-height: 46dvh;
+        gap: 12px;
+    }
+
+    .payment-form__total-banner {
+        padding: 12px 16px;
+    }
+
+    .payment-form__total-banner strong {
+        font-size: 28px;
+    }
+
+    .payment-form__method {
+        min-height: 72px;
+    }
+
+    .payment-form__footer {
+        gap: 6px;
+    }
+
+    .payment-form__remaining {
+        padding: 8px 12px;
+    }
+}
+
+@media screen and (max-width: 650px) {
+
+    .popup__container:has(.payment-form) {
+        max-width: calc(100vw - 24px);
+        padding: 16px;
+    }
+
+    .payment-form__methods {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .payment-form__method {
+        min-height: 70px;
+        font-size: 12px;
+    }
+
+    .payment-form__total-banner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .payment-form__payment-row {
+        grid-template-columns:
+            minmax(0, 1fr) auto;
+    }
+
+    .payment-form__remove {
+        grid-column: 2;
+    }
+}
+
+@media screen and (max-height: 520px) {
+
+    .popup__container:has(.payment-form) {
+        overflow-y: auto;
+    }
+
+    .payment-form__body {
+        max-height: none;
+        overflow: visible;
+    }
+}
