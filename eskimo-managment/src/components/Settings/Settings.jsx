@@ -1,4 +1,3 @@
-
 import {
     useContext,
     useState
@@ -15,31 +14,29 @@ import {
 } from "../../utils/useSettingsRequest"
 
 import CashRegisters from "./CashRegisters"
-
 import PaymentTerminals from "./PaymentTerminals"
-
-import "../../blocks/settings.css"
-import "../../blocks/settings-equipment.css"
+import FiscalSettings from "./FiscalSettings"
 
 // =====================================
 // ABAS
 // =====================================
 
 const TABS = [
-
     {
         id: "general",
         label: "Geral"
     },
-
     {
         id: "registers",
         label: "Terminais de caixa"
     },
-
     {
         id: "machines",
         label: "Maquininhas"
+    },
+    {
+        id: "fiscal",
+        label: "Fiscal"
     }
 ]
 
@@ -48,28 +45,30 @@ const TABS = [
 // =====================================
 
 const operationModes = [
-
     {
         value: "shared",
+
         title: "Caixa compartilhado",
+
         description:
             "Vários computadores utilizam a mesma sessão de caixa."
     },
-
     {
         value: "individual",
+
         title: "Caixas independentes",
+
         description:
             "Cada terminal possui sua própria abertura e movimentação."
     },
-
     {
         value: "mixed",
+
         title: "Modelo misto",
+
         description:
             "Permite caixas compartilhados e independentes."
     }
-
 ]
 
 // =====================================
@@ -77,28 +76,30 @@ const operationModes = [
 // =====================================
 
 const closingModes = [
-
     {
         value: "individual",
+
         title: "Individual",
+
         description:
             "Cada caixa é conferido e fechado separadamente."
     },
-
     {
         value: "group",
+
         title: "Conjunto",
+
         description:
             "Permite fechar vários caixas em uma única operação."
     },
-
     {
         value: "both",
+
         title: "Ambos",
+
         description:
             "Permite escolher entre fechamento individual ou conjunto."
     }
-
 ]
 
 // =====================================
@@ -112,9 +113,7 @@ function SettingsOptions({
     onChange,
     disabled
 }) {
-
     return (
-
         <div className="settings__options">
 
             {options.map(option => (
@@ -159,7 +158,6 @@ function SettingsOptions({
             ))}
 
         </div>
-
     )
 }
 
@@ -173,8 +171,8 @@ function GeneralSettingsForm({
     busy,
     onBusyChange
 }) {
-
-    const [original, setOriginal] = useState(settings)
+    const [original, setOriginal] =
+        useState(settings)
 
     const [operationMode, setOperationMode] =
         useState(settings.operationMode)
@@ -182,16 +180,21 @@ function GeneralSettingsForm({
     const [closingMode, setClosingMode] =
         useState(settings.closingMode)
 
-    const mutation = useSettingsMutation(onBusyChange)
+    const mutation =
+        useSettingsMutation(onBusyChange)
 
-    const disabled = busy || mutation.saving
+    const disabled =
+        busy || mutation.saving
 
     const hasChanges =
         operationMode !== original.operationMode ||
         closingMode !== original.closingMode
 
-    async function handleSubmit(event) {
+    // =====================================
+    // SALVAR CONFIGURAÇÕES GERAIS
+    // =====================================
 
+    async function handleSubmit(event) {
         event.preventDefault()
 
         if (disabled || !hasChanges) return
@@ -214,11 +217,9 @@ function GeneralSettingsForm({
                 saved.operationMode !== operationMode ||
                 saved.closingMode !== closingMode
             ) {
-
                 throw new Error(
                     "Não foi possível confirmar as configurações salvas"
                 )
-
             }
 
             setOriginal(saved)
@@ -228,8 +229,11 @@ function GeneralSettingsForm({
         }, "Configurações salvas com sucesso.")
     }
 
-    function handleReset() {
+    // =====================================
+    // DESCARTAR ALTERAÇÕES
+    // =====================================
 
+    function handleReset() {
         setOperationMode(original.operationMode)
         setClosingMode(original.closingMode)
 
@@ -237,11 +241,12 @@ function GeneralSettingsForm({
     }
 
     return (
-
         <form
             className="settings__form"
             onSubmit={handleSubmit}
         >
+
+            {/* OPERAÇÃO DE CAIXA */}
 
             <section className="settings__card">
 
@@ -337,7 +342,9 @@ function GeneralSettingsForm({
 
                     <div>
 
-                        <strong>Justificativa de divergência</strong>
+                        <strong>
+                            Justificativa de divergência
+                        </strong>
 
                         <p>
                             Diferenças serão registradas
@@ -357,21 +364,21 @@ function GeneralSettingsForm({
 
             </section>
 
-            {mutation.error && (
+            {/* MENSAGENS */}
 
+            {mutation.error && (
                 <p className="settings__error" role="alert">
                     {mutation.error}
                 </p>
-
             )}
 
             {mutation.success && (
-
                 <p className="settings__success" role="status">
                     {mutation.success}
                 </p>
-
             )}
+
+            {/* AÇÕES */}
 
             <footer className="settings__actions">
 
@@ -405,7 +412,6 @@ function GeneralSettingsForm({
             </footer>
 
         </form>
-
     )
 }
 
@@ -418,7 +424,6 @@ function GeneralSettings({
     busy,
     onBusyChange
 }) {
-
     const {
         data,
         loading,
@@ -430,13 +435,10 @@ function GeneralSettings({
     )
 
     if (loading) {
-
         return (
-
             <p className="settings__notice">
                 Carregando configurações...
             </p>
-
         )
     }
 
@@ -452,9 +454,7 @@ function GeneralSettings({
         )
 
     if (error || !valid) {
-
         return (
-
             <div className="settings__card">
 
                 <p className="settings__error" role="alert">
@@ -470,19 +470,16 @@ function GeneralSettings({
                 </button>
 
             </div>
-
         )
     }
 
     return (
-
         <GeneralSettingsForm
             store={store}
             settings={settings}
             busy={busy}
             onBusyChange={onBusyChange}
         />
-
     )
 }
 
@@ -491,16 +488,13 @@ function GeneralSettings({
 // =====================================
 
 async function loadStores(_, signal) {
-
     const response =
         await settingsApi.getStores(signal)
 
     if (!Array.isArray(response)) {
-
         throw new Error(
             "Lista de unidades inválida"
         )
-
     }
 
     return response
@@ -511,17 +505,24 @@ async function loadStores(_, signal) {
 // =====================================
 
 function SettingsWorkspace({ userId }) {
-
     const {
         data,
         loading,
         error,
         reload
-    } = useSettingsData(loadStores, userId)
+    } = useSettingsData(
+        loadStores,
+        userId
+    )
 
-    const [storeId, setStoreId] = useState("")
-    const [activeTab, setActiveTab] = useState("general")
-    const [busy, setBusy] = useState(false)
+    const [storeId, setStoreId] =
+        useState("")
+
+    const [activeTab, setActiveTab] =
+        useState("general")
+
+    const [busy, setBusy] =
+        useState(false)
 
     const stores = data || []
 
@@ -531,7 +532,6 @@ function SettingsWorkspace({ userId }) {
         null
 
     return (
-
         <section className="settings-page">
 
             <header className="settings__header">
@@ -540,21 +540,19 @@ function SettingsWorkspace({ userId }) {
 
                 <p>
                     Gerencie as regras de operação
+                    e as configurações fiscais
                     das suas unidades.
                 </p>
 
             </header>
 
             {loading && (
-
                 <p className="settings__notice">
                     Carregando unidades...
                 </p>
-
             )}
 
             {!loading && error && (
-
                 <div className="settings__card">
 
                     <p className="settings__error" role="alert">
@@ -570,19 +568,15 @@ function SettingsWorkspace({ userId }) {
                     </button>
 
                 </div>
-
             )}
 
             {!loading && !error && !store && (
-
                 <p className="settings__notice">
                     Nenhuma unidade ativa vinculada ao usuário.
                 </p>
-
             )}
 
             {!loading && !error && store && (
-
                 <>
 
                     {/* SELETOR DE UNIDADE */}
@@ -590,9 +584,7 @@ function SettingsWorkspace({ userId }) {
                     <div className="settings__store-selector">
 
                         <label htmlFor="settings-store">
-
                             Unidade selecionada
-
                         </label>
 
                         <select
@@ -654,7 +646,7 @@ function SettingsWorkspace({ userId }) {
 
                     </nav>
 
-                    {/* CONTEÚDO */}
+                    {/* CONFIGURAÇÕES GERAIS */}
 
                     {activeTab === "general" && (
 
@@ -667,6 +659,8 @@ function SettingsWorkspace({ userId }) {
 
                     )}
 
+                    {/* TERMINAIS DE CAIXA */}
+
                     {activeTab === "registers" && (
 
                         <CashRegisters
@@ -677,6 +671,8 @@ function SettingsWorkspace({ userId }) {
                         />
 
                     )}
+
+                    {/* MAQUININHAS */}
 
                     {activeTab === "machines" && (
 
@@ -689,12 +685,23 @@ function SettingsWorkspace({ userId }) {
 
                     )}
 
-                </>
+                    {/* CONFIGURAÇÕES FISCAIS */}
 
+                    {activeTab === "fiscal" && (
+
+                        <FiscalSettings
+                            key={store._id}
+                            store={store}
+                            busy={busy}
+                            onBusyChange={setBusy}
+                        />
+
+                    )}
+
+                </>
             )}
 
         </section>
-
     )
 }
 
@@ -703,37 +710,29 @@ function SettingsWorkspace({ userId }) {
 // =====================================
 
 export default function Settings() {
-
     const { currentUser } = useContext(
         CurrentUserContext
     )
 
     if (currentUser?.role !== "owner") {
-
         return (
-
             <section className="settings-page">
 
                 <h1>Configurações</h1>
 
                 <p className="settings__error">
-
                     Você não possui permissão
                     para acessar esta página.
-
                 </p>
 
             </section>
-
         )
     }
 
     return (
-
         <SettingsWorkspace
             key={currentUser._id}
             userId={currentUser._id}
         />
-
     )
 }

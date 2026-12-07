@@ -4,13 +4,21 @@ const BASE_URL = (
     "http://localhost:3000"
 ).replace(/\/+$/, "")
 
-async function calculateCart({
-    storeId,
-    cashRegisterId,
-    cashSessionId,
-    items,
+const SALE_TIMEOUT = 30000
+const RECEIPT_TIMEOUT = 15000
+
+export const PDV_TEST_ENABLED =
+    import.meta.env.VITE_PDV_TEST_ENABLED === "true"
+
+// =====================================
+// REQUISIÇÕES AUTENTICADAS
+// =====================================
+
+async function request(path, {
+    method = "GET",
+    body,
     signal
-}) {
+} = {}) {
     const token = localStorage.getItem("jwt")
 
     if (!token) {
@@ -18,55 +26,254 @@ async function calculateCart({
     }
 
     const response = await fetch(
-        `${BASE_URL}/cart/pdv/calculate`,
+        `${BASE_URL}${path}`,
         {
-            method: "POST",
-
+            method,
             signal,
-
             cache: "no-store",
 
             headers: {
                 "Content-Type": "application/json",
-
                 Authorization: `Bearer ${token}`
             },
 
-            body: JSON.stringify({
-                storeId,
-                cashRegisterId,
-                cashSessionId,
-                items
-            })
+            body: body === undefined
+                ? undefined
+                : JSON.stringify(body)
         }
     )
 
-    const data = await response.json().catch(() => null)
+    const data = await response.json()
+        .catch(() => null)
 
     if (!response.ok) {
         const error = new Error(
             data?.message ||
-            "Não foi possível calcular o carrinho"
+            "Não foi possível concluir a operação"
         )
 
         error.status = response.status
+        error.data = data
 
         throw error
     }
+
+    return data
+}
+
+// =====================================
+// CALCULAR CARRINHO
+// =====================================
+
+async function calculateCart({
+    storeId,
+    cashRegisterId,
+    cashSessionId,
+    items,
+    signal
+}) {
+    const data = await request(
+        "/cart/pdv/calculate",
+        {
+            method: "POST",
+            signal,
+
+            body: {
+                storeId,
+                cashRegisterId,
+                cashSessionId,
+                items
+            }
+        }
+    )
 
     if (
         !Array.isArray(data?.items) ||
         !Number.isFinite(data.total) ||
         data.total < 0
     ) {
-        throw new Error("Resposta do carrinho inválida")
+        throw new Error(
+            "Resposta do carrinho inválida"
+        )
     }
 
     return data
 }
 
+// =====================================
+// VALIDAR VENDA
+// =====================================
+
+function validateSaleResponse(data, payload) {
+    const sale = data?.sale
+
+    if (
+        !sale?._id ||
+        !sale.orderId ||
+        sale.requestId !== payload.requestId ||
+        String(sale.storeId) !==
+            String(payload.storeId) ||
+        String(sale.cashRegisterId) !==
+            String(payload.cashRegisterId) ||
+        String(sale.cashSessionId) !==
+            String(payload.cashSessionId) ||
+        sale.saleType !== payload.saleType ||
+        sale.totalInCents !==
+            payload.expectedTotalInCents ||
+        sale.environment !== "test" ||
+        sale.status !== "completed"
+    ) {
+        throw new Error(
+            "O resultado da venda não pôde ser validado."
+        )
+    }
+
+    return sale
+}
+
+// =====================================
+// REGISTRAR VENDA
+// =====================================
+
+async function createSale(payload) {
+    if (!PDV_TEST_ENABLED) {
+        throw new Error(
+            "Registro de vendas de teste desabilitado."
+        )
+    }
+
+    const data = await request(
+        "/pdv/sales",
+        {
+            method: "POST",
+            body: payload,
+
+            signal: AbortSignal.timeout(
+                SALE_TIMEOUT
+            )
+        }
+    )
+
+    return validateSaleResponse(
+        data,
+        payload
+    )
+}
+
+// =====================================
+// RECUPERAR VENDA
+// =====================================
+
+async function getSaleByRequestId(payload) {
+    const storeId = encodeURIComponent(
+        payload.storeId
+    )
+
+    const requestId = encodeURIComponent(
+        payload.requestId
+    )
+
+    const data = await request(
+        `/pdv/sales/store/${storeId}/${requestId}`,
+        {
+            signal: AbortSignal.timeout(
+                SALE_TIMEOUT
+            )
+        }
+    )
+
+    return validateSaleResponse(
+        data,
+        payload
+    )
+}
+
+// =====================================
+// CONSULTAR ÚLTIMA COMPRA
+// =====================================
+
+async function getLastReceipt({
+    storeId,
+    cashRegisterId,
+    cashSessionId,
+    signal
+}) {
+    if (
+        !storeId ||
+        !cashRegisterId ||
+        !cashSessionId
+    ) {
+        throw new Error(
+            "Sessão de caixa não identificada."
+        )
+    }
+
+    const path =
+        `/pdv/sales/store/${encodeURIComponent(storeId)}` +
+        `/register/${encodeURIComponent(cashRegisterId)}` +
+        `/session/${encodeURIComponent(cashSessionId)}/last`
+
+    const timeoutSignal =
+        AbortSignal.timeout(RECEIPT_TIMEOUT)
+
+    const requestSignal = signal
+        ? AbortSignal.any([
+            signal,
+            timeoutSignal
+        ])
+        : timeoutSignal
+
+    const data = await request(path, {
+        signal: requestSignal
+    })
+
+    const receipt = data?.receipt
+
+    if (
+        !receipt?.saleId ||
+        !receipt.orderId ||
+        receipt.environment !== "test" ||
+        receipt.documentType !== "non_fiscal_receipt" ||
+        String(receipt.store?._id) !==
+            String(storeId) ||
+        String(receipt.cashRegister?._id) !==
+            String(cashRegisterId) ||
+        String(receipt.cashSessionId) !==
+            String(cashSessionId) ||
+        !Array.isArray(receipt.items) ||
+        !receipt.items.length ||
+        !Array.isArray(receipt.payments) ||
+        !receipt.payments.length ||
+        !Number.isSafeInteger(
+            receipt.totals?.totalInCents
+        ) ||
+        receipt.totals.totalInCents <= 0 ||
+        !Number.isFinite(
+            new Date(receipt.createdAt).getTime()
+        )
+    ) {
+        throw new Error(
+            "Comprovante inválido ou incompatível com o caixa."
+        )
+    }
+
+    return receipt
+}
+
+// =====================================
+// IDENTIFICAR AMBIENTE
+// =====================================
+
+function getEnvironmentKey() {
+    return BASE_URL
+}
+
 const pdvApi = {
-    calculateCart
+    calculateCart,
+    createSale,
+    getSaleByRequestId,
+    getLastReceipt,
+    getEnvironmentKey
 }
 
 export default pdvApi

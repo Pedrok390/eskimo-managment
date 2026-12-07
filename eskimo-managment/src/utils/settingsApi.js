@@ -3,6 +3,10 @@ const BASE_URL = (
     "http://localhost:3000"
 ).replace(/\/+$/, "")
 
+// =====================================
+// REQUISIÇÕES AUTENTICADAS
+// =====================================
+
 async function request(path, {
     method = "GET",
     body,
@@ -42,6 +46,7 @@ async function request(path, {
         )
 
         error.status = response.status
+        error.data = data
 
         throw error
     }
@@ -50,6 +55,10 @@ async function request(path, {
 }
 
 const encode = value => encodeURIComponent(value)
+
+// =====================================
+// API DE CONFIGURAÇÕES
+// =====================================
 
 const settingsApi = {
 
@@ -74,6 +83,29 @@ const settingsApi = {
             {
                 method: "PATCH",
                 body: settings
+            }
+        )
+    },
+
+    // =====================================
+    // CONFIGURAÇÕES FISCAIS
+    // =====================================
+
+    getFiscalSettings(storeId, signal) {
+        return request(
+            `/stores/${encode(storeId)}/fiscal-settings`,
+            { signal }
+        )
+    },
+
+    updateFiscalSettings(storeId, settings) {
+        return request(
+            `/stores/${encode(storeId)}/fiscal-settings`,
+            {
+                method: "PATCH",
+                body: settings,
+
+                signal: AbortSignal.timeout(20000)
             }
         )
     },

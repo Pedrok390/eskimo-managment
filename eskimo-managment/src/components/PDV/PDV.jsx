@@ -1,4 +1,3 @@
-
 import {
     useContext,
     useEffect,
@@ -14,13 +13,20 @@ import CurrentUserContext from "../../contexts/CurrentUserContext"
 import Popup from "../Popup/Popup"
 import Confirmation from "../Popup/components/Confirmation/Confirmation"
 import PaymentForm from "../Popup/components/PaymentForm/PaymentForm"
+import PdvReceipt from "../Popup/components/PdvReceipt/PdvReceipt"
+
+import PdvSaleConfirmation from
+    "../Popup/components/PdvSaleConfirmation/PdvSaleConfirmation"
 
 import { useOrderMonitor } from "../Orders/OrderMonitor"
 
 import settingsApi from "../../utils/settingsApi"
 import productsApi from "../../utils/productsApi"
 
-import { useSettingsData } from "../../utils/useSettingsRequest"
+import {
+    useSettingsData,
+    invalidateSettingsCache
+} from "../../utils/useSettingsRequest"
 
 import useCashSession, {
     checkRegister
@@ -31,12 +37,25 @@ import useCartCalculation, {
     toCents
 } from "../../utils/useCartCalculation"
 
+import usePdvSale from "../../utils/usePdvSale"
+
+import usePdvCart, {
+    readPdvDraft
+} from "../../utils/usePdvCart"
+
+import { PDV_TEST_ENABLED } from "../../utils/pdvApi"
+
+// =====================================
+// CONFIGURAÇÕES
+// =====================================
+
 const SALE_TYPES = [
     { id: "order", label: "Pedido" },
     { id: "fiscal", label: "Venda com nota fiscal" }
 ]
 
 const MAX_QUANTITY = 10000
+const EMPTY_ITEMS = []
 
 // =====================================
 // FUNÇÕES AUXILIARES
@@ -83,6 +102,67 @@ function openingPath(storeId, registerId) {
     return `/cash?${params.toString()}`
 }
 
+// =====================================
+// PRIORIDADE DAS CATEGORIAS
+// =====================================
+
+function normalizePriority(value) {
+    const priority = Number(value ?? 0)
+
+    return (
+        Number.isSafeInteger(priority) &&
+        priority >= 0 &&
+        priority <= 9999
+    )
+        ? priority
+        : 0
+}
+
+function compareCategories(categoryA, categoryB, priorities) {
+    const nameA = String(categoryA || "")
+    const nameB = String(categoryB || "")
+
+    if (!nameA && nameB) return 1
+    if (nameA && !nameB) return -1
+
+    const priorityA = priorities.get(nameA) ?? 0
+    const priorityB = priorities.get(nameB) ?? 0
+
+    return (
+        priorityB - priorityA ||
+        nameA.localeCompare(nameB, "pt-BR")
+    )
+}
+
+function compareProducts(recordA, recordB, priorities) {
+    const productA = recordA.product
+    const productB = recordB.product
+
+    const categoryComparison = compareCategories(
+        productA.category,
+        productB.category,
+        priorities
+    )
+
+    if (categoryComparison !== 0) {
+        return categoryComparison
+    }
+
+    return (
+        String(productA.name || "").localeCompare(
+            String(productB.name || ""),
+            "pt-BR"
+        ) ||
+        String(productA._id).localeCompare(
+            String(productB._id)
+        )
+    )
+}
+
+// =====================================
+// ÍCONE DE IMPRESSÃO
+// =====================================
+
 function PrinterIcon() {
     return (
         <svg
@@ -104,7 +184,7 @@ function PrinterIcon() {
 }
 
 // =====================================
-// CONTROLE DE QUANTIDADE
+// CONTROLE DE QUANTIDADES
 // =====================================
 
 function QuantityControls({
@@ -204,7 +284,173 @@ function QuantityControls({
 }
 
 // =====================================
-// ÁREA PRINCIPAL DE VENDA
+// POPUP DE RESULTADO DA VENDA
+// =====================================
+
+function SaleResultPopup({ saleFlow }) {
+    const {
+        record,
+        busy,
+        pending,
+        confirmed,
+        error,
+        storageError
+    } = saleFlow
+
+    if (confirmed) {
+        const sale = record.sale
+
+        return (
+            <Popup
+                title="Venda de teste registrada"
+                size="small"
+                disabled={busy}
+                onClosePopup={saleFlow.acknowledge}
+            >
+                <p className="payment-form__reviewed-status">
+                    Venda registrada com sucesso.
+                </p>
+
+                <p className="payment-form__notice">
+                    Os pagamentos e a baixa de estoque
+                    foram registrados no banco de testes.
+                    Nenhuma cobrança real foi realizada.
+                </p>
+
+                <div className="confirmation__value">
+                    <span>Total da venda</span>
+                    <strong>
+                        {money(sale.totalInCents / 100)}
+                    </strong>
+                </div>
+
+                <div className="confirmation__value">
+                    <span>Troco</span>
+                    <strong>
+                        {money(sale.cashChangeInCents / 100)}
+                    </strong>
+                </div>
+
+                <div className="confirmation__value">
+                    <span>Identificador do pedido</span>
+                    <small>{sale.orderId}</small>
+                </div>
+
+                {sale.fiscalRequested && (
+                    <p className="payment-form__notice">
+                        Solicitação de nota fiscal registrada.
+                        A NFC-e ainda não foi emitida.
+                    </p>
+                )}
+
+                {(error || storageError) && (
+                    <p className="pdv__error" role="alert">
+                        {storageError || error}
+                    </p>
+                )}
+
+                <div className="confirmation__actions">
+
+                    <button
+                        type="button"
+                        className="confirmation__submit"
+                        disabled={busy}
+                        onClick={saleFlow.acknowledge}
+                    >
+                        Continuar atendimento
+                    </button>
+
+                </div>
+            </Popup>
+        )
+    }
+
+    if (!pending && !busy) {
+        return null
+    }
+
+    const payload = record?.payload
+
+    return (
+        <Popup
+            title={
+                busy
+                    ? "Processando venda"
+                    : "Verificar resultado da venda"
+            }
+            size="small"
+            disabled
+        >
+            <p className="payment-form__notice">
+                {busy
+                    ? "Aguardando confirmação da operação."
+                    : "O resultado da venda ainda não foi confirmado."}
+            </p>
+
+            {payload && (
+                <>
+                    <div className="confirmation__value">
+                        <span>Total da venda</span>
+                        <strong>
+                            {money(
+                                payload.expectedTotalInCents / 100
+                            )}
+                        </strong>
+                    </div>
+
+                    <div className="confirmation__value">
+                        <span>Identificador da operação</span>
+                        <small>{payload.requestId}</small>
+                    </div>
+                </>
+            )}
+
+            {!busy && (
+                <p className="payment-form__notice">
+                    Não registre uma nova venda para esta compra.
+                    Consulte o resultado ou repita a mesma operação.
+                </p>
+            )}
+
+            {(error || storageError) && (
+                <p className="pdv__error" role="alert">
+                    {storageError || error}
+                </p>
+            )}
+
+            <div className="confirmation__actions">
+
+                <button
+                    type="button"
+                    className="confirmation__cancel"
+                    disabled={busy || !pending}
+                    onClick={saleFlow.lookup}
+                >
+                    Consultar venda
+                </button>
+
+                <button
+                    type="button"
+                    className="confirmation__submit"
+                    disabled={
+                        busy ||
+                        !pending ||
+                        !PDV_TEST_ENABLED
+                    }
+                    onClick={saleFlow.retry}
+                >
+                    {busy
+                        ? "Processando..."
+                        : "Tentar novamente"}
+                </button>
+
+            </div>
+        </Popup>
+    )
+}
+
+// =====================================
+// ÁREA DE OPERAÇÃO DO PDV
 // =====================================
 
 function PdvWorkspace({
@@ -213,7 +459,8 @@ function PdvWorkspace({
     session,
     verified,
     sessionError,
-    onCartChange
+    onCartChange,
+    saleFlow
 }) {
     const {
         data,
@@ -225,89 +472,161 @@ function PdvWorkspace({
         store._id
     )
 
-    const [cart, setCart] = useState([])
+    // =====================================
+    // PRIORIDADE DAS CATEGORIAS
+    // =====================================
+
+    const categoryRequest = useSettingsData(
+        productsApi.getStoreCategories,
+        store._id
+    )
+
+    const categoryPriorities = useMemo(() => {
+        const priorities = new Map()
+
+        for (const category of (
+            categoryRequest.data || EMPTY_ITEMS
+        )) {
+            if (typeof category.name !== "string") {
+                continue
+            }
+
+            priorities.set(
+                category.name,
+                normalizePriority(category.sortOrder)
+            )
+        }
+
+        return priorities
+    }, [categoryRequest.data])
+
+    // =====================================
+    // CARRINHO PERSISTENTE
+    // =====================================
+
+    const draft = usePdvCart({
+        userId: saleFlow.userId,
+        storeId: store._id,
+        cashRegisterId: register._id,
+        cashSessionId: session._id
+    })
+
+    const {
+        cart,
+        saleType,
+        setCart,
+        setSaleType
+    } = draft
+
     const [search, setSearch] = useState("")
     const [category, setCategory] = useState("")
     const [popup, setPopup] = useState(null)
 
-    const [saleType, setSaleType] = useState("fiscal")
+    const [paymentReview, setPaymentReview] =
+        useState(null)
 
-    const [paymentReview, setPaymentReview] = useState(null)
-    const [paymentNotice, setPaymentNotice] = useState("")
+    const [paymentNotice, setPaymentNotice] =
+        useState("")
 
-    const [quoteRevision, setQuoteRevision] = useState(0)
-    const [finalizing, setFinalizing] = useState(false)
+    const [quoteRevision, setQuoteRevision] =
+        useState(0)
+
+    const [finalizing, setFinalizing] =
+        useState(false)
 
     const searchRef = useRef(null)
     const finalizingRef = useRef(false)
+    const submittingRef = useRef(false)
     const mountedRef = useRef(false)
 
     // =====================================
-    // ORGANIZAR PRODUTOS
+    // CATÁLOGO
     // =====================================
 
     const productMap = useMemo(() => {
-
         return new Map(
-            (data || [])
+            (data || EMPTY_ITEMS)
                 .filter(record => record.product?._id)
                 .map(record => [
                     String(record.product._id),
                     record
                 ])
         )
-
     }, [data])
 
     const sellableProducts = useMemo(() => {
-
-        return (data || []).filter(record =>
-            record.product &&
-            record.available &&
-            availableStock(record) > 0
-        )
-
-    }, [data])
+        return (data || EMPTY_ITEMS)
+            .filter(record =>
+                record.product &&
+                record.available &&
+                availableStock(record) > 0
+            )
+            .sort((a, b) =>
+                compareProducts(
+                    a,
+                    b,
+                    categoryPriorities
+                )
+            )
+    }, [data, categoryPriorities])
 
     const categories = useMemo(() => {
-
         return [
             ...new Set(
                 sellableProducts
                     .map(record => record.product.category)
                     .filter(Boolean)
             )
-        ].sort((a, b) => a.localeCompare(b, "pt-BR"))
-
-    }, [sellableProducts])
+        ].sort((a, b) =>
+            compareCategories(
+                a,
+                b,
+                categoryPriorities
+            )
+        )
+    }, [sellableProducts, categoryPriorities])
 
     const filtered = useMemo(() => {
-
         const term = normalizeSearch(search)
 
         return sellableProducts.filter(record =>
             normalizeSearch(
                 `${record.product.name} ${record.product.category}`
             ).includes(term) &&
-
-            (!category || record.product.category === category)
+            (
+                !category ||
+                record.product.category === category
+            )
         )
-
     }, [sellableProducts, search, category])
+
+    // =====================================
+    // AUTORIZAR OPERAÇÕES
+    // =====================================
 
     const canOperate =
         verified &&
         Boolean(session?._id) &&
+        draft.ready &&
         !loading &&
-        !error
+        !error &&
+        !saleFlow.blocked
 
     const locked =
         !canOperate ||
         Boolean(popup) ||
         finalizing
 
+    const canPrint =
+        verified &&
+        Boolean(session?._id) &&
+        !saleFlow.blocked &&
+        !popup &&
+        !finalizing &&
+        PDV_TEST_ENABLED
+
     // =====================================
-    // NOVO CÁLCULO DO CARRINHO
+    // CALCULAR CARRINHO
     // =====================================
 
     const cartKey = useMemo(
@@ -324,13 +643,9 @@ function PdvWorkspace({
         storeId: store._id,
         cashRegisterId: register._id,
         cashSessionId: session._id,
-
         cartKey,
-
         catalog: data,
-
         enabled: canOperate,
-
         revision: quoteRevision
     })
 
@@ -350,36 +665,36 @@ function PdvWorkspace({
     const ready =
         canOperate &&
         cart.length > 0 &&
+        Boolean(draft.requestId) &&
         Boolean(calculation) &&
         totalInCents !== null &&
+        totalInCents > 0 &&
         !quote.loading &&
         !quote.error
 
     const displayedItems = useMemo(() => {
-
         return new Map(
-            (displayedCalculation?.items || []).map(item => [
-                String(item.product),
-                item
-            ])
+            (displayedCalculation?.items || [])
+                .map(item => [
+                    String(item.product),
+                    item
+                ])
         )
-
     }, [displayedCalculation])
 
     const totalQuantity = useMemo(() => {
-
         return cart.reduce(
             (total, item) => total + item.quantity,
             0
         )
-
     }, [cart])
 
     const selectedSaleType = SALE_TYPES.find(
         item => item.id === saleType
     )
 
-    const reviewKey = `${quote.key}|${saleType}`
+    const reviewKey =
+        `${quote.key}|${saleType}|${draft.requestId}`
 
     const validReview =
         ready &&
@@ -389,7 +704,9 @@ function PdvWorkspace({
     const canFinalize =
         !locked &&
         cart.length > 0 &&
-        Boolean(preview)
+        Boolean(preview) &&
+        Boolean(draft.requestId) &&
+        PDV_TEST_ENABLED
 
     // =====================================
     // CICLO DE VIDA
@@ -412,22 +729,32 @@ function PdvWorkspace({
     }, [onCartChange])
 
     // =====================================
-    // INVALIDAR CONFERÊNCIAS ANTIGAS
+    // INVALIDAR POPUPS DESATUALIZADOS
     // =====================================
 
     useEffect(() => {
-        if (!verified) {
+        if (
+            !verified ||
+            saleFlow.blocked ||
+            !draft.ready
+        ) {
             setPaymentReview(null)
             setPopup(null)
         }
-    }, [verified])
+    }, [
+        verified,
+        saleFlow.blocked,
+        draft.ready
+    ])
 
     useEffect(() => {
         const paymentPopup =
             popup?.type === "payment" ||
             popup?.type === "payment-reviewed"
 
-        if (!paymentPopup) return
+        if (!paymentPopup || saleFlow.blocked) {
+            return
+        }
 
         if (
             !ready ||
@@ -442,17 +769,13 @@ function PdvWorkspace({
                 "Confira novamente os valores."
             )
         }
-
     }, [
         popup,
         ready,
         reviewKey,
-        calculation
+        calculation,
+        saleFlow.blocked
     ])
-
-    // =====================================
-    // INVALIDAR CONFERÊNCIA DOS PAGAMENTOS
-    // =====================================
 
     function invalidateReview() {
         setPaymentReview(null)
@@ -467,12 +790,14 @@ function PdvWorkspace({
         if (
             locked ||
             finalizingRef.current ||
+            submittingRef.current ||
             !record?.available
         ) {
             return
         }
 
-        const productId = String(record.product._id)
+        const productId =
+            String(record.product._id)
 
         const max = Math.min(
             availableStock(record),
@@ -503,7 +828,9 @@ function PdvWorkspace({
                 )
             }
 
-            if (current.length >= 200) return current
+            if (current.length >= 200) {
+                return current
+            }
 
             return [
                 ...current,
@@ -513,13 +840,14 @@ function PdvWorkspace({
     }
 
     // =====================================
-    // ALTERAR QUANTIDADE DIRETAMENTE
+    // ALTERAR QUANTIDADES
     // =====================================
 
     function changeProductQuantity(productId, quantity) {
         if (
             locked ||
             finalizingRef.current ||
+            submittingRef.current ||
             !Number.isSafeInteger(quantity) ||
             quantity < 1
         ) {
@@ -553,12 +881,14 @@ function PdvWorkspace({
         )
     }
 
-    // =====================================
-    // DIMINUIR QUANTIDADE
-    // =====================================
-
     function decreaseProduct(productId) {
-        if (locked || finalizingRef.current) return
+        if (
+            locked ||
+            finalizingRef.current ||
+            submittingRef.current
+        ) {
+            return
+        }
 
         invalidateReview()
 
@@ -576,12 +906,14 @@ function PdvWorkspace({
         )
     }
 
-    // =====================================
-    // REMOVER PRODUTO
-    // =====================================
-
     function removeProduct(productId) {
-        if (locked || finalizingRef.current) return
+        if (
+            locked ||
+            finalizingRef.current ||
+            submittingRef.current
+        ) {
+            return
+        }
 
         invalidateReview()
 
@@ -596,28 +928,46 @@ function PdvWorkspace({
     // LIMPAR CARRINHO
     // =====================================
 
-    function clearCart() {
-        if (finalizingRef.current) return
+    async function clearCart() {
+        if (
+            finalizingRef.current ||
+            submittingRef.current ||
+            saleFlow.blocked
+        ) {
+            return
+        }
 
-        setCart([])
+        const cleared = await draft.clearCart()
+
+        if (!cleared || !mountedRef.current) {
+            return
+        }
+
         setPaymentReview(null)
         setPaymentNotice("")
         setPopup(null)
-        setSaleType("fiscal")
 
         searchRef.current?.focus()
     }
 
     // =====================================
-    // ATUALIZIZAR CATÁLOGO
+    // ATUALIZAR CATÁLOGO
     // =====================================
 
     function refreshProducts() {
-        if (popup || finalizingRef.current) return
+        if (
+            popup ||
+            finalizingRef.current ||
+            submittingRef.current ||
+            saleFlow.blocked
+        ) {
+            return
+        }
 
         invalidateReview()
 
         reload()
+        categoryRequest.reload()
 
         setQuoteRevision(value => value + 1)
     }
@@ -630,15 +980,35 @@ function PdvWorkspace({
         if (
             locked ||
             finalizingRef.current ||
+            submittingRef.current ||
             type === saleType
         ) {
             return
         }
 
         if (SALE_TYPES.some(item => item.id === type)) {
-            setSaleType(type)
             invalidateReview()
+
+            setSaleType(type)
         }
+    }
+
+    // =====================================
+    // ABRIR COMPROVANTE
+    // =====================================
+
+    function handlePrintLastSale() {
+        if (
+            !canPrint ||
+            finalizingRef.current ||
+            submittingRef.current
+        ) {
+            return
+        }
+
+        setPopup({
+            type: "receipt"
+        })
     }
 
     // =====================================
@@ -648,7 +1018,8 @@ function PdvWorkspace({
     async function handleFinalizeSale() {
         if (
             !canFinalize ||
-            finalizingRef.current
+            finalizingRef.current ||
+            submittingRef.current
         ) {
             return
         }
@@ -659,10 +1030,6 @@ function PdvWorkspace({
         setPaymentNotice("")
 
         try {
-
-            // Não utilizar valores estimados
-            // para iniciar os pagamentos.
-
             const confirmedCalculation =
                 await quote.confirm()
 
@@ -671,9 +1038,12 @@ function PdvWorkspace({
             const confirmedTotal =
                 toCents(confirmedCalculation.total)
 
-            if (confirmedTotal === null) {
+            if (
+                confirmedTotal === null ||
+                confirmedTotal <= 0
+            ) {
                 throw new Error(
-                    "O total da venda é inválido."
+                    "O total da venda deve ser maior que zero."
                 )
             }
 
@@ -681,7 +1051,6 @@ function PdvWorkspace({
                 validReview &&
                 paymentReview.calculation ===
                     confirmedCalculation
-
                     ? paymentReview.payments
                     : []
 
@@ -691,19 +1060,15 @@ function PdvWorkspace({
 
             setPopup({
                 type: "payment",
-
                 key: reviewKey,
-
                 calculation: confirmedCalculation,
-
                 totalInCents: confirmedTotal,
-
                 saleType,
-
                 initialPayments
             })
 
         } catch (error) {
+
             if (!mountedRef.current) return
 
             setPaymentNotice(
@@ -714,7 +1079,6 @@ function PdvWorkspace({
             )
 
         } finally {
-
             finalizingRef.current = false
 
             if (mountedRef.current) {
@@ -724,7 +1088,7 @@ function PdvWorkspace({
     }
 
     // =====================================
-    // CONFERÊNCIA DOS PAGAMENTOS
+    // CONFERIR PAGAMENTOS
     // =====================================
 
     function handlePaymentReview(result) {
@@ -734,7 +1098,8 @@ function PdvWorkspace({
             popup.key !== reviewKey ||
             popup.calculation !== calculation ||
             result.totalInCents !== totalInCents ||
-            result.saleType !== saleType
+            result.saleType !== saleType ||
+            saleFlow.blocked
         ) {
             return
         }
@@ -753,7 +1118,118 @@ function PdvWorkspace({
     }
 
     // =====================================
-    // ATALHO DA BUSCA
+    // CONFIRMAR VENDA COM CPF OPCIONAL
+    // =====================================
+
+    async function handleConfirmSale(fiscalCpf = null) {
+        if (
+            !ready ||
+            !validReview ||
+            !draft.requestId ||
+            popup?.type !== "payment-reviewed" ||
+            submittingRef.current ||
+            saleFlow.blocked ||
+            !PDV_TEST_ENABLED
+        ) {
+            return
+        }
+
+        if (
+            fiscalCpf !== null &&
+            (
+                saleType !== "fiscal" ||
+                typeof fiscalCpf !== "string" ||
+                !/^\d{11}$/.test(fiscalCpf)
+            )
+        ) {
+            setPaymentNotice(
+                "Identificação fiscal inválida."
+            )
+
+            return
+        }
+
+        submittingRef.current = true
+
+        try {
+            const payload = {
+                requestId: draft.requestId,
+
+                storeId: String(store._id),
+
+                cashRegisterId: String(register._id),
+
+                cashSessionId: String(session._id),
+
+                saleType,
+
+                expectedTotalInCents:
+                    paymentReview.totalInCents,
+
+                items: cart.map(item => ({
+                    productId: item.productId,
+                    quantity: item.quantity
+                })),
+
+                payments: paymentReview.payments.map(
+                    payment => ({
+                        method: payment.method,
+
+                        amountInCents:
+                            payment.amountInCents,
+
+                        receivedInCents:
+                            payment.receivedInCents,
+
+                        changeInCents:
+                            payment.changeInCents,
+
+                        terminalId:
+                            payment.terminalId ?? null,
+
+                        installments:
+                            payment.installments ?? null,
+
+                        pixSource:
+                            payment.pixSource ?? null,
+
+                        processingMode: "manual"
+                    })
+                )
+            }
+
+            // Acrescentar o CPF somente quando
+            // solicitado pelo consumidor.
+
+            if (
+                saleType === "fiscal" &&
+                fiscalCpf
+            ) {
+                payload.fiscalCpf = fiscalCpf
+            }
+
+            setPopup(null)
+            setPaymentReview(null)
+            setPaymentNotice("")
+
+            await saleFlow.start(payload)
+
+        } catch (error) {
+
+            if (mountedRef.current) {
+                setPaymentNotice(
+                    error.message ||
+                    "Não foi possível iniciar a venda."
+                )
+            }
+
+        } finally {
+            submittingRef.current = false
+        }
+    }
+
+    // =====================================
+    // PESQUISA RÁPIDA
     // =====================================
 
     function handleSearchKeyDown(event) {
@@ -780,15 +1256,12 @@ function PdvWorkspace({
             <header className="pdv__toolbar">
 
                 <div className="pdv__identity">
-
                     <div>
                         <h2>
                             {register.name} — {register.code}
                         </h2>
-
                         <p>{store.name}</p>
                     </div>
-
                 </div>
 
                 <div className="pdv__toolbar-actions">
@@ -813,7 +1286,9 @@ function PdvWorkspace({
                             <button
                                 key={item.id}
                                 type="button"
-                                aria-pressed={saleType === item.id}
+                                aria-pressed={
+                                    saleType === item.id
+                                }
                                 disabled={locked}
                                 className={
                                     "pdv__sale-type" +
@@ -823,16 +1298,16 @@ function PdvWorkspace({
                                             : ""
                                     )
                                 }
-                                onClick={() => changeSaleType(item.id)}
+                                onClick={() =>
+                                    changeSaleType(item.id)
+                                }
                             >
-
                                 <span
                                     className="pdv__sale-type-indicator"
                                     aria-hidden="true"
                                 />
 
                                 {item.label}
-
                             </button>
                         ))}
                     </div>
@@ -840,9 +1315,10 @@ function PdvWorkspace({
                     <button
                         type="button"
                         className="pdv__print-button"
-                        title="Disponível após a integração do registro de vendas"
+                        title="Consultar e imprimir a última venda deste caixa"
                         aria-label="Imprimir última compra"
-                        disabled
+                        disabled={!canPrint}
+                        onClick={handlePrintLastSale}
                     >
                         <PrinterIcon />
 
@@ -858,6 +1334,30 @@ function PdvWorkspace({
                     {sessionError}. Operações bloqueadas
                     até confirmar o estado do caixa.
                 </p>
+            )}
+
+            {!draft.ready && !draft.error && (
+                <p className="pdv__notice">
+                    Recuperando carrinho...
+                </p>
+            )}
+
+            {draft.error && (
+                <div className="pdv__error" role="alert">
+
+                    <p>{draft.error}</p>
+
+                    {!saleFlow.blocked && (
+                        <button
+                            type="button"
+                            className="pdv__secondary-button"
+                            onClick={draft.sync}
+                        >
+                            Verificar carrinho
+                        </button>
+                    )}
+
+                </div>
             )}
 
             <div className="pdv__columns">
@@ -885,8 +1385,10 @@ function PdvWorkspace({
                             className="pdv__secondary-button"
                             disabled={
                                 loading ||
+                                categoryRequest.loading ||
                                 Boolean(popup) ||
-                                finalizing
+                                finalizing ||
+                                saleFlow.blocked
                             }
                             onClick={refreshProducts}
                         >
@@ -894,6 +1396,8 @@ function PdvWorkspace({
                         </button>
 
                     </div>
+
+                    {/* CATEGORIAS */}
 
                     <nav
                         className="pdv__categories"
@@ -912,7 +1416,9 @@ function PdvWorkspace({
                                     )
                                 }
                                 aria-pressed={category === name}
-                                onClick={() => setCategory(name)}
+                                onClick={() =>
+                                    setCategory(name)
+                                }
                             >
                                 {name || "Todos"}
                             </button>
@@ -931,20 +1437,35 @@ function PdvWorkspace({
                         </p>
                     )}
 
-                    {!loading && !error && (
+                    {!loading && categoryRequest.loading && (
+                        <p className="pdv__notice">
+                            Atualizando prioridade das categorias...
+                        </p>
+                    )}
 
+                    {categoryRequest.error && (
+                        <p className="pdv__notice" role="status">
+                            Não foi possível carregar as prioridades.
+                            Exibindo categorias em ordem alfabética.
+                            Utilize Atualizar para tentar novamente.
+                        </p>
+                    )}
+
+                    {/* PRODUTOS */}
+
+                    {!loading && !error && (
                         <div className="pdv__product-grid">
 
                             {filtered.map(record => {
                                 const product = record.product
-
                                 const id = String(product._id)
 
                                 const quantity = cart.find(
                                     item => item.productId === id
                                 )?.quantity ?? 0
 
-                                const stock = availableStock(record)
+                                const stock =
+                                    availableStock(record)
 
                                 return (
                                     <button
@@ -958,9 +1479,10 @@ function PdvWorkspace({
                                                 MAX_QUANTITY
                                             )
                                         }
-                                        onClick={() => addProduct(record)}
+                                        onClick={() =>
+                                            addProduct(record)
+                                        }
                                     >
-
                                         <div className="pdv__product-image">
 
                                             {product.image?.url ? (
@@ -983,9 +1505,13 @@ function PdvWorkspace({
 
                                         <div className="pdv__product-info">
 
-                                            <strong>{product.name}</strong>
+                                            <strong>
+                                                {product.name}
+                                            </strong>
 
-                                            <small>{product.category}</small>
+                                            <small>
+                                                {product.category}
+                                            </small>
 
                                             <div className="pdv__product-price">
 
@@ -1007,7 +1533,6 @@ function PdvWorkspace({
                                             </small>
 
                                         </div>
-
                                     </button>
                                 )
                             })}
@@ -1019,7 +1544,6 @@ function PdvWorkspace({
                             )}
 
                         </div>
-
                     )}
 
                 </section>
@@ -1031,24 +1555,26 @@ function PdvWorkspace({
                     <header className="pdv__cart-header">
 
                         <div>
-
                             <h2>Venda atual</h2>
 
-                            <p>{totalQuantity} unidade(s)</p>
+                            <p>
+                                {totalQuantity} unidade(s)
+                            </p>
 
                             <p className="pdv__current-sale-type">
                                 {selectedSaleType?.label}
                             </p>
-
                         </div>
 
                         <button
                             type="button"
                             className="pdv__secondary-button"
                             disabled={
+                                !draft.ready ||
                                 !cart.length ||
                                 Boolean(popup) ||
-                                finalizing
+                                finalizing ||
+                                saleFlow.blocked
                             }
                             onClick={() =>
                                 setPopup({ type: "clear" })
@@ -1061,10 +1587,12 @@ function PdvWorkspace({
 
                     <div className="pdv__cart-items">
 
-                        {cart.length === 0 && (
+                        {draft.ready && cart.length === 0 && (
                             <div className="pdv__empty-cart">
 
-                                <span aria-hidden="true">🛒</span>
+                                <span aria-hidden="true">
+                                    🛒
+                                </span>
 
                                 <strong>Carrinho vazio</strong>
 
@@ -1099,7 +1627,6 @@ function PdvWorkspace({
                                     key={item.productId}
                                     className="pdv__cart-item"
                                 >
-
                                     <div className="pdv__cart-item-name">
 
                                         <strong>
@@ -1193,7 +1720,10 @@ function PdvWorkspace({
                                 <button
                                     type="button"
                                     className="pdv__secondary-button"
-                                    disabled={finalizing}
+                                    disabled={
+                                        finalizing ||
+                                        saleFlow.blocked
+                                    }
                                     onClick={refreshProducts}
                                 >
                                     Tentar novamente
@@ -1227,23 +1757,15 @@ function PdvWorkspace({
                             <span>Desconto promocional</span>
 
                             <span className="pdv__promotion">
-
                                 {!cart.length
-
                                     ? money(0)
-
                                     : calculation
-
                                         ? money(
                                             calculation.promotionDiscount
                                         )
-
                                         : quote.loading
-
                                             ? "Calculando..."
-
                                             : "Não conferido"}
-
                             </span>
 
                         </div>
@@ -1266,7 +1788,7 @@ function PdvWorkspace({
 
                         {validReview && (
                             <p className="payment-form__reviewed-status">
-                                Pagamentos conferidos em simulação.
+                                Pagamentos conferidos.
                             </p>
                         )}
 
@@ -1278,12 +1800,15 @@ function PdvWorkspace({
                         >
                             {finalizing
                                 ? "Conferindo venda..."
-                                : "Finalizar venda"}
+                                : saleFlow.blocked
+                                    ? "Operação em andamento"
+                                    : "Finalizar venda"}
                         </button>
 
                         <p className="pdv__development-notice">
-                            Ambiente de desenvolvimento.
-                            Nenhuma venda real será registrada.
+                            {PDV_TEST_ENABLED
+                                ? "Ambiente de testes. Não receba pagamentos reais."
+                                : "Registro de vendas de teste desabilitado."}
                         </p>
 
                     </footer>
@@ -1292,136 +1817,134 @@ function PdvWorkspace({
 
             </div>
 
-            {/* LIMPAR CARRINHO */}
+            {/* POPUP DE LIMPEZA */}
 
-            {popup?.type === "clear" && (
-                <Popup
-                    title="Limpar carrinho"
-                    size="small"
-                    onClosePopup={() => setPopup(null)}
-                >
-                    <Confirmation
-                        message="Deseja remover todos os produtos da venda atual?"
-                        confirmText="Limpar carrinho"
-                        onConfirm={clearCart}
-                        onCancel={() => setPopup(null)}
-                    />
-                </Popup>
-            )}
+            {!saleFlow.blocked &&
+                popup?.type === "clear" && (
+                    <Popup
+                        title="Limpar carrinho"
+                        size="small"
+                        onClosePopup={() => setPopup(null)}
+                    >
+                        <Confirmation
+                            message="Deseja remover todos os produtos da venda atual?"
+                            confirmText="Limpar carrinho"
+                            onConfirm={clearCart}
+                            onCancel={() => setPopup(null)}
+                        />
 
-            {/* PAGAMENTOS */}
+                        {draft.error && (
+                            <p className="pdv__error" role="alert">
+                                {draft.error}
+                            </p>
+                        )}
+                    </Popup>
+                )}
 
-            {popup?.type === "payment" && (
-                <Popup
-                    title="Finalizar venda"
-                    onClosePopup={() => setPopup(null)}
-                >
-                    <PaymentForm
+            {/* FORMULÁRIO DE PAGAMENTOS */}
+
+            {!saleFlow.blocked &&
+                popup?.type === "payment" && (
+                    <Popup
+                        title="Finalizar venda"
+                        onClosePopup={() => setPopup(null)}
+                    >
+                        <PaymentForm
+                            key={popup.key}
+                            storeId={store._id}
+                            totalInCents={popup.totalInCents}
+                            saleType={popup.saleType}
+                            verified={
+                                ready &&
+                                popup.key === reviewKey &&
+                                popup.calculation === calculation
+                            }
+                            initialPayments={popup.initialPayments}
+                            onReview={handlePaymentReview}
+                            onCancel={() => setPopup(null)}
+                        />
+                    </Popup>
+                )}
+
+            {/* CONFIRMAÇÃO DEFINITIVA COM CPF */}
+
+            {!saleFlow.blocked &&
+                popup?.type === "payment-reviewed" &&
+                paymentReview && (
+                    <PdvSaleConfirmation
                         key={popup.key}
-                        storeId={store._id}
-                        totalInCents={popup.totalInCents}
-                        saleType={popup.saleType}
-                        verified={
-                            ready &&
-                            popup.key === reviewKey &&
-                            popup.calculation === calculation
-                        }
-                        initialPayments={popup.initialPayments}
-                        onReview={handlePaymentReview}
-                        onCancel={() => setPopup(null)}
+                        paymentReview={paymentReview}
+                        saleType={saleType}
+                        verified={validReview}
+                        onConfirm={handleConfirmSale}
+                        onClosePopup={() => setPopup(null)}
                     />
-                </Popup>
-            )}
+                )}
 
-            {/* CONFERÊNCIA CONCLUÍDA */}
+            {/* POPUP DE IMPRESSÃO */}
 
-            {popup?.type === "payment-reviewed" && (
-                <Popup
-                    title="Pagamentos conferidos"
-                    size="small"
-                    onClosePopup={() => setPopup(null)}
-                >
-
-                    <p className="payment-form__notice">
-                        A composição dos pagamentos foi conferida.
-                        Nenhuma cobrança, venda ou baixa de estoque
-                        foi realizada.
-                    </p>
-
-                    <div className="confirmation__value">
-
-                        <span>Total da compra</span>
-
-                        <strong>
-                            {money(paymentReview?.totalInCents / 100)}
-                        </strong>
-
-                    </div>
-
-                    <div className="confirmation__value">
-
-                        <span>Troco</span>
-
-                        <strong>
-                            {money(paymentReview?.changeInCents / 100)}
-                        </strong>
-
-                    </div>
-
-                    <div className="confirmation__actions">
-
-                        <button
-                            type="button"
-                            className="confirmation__cancel"
-                            onClick={() => setPopup(null)}
-                        >
-                            Voltar à venda
-                        </button>
-
-                        <button
-                            type="button"
-                            className="confirmation__submit"
-                            onClick={clearCart}
-                        >
-                            Encerrar simulação
-                        </button>
-
-                    </div>
-
-                </Popup>
-            )}
+            {!saleFlow.blocked &&
+                verified &&
+                popup?.type === "receipt" && (
+                    <PdvReceipt
+                        storeId={store._id}
+                        cashRegisterId={register._id}
+                        cashSessionId={session._id}
+                        onClosePopup={() => setPopup(null)}
+                    />
+                )}
 
         </div>
     )
 }
 
 // =====================================
-// MONITORAR CAIXA SELECIONADO
+// VERIFICAR SESSÃO DE CAIXA
 // =====================================
 
 function RegisterWorkspace({
     store,
     register,
-    onCartChange
+    onCartChange,
+    saleFlow
 }) {
     const state = useCashSession(
         register._id,
         store._id
     )
 
-    if (state.status === "closed") {
+    const previousSessionRef = useRef(null)
+
+    useEffect(() => {
+        if (state.session) {
+            previousSessionRef.current = state.session
+        }
+    }, [state.session])
+
+    if (
+        state.status === "closed" &&
+        !saleFlow.blocked
+    ) {
         return (
             <Navigate
                 replace
-                to={openingPath(store._id, register._id)}
+                to={openingPath(
+                    store._id,
+                    register._id
+                )}
             />
         )
     }
 
-    if (
-        state.status === "checking" &&
-        !state.session
-    ) {
+    const session =
+        state.session ||
+        (
+            saleFlow.blocked
+                ? previousSessionRef.current
+                : null
+        )
+
+    if (state.status === "checking" && !session) {
         return (
             <p className="pdv__notice">
                 Verificando sessão de caixa...
@@ -1429,7 +1952,7 @@ function RegisterWorkspace({
         )
     }
 
-    if (!state.session) {
+    if (!session) {
         return (
             <section className="pdv__blocked">
 
@@ -1452,12 +1975,17 @@ function RegisterWorkspace({
                     Tentar novamente
                 </button>
 
-                <Link
-                    to={openingPath(store._id, register._id)}
-                    className="pdv__secondary-button"
-                >
-                    Ir para controle de caixa
-                </Link>
+                {!saleFlow.blocked && (
+                    <Link
+                        to={openingPath(
+                            store._id,
+                            register._id
+                        )}
+                        className="pdv__secondary-button"
+                    >
+                        Ir para controle de caixa
+                    </Link>
+                )}
 
             </section>
         )
@@ -1465,27 +1993,31 @@ function RegisterWorkspace({
 
     return (
         <PdvWorkspace
-            key={state.session._id}
+            key={session._id}
             store={store}
             register={register}
-            session={state.session}
+            session={session}
             verified={state.status === "open"}
             sessionError={state.error}
             onCartChange={onCartChange}
+            saleFlow={saleFlow}
         />
     )
 }
 
 // =====================================
-// IDENTIFICAR CAIXAS ABERTOS
+// SELECIONAR CAIXA DA UNIDADE
 // =====================================
 
 function RegisterSelection({
     store,
     registers,
     hasCart,
-    onCartChange
+    onCartChange,
+    saleFlow
 }) {
+    const userId = saleFlow.userId
+
     const [selection, setSelection] = useState({
         status: "checking",
         registerId: "",
@@ -1517,20 +2049,59 @@ function RegisterSelection({
 
             if (!active) return
 
-            const firstOpenIndex = results.findIndex(
-                result =>
+            const openRegisters = []
+
+            results.forEach((result, index) => {
+                if (
                     result.status === "fulfilled" &&
                     result.value.status === "open" &&
                     String(result.value.session.store) ===
                         String(store._id)
-            )
+                ) {
+                    openRegisters.push({
+                        register: registers[index],
+                        session: result.value.session
+                    })
+                }
+            })
 
-            if (firstOpenIndex !== -1) {
+            // Priorizar caixa com carrinho salvo.
+
+            if (openRegisters.length) {
+                const savedCarts = []
+
+                for (const item of openRegisters) {
+                    try {
+                        const draft = readPdvDraft(
+                            userId,
+                            store._id,
+                            item.register._id,
+                            item.session._id
+                        )
+
+                        if (draft?.items.length) {
+                            savedCarts.push({
+                                registerId: item.register._id,
+                                updatedAt: draft.updatedAt
+                            })
+                        }
+
+                    } catch {
+                        // O hook exibirá o erro
+                        // quando o caixa for selecionado.
+                    }
+                }
+
+                savedCarts.sort(
+                    (a, b) => b.updatedAt - a.updatedAt
+                )
+
                 setSelection({
                     status: "ready",
 
                     registerId:
-                        registers[firstOpenIndex]._id,
+                        savedCarts[0]?.registerId ||
+                        openRegisters[0].register._id,
 
                     error: ""
                 })
@@ -1564,10 +2135,16 @@ function RegisterSelection({
 
         return () => {
             active = false
+
             controller.abort()
         }
 
-    }, [registers, revision, store._id])
+    }, [
+        registers,
+        revision,
+        store._id,
+        userId
+    ])
 
     if (selection.status === "checking") {
         return (
@@ -1581,7 +2158,9 @@ function RegisterSelection({
         return (
             <section className="pdv__blocked">
 
-                <h2>Não foi possível consultar os caixas</h2>
+                <h2>
+                    Não foi possível consultar os caixas
+                </h2>
 
                 <p className="pdv__error" role="alert">
                     {selection.error}
@@ -1590,7 +2169,9 @@ function RegisterSelection({
                 <button
                     type="button"
                     className="pdv__secondary-button"
-                    onClick={() => setRevision(value => value + 1)}
+                    onClick={() =>
+                        setRevision(value => value + 1)
+                    }
                 >
                     Tentar novamente
                 </button>
@@ -1600,6 +2181,14 @@ function RegisterSelection({
     }
 
     if (selection.status === "closed") {
+        if (saleFlow.blocked) {
+            return (
+                <p className="pdv__notice">
+                    Resolva a operação pendente antes de abrir outro caixa.
+                </p>
+            )
+        }
+
         return (
             <Navigate
                 replace
@@ -1616,6 +2205,14 @@ function RegisterSelection({
     )
 
     if (!register) {
+        if (saleFlow.blocked) {
+            return (
+                <p className="pdv__notice">
+                    Aguardando confirmação da venda anterior.
+                </p>
+            )
+        }
+
         return (
             <Navigate
                 replace
@@ -1625,9 +2222,15 @@ function RegisterSelection({
     }
 
     function changeRegister(registerId) {
-        if (hasCart) return
+        if (hasCart || saleFlow.blocked) {
+            return
+        }
 
-        if (registers.some(item => item._id === registerId)) {
+        if (
+            registers.some(item =>
+                item._id === registerId
+            )
+        ) {
             setSelection(current => ({
                 ...current,
                 registerId
@@ -1648,7 +2251,9 @@ function RegisterSelection({
                     <select
                         id="pdv-register"
                         value={register._id}
-                        disabled={hasCart}
+                        disabled={
+                            hasCart || saleFlow.blocked
+                        }
                         onChange={event =>
                             changeRegister(event.target.value)
                         }
@@ -1663,7 +2268,7 @@ function RegisterSelection({
                         ))}
                     </select>
 
-                    {hasCart && (
+                    {(hasCart || saleFlow.blocked) && (
                         <small className="pdv__selector-hint">
                             Venda em andamento
                         </small>
@@ -1677,6 +2282,7 @@ function RegisterSelection({
                 store={store}
                 register={register}
                 onCartChange={onCartChange}
+                saleFlow={saleFlow}
             />
 
         </>
@@ -1690,7 +2296,8 @@ function RegisterSelection({
 function StoreWorkspace({
     store,
     hasCart,
-    onCartChange
+    onCartChange,
+    saleFlow
 }) {
     const {
         data,
@@ -1738,6 +2345,14 @@ function StoreWorkspace({
     }
 
     if (!registers.length) {
+        if (saleFlow.blocked) {
+            return (
+                <p className="pdv__notice">
+                    Aguardando confirmação da operação anterior.
+                </p>
+            )
+        }
+
         return (
             <Navigate
                 replace
@@ -1752,27 +2367,34 @@ function StoreWorkspace({
             registers={registers}
             hasCart={hasCart}
             onCartChange={onCartChange}
+            saleFlow={saleFlow}
         />
     )
 }
 
 // =====================================
-// PÁGINA PRINCIPAL
+// GERENCIAR OPERAÇÕES DO USUÁRIO
 // =====================================
 
-export default function PDV() {
-    const {
-        currentUser,
-        selectedStore,
-        storesLoading,
-        storesError,
-        reloadStores,
-        hasCart,
-        setHasCart
-    } = useContext(CurrentUserContext)
+function PdvPage({
+    userId,
+    selectedStore,
+    storesLoading,
+    storesError,
+    reloadStores,
+    setHasCart
+}) {
+    const saleFlow = usePdvSale(userId)
+
+    const [
+        workspaceHasCart,
+        setWorkspaceHasCart
+    ] = useState(false)
 
     const monitor = useOrderMonitor()
-    const monitoredStore = monitor.data?.store
+
+    const monitoredStore =
+        monitor.data?.store
 
     const monitorMismatch =
         selectedStore &&
@@ -1780,13 +2402,46 @@ export default function PDV() {
         String(selectedStore._id) !==
             String(monitoredStore._id)
 
-    if (!["owner", "employee"].includes(currentUser?.role)) {
-        return (
-            <p className="pdv__error">
-                Você não possui acesso ao Caixa da loja.
-            </p>
+    const hasCart =
+        workspaceHasCart ||
+        saleFlow.blocked
+
+    useEffect(() => {
+        setHasCart(hasCart)
+    }, [hasCart, setHasCart])
+
+    useEffect(() => {
+        return () => setHasCart(false)
+    }, [setHasCart])
+
+    // =====================================
+    // ATUALIZAR ESTOQUE APÓS VENDA
+    // =====================================
+
+    const confirmedRequestId =
+        saleFlow.lastConfirmed?.requestId
+
+    const confirmedStoreId =
+        saleFlow.lastConfirmed?.storeId
+
+    useEffect(() => {
+        if (!confirmedRequestId || !confirmedStoreId) {
+            return
+        }
+
+        invalidateSettingsCache(
+            productsApi.getStoreProducts,
+            confirmedStoreId
         )
-    }
+
+    }, [
+        confirmedRequestId,
+        confirmedStoreId
+    ])
+
+    // =====================================
+    // INTERFACE PRINCIPAL
+    // =====================================
 
     return (
         <section className="pdv">
@@ -1795,9 +2450,13 @@ export default function PDV() {
 
                 <h1>Caixa da loja</h1>
 
-                <Link to={openingPath(selectedStore?._id)}>
-                    Controle de caixa
-                </Link>
+                {!saleFlow.blocked && (
+                    <Link
+                        to={openingPath(selectedStore?._id)}
+                    >
+                        Controle de caixa
+                    </Link>
+                )}
 
             </header>
 
@@ -1808,6 +2467,37 @@ export default function PDV() {
                         "unidade de teste configurada"}).
                 </p>
             )}
+
+            {saleFlow.storageError && (
+                <section className="pdv__blocked">
+
+                    <p className="pdv__error" role="alert">
+                        {saleFlow.storageError}
+                    </p>
+
+                    <button
+                        type="button"
+                        className="pdv__secondary-button"
+                        onClick={saleFlow.sync}
+                    >
+                        Verificar registro local
+                    </button>
+
+                </section>
+            )}
+
+            {!saleFlow.pending &&
+                !saleFlow.confirmed &&
+                !saleFlow.busy &&
+                (
+                    saleFlow.error ||
+                    saleFlow.record?.phase === "rejected"
+                ) && (
+                    <p className="pdv__error" role="alert">
+                        {saleFlow.error ||
+                            saleFlow.record.message}
+                    </p>
+                )}
 
             {storesLoading && (
                 <p className="pdv__notice">
@@ -1854,10 +2544,65 @@ export default function PDV() {
                         key={selectedStore._id}
                         store={selectedStore}
                         hasCart={hasCart}
-                        onCartChange={setHasCart}
+                        onCartChange={setWorkspaceHasCart}
+                        saleFlow={saleFlow}
                     />
                 )}
 
+            <SaleResultPopup saleFlow={saleFlow} />
+
         </section>
+    )
+}
+
+// =====================================
+// PÁGINA PRINCIPAL
+// =====================================
+
+export default function PDV() {
+    const {
+        currentUser,
+        selectedStore,
+        storesLoading,
+        storesError,
+        reloadStores,
+        setHasCart
+    } = useContext(CurrentUserContext)
+
+    if (
+        !["owner", "employee"]
+            .includes(currentUser?.role)
+    ) {
+        return (
+            <p className="pdv__error">
+                Você não possui acesso ao Caixa da loja.
+            </p>
+        )
+    }
+
+    const userId = String(
+        currentUser._id ||
+        currentUser.id ||
+        ""
+    )
+
+    if (!userId) {
+        return (
+            <p className="pdv__error">
+                Não foi possível identificar o operador.
+            </p>
+        )
+    }
+
+    return (
+        <PdvPage
+            key={userId}
+            userId={userId}
+            selectedStore={selectedStore}
+            storesLoading={storesLoading}
+            storesError={storesError}
+            reloadStores={reloadStores}
+            setHasCart={setHasCart}
+        />
     )
 }

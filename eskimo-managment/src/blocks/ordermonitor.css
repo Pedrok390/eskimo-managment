@@ -1,129 +1,611 @@
 
+/* =====================================
+   LAYOUT GLOBAL DO MANAGEMENT
+===================================== */
+
+@media screen {
+
+    #root:has(> .page > .page__menu):has(> .order-monitor) {
+
+        --management-sidebar-width: 240px;
+
+        display: grid;
+
+        grid-template-columns:
+            var(--management-sidebar-width)
+            minmax(0, 1fr);
+
+        grid-template-rows:
+            minmax(0, 1fr)
+            auto;
+
+        grid-template-areas:
+            "sidebar workspace"
+            "sidebar monitor";
+
+        width: 100%;
+        height: 100dvh;
+
+        min-width: 0;
+        min-height: 0;
+
+        overflow: hidden;
+
+        background-color: #f5f6f7;
+
+        font-family: "Poppins", sans-serif;
+    }
+
+    /* Permitir que a sidebar e a área de conteúdo
+       participem diretamente do grid global. */
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page {
+        display: contents;
+    }
+
+    /* =====================================
+       SIDEBAR
+    ===================================== */
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .sidebar {
+
+        grid-area: sidebar;
+
+        width: 100%;
+        height: 100%;
+
+        min-width: 0;
+        min-height: 0;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    /* =====================================
+       ÁREA DE CONTEÚDO
+    ===================================== */
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .page__menu {
+
+        grid-area: workspace;
+
+        width: 100%;
+        height: 100%;
+
+        min-width: 0;
+        min-height: 0;
+
+        overflow: auto;
+    }
+
+    /* Remover o espaço reservado anteriormente
+       para o monitor flutuante nas configurações. */
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .page__menu:has(.settings-page) {
+
+        padding-bottom: 20px;
+    }
+
+    /* =====================================
+       MONITOR NA PARTE INFERIOR
+    ===================================== */
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .order-monitor {
+
+        grid-area: monitor;
+
+        position: static;
+
+        inset: auto;
+
+        display: flex;
+        flex-direction: row;
+
+        align-items: center;
+        flex-wrap: wrap;
+
+        width: auto;
+        max-width: none;
+
+        min-width: 0;
+        min-height: 56px;
+        max-height: 24dvh;
+
+        margin: 0 16px 14px;
+        padding: 10px 14px;
+
+        gap: 10px;
+
+        background-color: #fff;
+
+        border-radius: 10px;
+
+        box-shadow: none;
+
+        box-sizing: border-box;
+
+        overflow-y: auto;
+
+        z-index: auto;
+    }
+
+}
+
+/* =====================================
+   MONITOR DE PEDIDOS
+===================================== */
+
 .order-monitor {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 100;
+
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+
+    align-items: center;
+
     gap: 10px;
-    width: 280px;
-    max-width: calc(100vw - 40px);
-    padding: 16px;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+
+    padding: 10px 14px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+
     background-color: #fff;
-    color: #252525;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    color: #27272a;
+
+    font-family: "Poppins", sans-serif;
+
     box-sizing: border-box;
 }
 
+/* =====================================
+   NOVOS PEDIDOS
+===================================== */
+
 .order-monitor--attention {
-    border: 2px solid #ed3136;
+
+    border-color: #ed3136;
+
+    box-shadow: inset 0 0 0 1px #ed3136;
 }
+
+/* =====================================
+   CABEÇALHO
+===================================== */
 
 .order-monitor__header {
+
     display: flex;
+
     align-items: center;
+
+    flex-shrink: 0;
+
     gap: 8px;
-    font-size: 14px;
+
+    font-size: 13px;
+
+    white-space: nowrap;
 }
 
+.order-monitor__header strong {
+
+    font-weight: 600;
+}
+
+/* =====================================
+   INDICADOR DE CONEXÃO
+===================================== */
+
 .order-monitor__indicator {
+
     flex-shrink: 0;
+
     width: 10px;
     height: 10px;
+
     border-radius: 50%;
+
     background-color: #198754;
 }
 
 .order-monitor__indicator--offline {
+
     background-color: #d97706;
 }
 
+/* =====================================
+   MENSAGENS DO MONITOR
+===================================== */
+
 .order-monitor__messages {
+
     display: flex;
     flex-direction: column;
-    gap: 6px;
+
+    flex: 1;
+
+    min-width: 120px;
+
+    gap: 4px;
 }
 
 .order-monitor__messages p {
+
     margin: 0;
-    font-size: 12px;
+
+    color: #71717a;
+
+    font-size: 11px;
     line-height: 1.5;
-    color: #666;
 }
 
 .order-monitor__new {
-    font-size: 20px;
+
     color: #ed3136;
+
+    font-size: 14px;
+    font-weight: 700;
 }
 
 .order-monitor__messages .order-monitor__review {
+
     color: #a76500;
+
+    font-size: 11px;
     font-weight: 600;
 }
 
+/* =====================================
+   BOTÃO ABRIR PEDIDOS
+===================================== */
+
 .order-monitor__link {
+
     display: flex;
+
     align-items: center;
     justify-content: center;
+
+    flex-shrink: 0;
+
     gap: 8px;
-    padding: 10px 12px;
+
+    min-height: 32px;
+
+    padding: 7px 12px;
+
     border-radius: 8px;
+
     background-color: #ed3136;
-    color: white;
+    color: #fff;
+
     text-decoration: none;
-    font-size: 13px;
+
+    font-size: 12px;
     font-weight: 600;
+
+    white-space: nowrap;
+
+    transition: background-color 0.2s;
 }
 
 .order-monitor__link:hover {
-    background-color: #d6282d;
+
+    background-color: #d1272c;
 }
+
+/* =====================================
+   QUANTIDADE DE PEDIDOS
+===================================== */
 
 .order-monitor__count {
-    padding: 3px 7px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 20px;
+    min-height: 20px;
+
+    padding: 2px 6px;
+
     border-radius: 20px;
+
     color: #ed3136;
-    background-color: white;
-    font-size: 12px;
+    background-color: #fff;
+
+    font-size: 11px;
+    font-weight: 700;
 }
 
+/* =====================================
+   BOTÃO DE SOM
+===================================== */
+
 .order-monitor__sound {
-    padding: 9px 12px;
-    background-color: white;
-    border: 1px solid #ddd;
+
+    flex-shrink: 0;
+
+    min-height: 32px;
+
+    padding: 7px 12px;
+
+    background-color: #fff;
+
+    border: 1px solid #d4d4d8;
     border-radius: 8px;
-    font-size: 12px;
+
+    font-family: inherit;
+
+    font-size: 11px;
     font-weight: 600;
+
     color: #333;
+
+    white-space: nowrap;
+
     cursor: pointer;
+
+    transition: background-color 0.2s;
 }
 
 .order-monitor__sound:hover {
-    background-color: #f5f5f5;
+
+    background-color: #f4f4f5;
 }
+
+.order-monitor__sound[aria-pressed="true"] {
+
+    background-color: #f0fdf4;
+
+    border-color: #bbf7d0;
+
+    color: #166534;
+}
+
+/* =====================================
+   ERROS
+===================================== */
 
 .order-monitor__error,
 .order-monitor__messages .order-monitor__error {
+
     color: #b42318;
-    font-size: 12px;
+
+    font-size: 11px;
     line-height: 1.5;
+
     margin: 0;
+
+    overflow-wrap: anywhere;
 }
+
+.order-monitor > .order-monitor__error {
+
+    max-width: 100%;
+}
+
+/* =====================================
+   ÚLTIMA ATUALIZAÇÃO
+===================================== */
 
 .order-monitor small {
-    color: #777;
-    font-size: 11px;
+
+    flex-shrink: 0;
+
+    color: #71717a;
+
+    font-size: 10px;
+
+    white-space: nowrap;
 }
 
-@media screen and (max-width: 600px) {
-    .order-monitor {
-        right: 12px;
-        bottom: 12px;
-        width: 230px;
-        max-width: calc(100vw - 24px);
-        padding: 12px;
+/* =====================================
+   MONITORES INTERMEDIÁRIOS
+===================================== */
+
+@media screen and (max-width: 1250px) {
+
+    #root:has(> .page > .page__menu):has(> .order-monitor) {
+
+        --management-sidebar-width: 210px;
     }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .order-monitor {
+
+        margin: 0 12px 10px;
+
+        padding: 8px 12px;
+
+        gap: 8px;
+    }
+
+}
+
+@media screen and (max-width: 950px) {
+
+    #root:has(> .page > .page__menu):has(> .order-monitor) {
+
+        --management-sidebar-width: 180px;
+    }
+
+}
+
+/* =====================================
+   TELAS COM ALTURA REDUZIDA
+===================================== */
+
+@media screen and (max-height: 850px) {
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .order-monitor {
+
+        min-height: 48px;
+
+        margin-bottom: 8px;
+        padding: 6px 12px;
+    }
+
+}
+
+/* Permitir rolagem do conteúdo em telas
+   muito baixas ou com largura reduzida. */
+
+@media screen and (max-width: 1000px),
+       screen and (max-height: 580px) {
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .page__menu > .pdv {
+
+        height: auto;
+        min-height: 100%;
+
+        overflow: visible;
+    }
+
+}
+
+@media screen and (max-height: 580px) {
+
+    body:has(> #root > .order-monitor) {
+
+        overflow: auto;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor) {
+
+        height: auto;
+
+        min-height: 100dvh;
+
+        grid-template-rows:
+            minmax(0, 1fr)
+            auto;
+
+        overflow: visible;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .page__menu {
+
+        height: auto;
+
+        overflow: visible;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .page__menu > .sales-history {
+
+        height: auto;
+    }
+
+}
+
+/* =====================================
+   CELULARES E TELAS ESTREITAS
+===================================== */
+
+@media screen and (max-width: 700px) {
+
+    body:has(> #root > .order-monitor) {
+
+        overflow: auto;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor) {
+
+        grid-template-columns: minmax(0, 1fr);
+
+        grid-template-rows:
+            auto
+            minmax(0, 1fr)
+            auto;
+
+        grid-template-areas:
+            "sidebar"
+            "workspace"
+            "monitor";
+
+        height: auto;
+
+        min-height: 100dvh;
+
+        overflow: visible;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .sidebar {
+
+        height: auto;
+
+        border-radius: 0;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .page > .page__menu {
+
+        height: auto;
+
+        padding: 12px;
+
+        overflow: visible;
+    }
+
+    #root:has(> .page > .page__menu):has(> .order-monitor)
+    > .order-monitor {
+
+        margin: 0 10px 10px;
+
+        padding: 10px;
+
+        gap: 10px;
+
+        max-height: none;
+    }
+
+    .order-monitor__header {
+
+        width: 100%;
+    }
+
+    .order-monitor__messages {
+
+        width: 100%;
+
+        flex-basis: 100%;
+    }
+
+    .order-monitor__link,
+    .order-monitor__sound {
+
+        flex: 1;
+    }
+
+    .order-monitor small {
+
+        width: 100%;
+
+        text-align: right;
+    }
+
+}
+
+/* =====================================
+   IMPRESSÃO
+===================================== */
+
+@media print {
+
+    .order-monitor {
+
+        display: none !important;
+    }
+
 }

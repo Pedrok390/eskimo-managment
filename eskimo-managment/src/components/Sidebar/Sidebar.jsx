@@ -8,6 +8,7 @@ import CurrentUserContext from
     "../../contexts/CurrentUserContext"
 
 export default function Sidebar({ handleLogout }) {
+
     const {
         currentUser,
         stores,
@@ -21,25 +22,31 @@ export default function Sidebar({ handleLogout }) {
 
     const { pathname } = useLocation()
 
-    const isCashPage = pathname === "/pdv"
+    const isStorePage = [
+        "/pdv",
+        "/sales"
+    ].includes(pathname)
 
-    const isOwner = currentUser?.role === "owner"
+    const isOwner =
+        currentUser?.role === "owner"
 
-    const canOperate = ["owner", "employee"].includes(
-        currentUser?.role
-    )
+    const canOperate = [
+        "owner",
+        "employee"
+    ].includes(currentUser?.role)
 
     const showStoreSelector =
-        isCashPage &&
+        isStorePage &&
         canChangeStore &&
         !storesLoading
 
     const storeName =
-        isCashPage || stores?.length === 1
+        isStorePage || stores?.length === 1
             ? selectedStore?.name || "Eskimó Sorveteria"
             : "Eskimó Sorveteria"
 
     return (
+
         <div className="sidebar">
 
             <img
@@ -53,6 +60,7 @@ export default function Sidebar({ handleLogout }) {
             </h1>
 
             {showStoreSelector && (
+
                 <div className="sidebar__store-selector">
 
                     <label htmlFor="sidebar-store">
@@ -67,23 +75,29 @@ export default function Sidebar({ handleLogout }) {
                             changeStore(event.target.value)
                         }
                     >
+
                         {stores.map(store => (
+
                             <option
                                 key={store._id}
                                 value={store._id}
                             >
                                 {store.name}
                             </option>
+
                         ))}
+
                     </select>
 
                     {hasCart && (
                         <small>
-                            Limpe o carrinho antes de trocar de loja.
+                            Conclua a operação atual antes
+                            de trocar de loja.
                         </small>
                     )}
 
                 </div>
+
             )}
 
             <div className="sidebar__nav">
@@ -97,12 +111,14 @@ export default function Sidebar({ handleLogout }) {
                 </NavLink>
 
                 {canOperate && (
+
                     <NavLink
                         to="/pdv"
                         className="sidebar__button"
                     >
                         Caixa da loja
                     </NavLink>
+
                 )}
 
                 <NavLink
@@ -120,16 +136,31 @@ export default function Sidebar({ handleLogout }) {
                 </NavLink>
 
                 {canOperate && (
-                    <NavLink
-                        to="/cash"
-                        className="sidebar__button"
-                    >
-                        Controle de caixa
-                    </NavLink>
+
+                    <>
+
+                        <NavLink
+                            to="/sales"
+                            className="sidebar__button"
+                        >
+                            Vendas
+                        </NavLink>
+
+                        <NavLink
+                            to="/cash"
+                            className="sidebar__button"
+                        >
+                            Controle de caixa
+                        </NavLink>
+
+                    </>
+
                 )}
 
                 {isOwner && (
+
                     <>
+
                         <NavLink
                             to="/employees"
                             className="sidebar__button"
@@ -143,7 +174,9 @@ export default function Sidebar({ handleLogout }) {
                         >
                             Configurações
                         </NavLink>
+
                     </>
+
                 )}
 
             </div>
@@ -157,5 +190,6 @@ export default function Sidebar({ handleLogout }) {
             </button>
 
         </div>
+
     )
 }

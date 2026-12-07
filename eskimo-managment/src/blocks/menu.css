@@ -1,67 +1,400 @@
 
 /* =====================================
+   ESTRUTURA PRINCIPAL DO CARDÁPIO
+===================================== */
+
+body:has(.menu.settings-page) {
+    overflow: hidden;
+}
+
+#root:has(> .page .menu.settings-page) {
+    display: grid;
+
+    grid-template-columns:
+        clamp(190px, 15vw, 250px)
+        minmax(0, 1fr);
+
+    grid-template-rows:
+        auto minmax(0, 1fr);
+
+    grid-template-areas:
+        "sidebar monitor"
+        "sidebar workspace";
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: hidden;
+
+    background-color: #f5f6f7;
+    font-family: "Poppins", sans-serif;
+}
+
+#root:has(> .page .menu.settings-page) > .page {
+    display: contents;
+}
+
+/* =====================================
+   SIDEBAR
+===================================== */
+
+#root:has(.menu.settings-page)
+> .page > .sidebar {
+    grid-area: sidebar;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#root:has(.menu.settings-page)
+.sidebar__title {
+    padding: 0 14px;
+    margin-bottom: 25px;
+
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   ÁREA PRINCIPAL
+===================================== */
+
+#root:has(.menu.settings-page)
+> .page > .page__menu {
+    grid-area: workspace;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 12px 16px 16px;
+
+    overflow: hidden;
+}
+
+/* =====================================
+   MONITOR DE PEDIDOS
+===================================== */
+
+#root:has(.menu.settings-page)
+> .order-monitor {
+    grid-area: monitor;
+
+    position: static;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+
+    width: auto;
+    max-width: none;
+    min-width: 0;
+
+    gap: 10px;
+    margin: 8px 16px 0;
+    padding: 8px 12px;
+
+    box-shadow: none;
+}
+
+#root:has(.menu.settings-page)
+.order-monitor__header {
+    flex-shrink: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#root:has(.menu.settings-page)
+.order-monitor__messages {
+    flex: 1;
+    min-width: 140px;
+    gap: 3px;
+}
+
+#root:has(.menu.settings-page)
+.order-monitor__messages p {
+    font-size: 12px;
+}
+
+#root:has(.menu.settings-page)
+.order-monitor__new {
+    font-size: 17px;
+}
+
+#root:has(.menu.settings-page)
+.order-monitor__link,
+#root:has(.menu.settings-page)
+.order-monitor__sound {
+    min-height: 32px;
+
+    padding: 7px 12px;
+
+    font-family: inherit;
+    font-size: 11px;
+
+    white-space: nowrap;
+}
+
+#root:has(.menu.settings-page)
+.order-monitor small {
+    font-size: 10px;
+}
+
+/* =====================================
    PÁGINA DO CARDÁPIO
 ===================================== */
 
 .menu.settings-page {
-    max-width: 1600px;
-}
-
-.menu__workspace {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: none;
+
     min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    gap: 12px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Manter os elementos superiores
+   com sua altura natural. */
+
+.menu.settings-page > :not(.menu__workspace):not(.categories) {
+    flex-shrink: 0;
+}
+
+/* =====================================
+   CABEÇALHO
+===================================== */
+
+.menu.settings-page > .settings__header {
+    margin: 0;
+}
+
+.menu.settings-page .settings__header h1 {
+    margin-bottom: 3px;
+
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.menu.settings-page .settings__header p {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   SELETOR DE UNIDADE
+===================================== */
+
+.menu.settings-page > .settings__store-selector {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    gap: 14px;
+
+    margin: 0;
+    padding: 10px 14px;
+
+    border-radius: 9px;
+}
+
+.menu.settings-page .settings__store-selector label {
+    flex-shrink: 0;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.menu.settings-page .settings__store-selector select {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+
+    padding: 8px 12px;
+
+    font-size: 13px;
+}
+
+/* =====================================
+   ABAS DO CARDÁPIO
+===================================== */
+
+.menu.settings-page > .menu__tabs {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin: 0;
+    padding-bottom: 10px;
+}
+
+.menu.settings-page .menu__tab {
+    min-height: 36px;
+
+    padding: 8px 22px;
+
+    font-size: 12px;
+}
+
+/* =====================================
+   ÁREA DE PRODUTOS E CATEGORIAS
+===================================== */
+
+.menu.settings-page > .menu__workspace,
+.menu.settings-page > .categories {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1 1 0;
+
+    width: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 12px;
+}
+
+/* Manter os indicadores, avisos e
+   mensagens fora da área de rolagem. */
+
+.menu__workspace > :not(.menu__container),
+.categories > :not(.menu__container) {
+    flex-shrink: 0;
 }
 
 /* =====================================
    INDICADORES
 ===================================== */
 
-.menu__metrics {
+.menu.settings-page .menu__metrics {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    gap: 10px;
+}
+
+.menu.settings-page .categories__metrics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    gap: 10px;
 }
 
 .menu__counter-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
     min-width: 0;
-    padding: 20px;
+
+    gap: 10px;
+    padding: 12px 14px;
 
     background-color: #fff;
 
     border: 1px solid #e4e4e7;
-    border-radius: 12px;
+    border-radius: 9px;
 }
 
 .menu__counter-title {
-    margin-bottom: 12px;
+    margin: 0;
 
     color: #71717a;
 
     font-size: 12px;
     font-weight: 500;
+
+    overflow-wrap: anywhere;
 }
 
 .menu__counter {
+    flex-shrink: 0;
+
     color: #27272a;
-    font-size: 28px;
+
+    font-size: 24px;
     font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
 }
 
 /* =====================================
-   CONTAINER
+   IMPORTAÇÃO DE CATEGORIAS
+===================================== */
+
+.menu.settings-page .categories__import {
+    gap: 12px;
+
+    padding: 12px 16px;
+}
+
+.menu.settings-page .categories__import h3 {
+    margin-bottom: 4px;
+}
+
+.menu.settings-page .categories__import p {
+    line-height: 1.5;
+}
+
+/* =====================================
+   CONTAINER PRINCIPAL DA LISTAGEM
 ===================================== */
 
 .menu__container {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1 1 0;
+
     width: 100%;
+
     min-width: 0;
-    padding: 24px;
+    min-height: 200px;
+
+    padding: 16px;
 
     background-color: #fff;
 
     border: 1px solid #e4e4e7;
     border-radius: 12px;
+
+    overflow: hidden;
 }
 
 .menu__container-intro {
@@ -70,17 +403,20 @@
     justify-content: space-between;
     flex-wrap: wrap;
 
-    gap: 16px;
-    margin-bottom: 20px;
+    flex-shrink: 0;
+
+    gap: 12px;
+
+    margin-bottom: 12px;
 }
 
 .menu__container-intro h2 {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 600;
 }
 
 .menu__description {
-    margin-top: 5px;
+    margin-top: 3px;
 
     font-size: 12px;
     color: #71717a;
@@ -88,13 +424,16 @@
 
 .menu__header-actions {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
+
     gap: 8px;
 }
 
 .menu__container-button {
-    min-height: 42px;
-    padding: 10px 18px;
+    min-height: 36px;
+
+    padding: 8px 16px;
 
     background-color: #ed3136;
     color: #fff;
@@ -115,8 +454,15 @@
     cursor: not-allowed;
 }
 
+.menu.settings-page
+.menu__header-actions
+.settings__button-secondary {
+    min-height: 36px;
+    padding: 8px 14px;
+}
+
 /* =====================================
-   FILTROS
+   FILTROS DE PRODUTOS
 ===================================== */
 
 .menu__filters {
@@ -126,17 +472,44 @@
         minmax(0, 2fr)
         repeat(2, minmax(0, 1fr));
 
-    gap: 12px;
-    margin-bottom: 20px;
+    flex-shrink: 0;
+
+    gap: 10px;
+
+    margin-bottom: 12px;
 }
 
+/* =====================================
+   FILTROS DE CATEGORIAS
+===================================== */
+
+.menu.settings-page .categories__filters {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 2fr)
+        minmax(0, 1fr);
+
+    flex-shrink: 0;
+
+    gap: 10px;
+
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   CAMPOS DOS FILTROS
+===================================== */
+
 .menu__filters input,
-.menu__filters select {
+.menu__filters select,
+.menu.settings-page .categories__filters input,
+.menu.settings-page .categories__filters select {
     width: 100%;
     min-width: 0;
-    min-height: 42px;
+    min-height: 38px;
 
-    padding: 10px 12px;
+    padding: 8px 12px;
 
     background-color: #fafafa;
 
@@ -146,88 +519,162 @@
     color: #27272a;
 
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .menu__filters input:focus,
-.menu__filters select:focus {
+.menu__filters select:focus,
+.menu.settings-page .categories__filters input:focus,
+.menu.settings-page .categories__filters select:focus {
     border-color: #ed3136;
     outline: 2px solid #ed313620;
 }
 
 /* =====================================
-   TABELA
+   ROLAGEM INTERNA DA TABELA
 ===================================== */
 
 .menu__table-container {
+    flex: 1 1 0;
+
     width: 100%;
-    max-height: 60vh;
+
+    min-width: 0;
+    min-height: 0;
+
+    /* A altura será determinada pelo espaço
+       disponível, e não por um valor fixo. */
+
+    max-height: none;
 
     overflow: auto;
+
+    overscroll-behavior: contain;
+
+    scrollbar-gutter: stable;
+
+    border: 1px solid #ededee;
+    border-radius: 7px;
 }
+
+.menu__table-container::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.menu__table-container::-webkit-scrollbar-track {
+    background-color: #f4f4f5;
+}
+
+.menu__table-container::-webkit-scrollbar-thumb {
+    background-color: #b8b8bf;
+
+    border-radius: 10px;
+}
+
+.menu__table-container::-webkit-scrollbar-thumb:hover {
+    background-color: #92929a;
+}
+
+/* =====================================
+   TABELAS
+===================================== */
 
 .menu__table {
     width: 100%;
     min-width: 850px;
 
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
+
     text-align: left;
 }
+
+.menu.settings-page .categories__table {
+    min-width: 600px;
+}
+
+/* =====================================
+   CABEÇALHO FIXO
+===================================== */
 
 .menu__table thead {
     position: sticky;
     top: 0;
-    z-index: 1;
+
+    z-index: 2;
 
     background-color: #f4f4f5;
 }
 
 .menu__table th {
-    padding: 13px 10px;
+    padding: 13px 12px;
+
+    background-color: #f4f4f5;
+
+    border-bottom: 1px solid #e4e4e7;
 
     color: #52525b;
 
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 
     white-space: nowrap;
 }
 
+/* =====================================
+   LINHAS DA TABELA
+===================================== */
+
 .menu__table td {
-    padding: 12px 10px;
+    padding: 10px 12px;
 
     border-bottom: 1px solid #ededee;
 
-    font-size: 12px;
+    font-size: 13px;
+    vertical-align: middle;
 }
 
 .menu__table tbody tr:hover {
     background-color: #fafafa;
 }
 
+.menu__table tbody tr:last-child td {
+    border-bottom: none;
+}
+
 /* =====================================
-   PRODUTO
+   PRODUTOS
 ===================================== */
 
 .menu__product {
     display: flex;
     align-items: center;
-    gap: 12px;
 
     min-width: 170px;
+
+    gap: 12px;
 }
 
 .menu__product strong {
     display: block;
-    margin-bottom: 5px;
+
+    margin-bottom: 4px;
 
     color: #27272a;
-    font-size: 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
 }
 
 .menu__product span {
+    display: block;
+
     color: #71717a;
-    font-size: 10px;
+
+    font-size: 11px;
 }
 
 .menu__table-image-container {
@@ -238,12 +685,15 @@
 
     border: 1px solid #ededee;
     border-radius: 8px;
+
     overflow: hidden;
 
     background-color: #fff;
 }
 
 .menu__table-image {
+    display: block;
+
     width: 100%;
     height: 100%;
 
@@ -251,17 +701,36 @@
 }
 
 /* =====================================
-   SITUAÇÕES
+   CATEGORIAS
+===================================== */
+
+.menu.settings-page .categories__name strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.menu.settings-page .categories__name span {
+    font-size: 12px;
+}
+
+.menu.settings-page .categories__table td {
+    padding: 12px;
+}
+
+/* =====================================
+   SITUAÇÕES DOS PRODUTOS
 ===================================== */
 
 .menu__status {
     display: inline-block;
 
     padding: 6px 9px;
+
     border-radius: 5px;
 
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
+
     white-space: nowrap;
 }
 
@@ -285,9 +754,14 @@
     color: #71717a;
 }
 
+/* =====================================
+   DISPONIBILIDADE ONLINE
+===================================== */
+
 .menu__online {
     color: #71717a;
-    font-size: 11px;
+
+    font-size: 12px;
 }
 
 .menu__online--enabled {
@@ -301,12 +775,16 @@
 
 .menu__row-actions {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
+
     gap: 6px;
 }
 
 .menu__row-actions button {
-    padding: 7px 9px;
+    min-height: 29px;
+
+    padding: 6px 10px;
 
     background-color: #fff;
 
@@ -316,8 +794,10 @@
     color: #52525b;
 
     font-family: inherit;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
+
+    white-space: nowrap;
 }
 
 .menu__row-actions button:hover:not(:disabled) {
@@ -339,6 +819,10 @@
     cursor: not-allowed;
 }
 
+/* =====================================
+   LISTAGEM VAZIA
+===================================== */
+
 .menu__empty {
     padding: 30px !important;
 
@@ -347,34 +831,256 @@
 }
 
 /* =====================================
-   RESPONSIVIDADE
+   MENSAGENS
+===================================== */
+
+.menu.settings-page .settings__success,
+.menu.settings-page .settings__error,
+.menu.settings-page .settings__notice {
+    flex-shrink: 0;
+
+    margin: 0;
+    padding: 9px 12px;
+}
+
+/* =====================================
+   MONITORES DE MENOR LARGURA
 ===================================== */
 
 @media screen and (max-width: 1200px) {
 
-    .menu__metrics {
+    #root:has(> .page .menu.settings-page) {
+        grid-template-columns:
+            190px minmax(0, 1fr);
+    }
+
+    .menu.settings-page .menu__metrics {
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
     }
 
-    .menu__filters {
-        grid-template-columns:
-            minmax(0, 1fr);
-    }
-}
-
-@media screen and (max-width: 700px) {
-
-    .menu__container {
-        padding: 14px;
-    }
-
     .menu__counter-container {
-        padding: 14px;
+        padding: 10px 12px;
     }
 
     .menu__counter {
+        font-size: 22px;
+    }
+
+    .menu__container {
+        padding: 12px;
+    }
+
+    .menu__table th,
+    .menu__table td {
+        padding: 9px 10px;
+    }
+}
+
+/* =====================================
+   MONITORES DE MENOR ALTURA
+===================================== */
+
+@media screen and (max-height: 850px) {
+
+    #root:has(.menu.settings-page)
+    > .page > .page__menu {
+        padding: 8px 12px 12px;
+    }
+
+    #root:has(.menu.settings-page)
+    > .order-monitor {
+        margin: 6px 12px 0;
+        padding: 6px 10px;
+    }
+
+    .menu.settings-page {
+        gap: 9px;
+    }
+
+    .menu.settings-page > .menu__workspace,
+    .menu.settings-page > .categories {
+        gap: 9px;
+    }
+
+    .menu.settings-page .settings__header h1 {
         font-size: 23px;
+    }
+
+    .menu.settings-page > .settings__store-selector {
+        padding: 8px 12px;
+    }
+
+    .menu__counter-container {
+        padding: 9px 12px;
+    }
+
+    .menu__counter {
+        font-size: 22px;
+    }
+
+    .menu__container {
+        padding: 12px;
+    }
+
+    .menu__container-intro {
+        margin-bottom: 10px;
+    }
+
+    .menu__table-image-container {
+        width: 46px;
+        height: 46px;
+    }
+
+    .menu__table td {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+}
+
+/* =====================================
+   TABLETS E JANELAS ESTREITAS
+===================================== */
+
+@media screen and (max-width: 950px) {
+
+    #root:has(> .page .menu.settings-page) {
+        grid-template-columns:
+            165px minmax(0, 1fr);
+    }
+
+    #root:has(.menu.settings-page)
+    .sidebar__title {
+        font-size: 17px;
+    }
+
+    .menu__filters {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .menu__filters input {
+        grid-column: 1 / -1;
+    }
+
+    .menu.settings-page .categories__metrics {
+        gap: 6px;
+    }
+
+    .menu__counter-container {
+        flex-wrap: wrap;
+    }
+
+    .menu__counter-title {
+        font-size: 11px;
+    }
+}
+
+/* =====================================
+   TELAS EXTREMAMENTE BAIXAS
+
+   Permitir rolagem normal quando não
+   houver espaço para todos os controles.
+===================================== */
+
+@media screen and (max-height: 620px),
+       screen and (max-width: 700px) {
+
+    body:has(.menu.settings-page) {
+        overflow: auto;
+    }
+
+    #root:has(> .page .menu.settings-page) {
+        height: auto;
+        min-height: 100dvh;
+
+        overflow: visible;
+    }
+
+    #root:has(.menu.settings-page)
+    > .page > .page__menu {
+        height: auto;
+
+        overflow: visible;
+    }
+
+    .menu.settings-page {
+        height: auto;
+
+        overflow: visible;
+    }
+
+    .menu.settings-page > .menu__workspace,
+    .menu.settings-page > .categories {
+        flex: 0 0 auto;
+    }
+
+    .menu__container {
+        flex: 0 0 auto;
+
+        overflow: visible;
+    }
+
+    .menu__table-container {
+        flex: 0 0 auto;
+
+        max-height: 55dvh;
+    }
+}
+
+/* =====================================
+   CELULARES
+===================================== */
+
+@media screen and (max-width: 700px) {
+
+    #root:has(> .page .menu.settings-page) {
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        grid-template-rows:
+            auto auto auto;
+
+        grid-template-areas:
+            "sidebar"
+            "monitor"
+            "workspace";
+    }
+
+    #root:has(.menu.settings-page)
+    > .page > .sidebar {
+        height: auto;
+
+        padding: 16px;
+
+        border-radius: 0;
+    }
+
+    #root:has(.menu.settings-page)
+    > .order-monitor {
+        margin: 10px 10px 0;
+    }
+
+    #root:has(.menu.settings-page)
+    > .page > .page__menu {
+        padding: 10px;
+    }
+
+    .menu.settings-page > .settings__store-selector {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 6px;
+    }
+
+    .menu.settings-page .menu__metrics,
+    .menu.settings-page .categories__metrics {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .menu.settings-page .menu__tab {
+        flex: 1;
     }
 
     .menu__header-actions {
@@ -383,5 +1089,15 @@
 
     .menu__header-actions button {
         flex: 1;
+    }
+
+    .menu__filters,
+    .menu.settings-page .categories__filters {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .menu__container {
+        padding: 10px;
     }
 }

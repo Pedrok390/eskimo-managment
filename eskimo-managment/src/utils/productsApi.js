@@ -1,4 +1,6 @@
 
+import categoriesApi from "./categoriesApi"
+
 const BASE_URL = (
     import.meta.env.VITE_API_URL ||
     "http://localhost:3000"
@@ -103,6 +105,20 @@ const productsApi = {
         return response
     },
 
+    // =====================================
+    // CATEGORIAS DA UNIDADE
+    // =====================================
+
+    // Reutilizar a mesma referência da API.
+    // Isso permite compartilhar o cache e
+    // aproveitar as invalidações em tempo real.
+
+    getStoreCategories: categoriesApi.getCategories,
+
+    // =====================================
+    // CADASTRAR PRODUTO
+    // =====================================
+
     async createProduct(formData) {
 
         const data = await request(
@@ -115,6 +131,10 @@ const productsApi = {
 
         return normalizeSavedProduct(data)
     },
+
+    // =====================================
+    // ATUALIZAR PRODUTO
+    // =====================================
 
     async updateProduct(productId, formData) {
 
@@ -129,10 +149,11 @@ const productsApi = {
         return normalizeSavedProduct(data)
     },
 
-    updateAvailability(storeId, productId, available) {
+    // =====================================
+    // DISPONIBILIDADE
+    // =====================================
 
-        // Utilizar a atualização principal para
-        // manter a compatibilidade dos campos legados.
+    updateAvailability(storeId, productId, available) {
 
         const formData = new FormData()
 

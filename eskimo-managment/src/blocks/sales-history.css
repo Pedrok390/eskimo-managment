@@ -1,0 +1,1171 @@
+
+/* =====================================
+   PÁGINA DE VENDAS
+===================================== */
+
+.page__menu:has(.sales-history) {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    padding: 24px;
+
+    overflow: hidden;
+}
+
+.sales-history {
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    color: #27272a;
+}
+
+.sales-history__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+}
+
+.sales-history__header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.sales-history__header p {
+    margin-top: 4px;
+
+    font-size: 13px;
+    color: #71717a;
+}
+
+/* =====================================
+   FILTROS
+===================================== */
+
+.sales-history__filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+    padding: 16px;
+
+    background: #fff;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+}
+
+.sales-history__filters label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    font-size: 12px;
+    font-weight: 500;
+    color: #52525b;
+}
+
+.sales-history__filters input,
+.sales-history__filters select {
+    min-height: 40px;
+
+    padding: 8px 12px;
+
+    background: #fff;
+    color: #27272a;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font: inherit;
+    font-size: 13px;
+}
+
+/* =====================================
+   BOTÕES
+===================================== */
+
+.sales-history__button {
+    min-height: 38px;
+
+    padding: 9px 14px;
+
+    background: #fff;
+    color: #3f3f46;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.sales-history__button:hover:not(:disabled) {
+    background: #f4f4f5;
+}
+
+.sales-history__button--primary {
+    background: #ed3136;
+    border-color: #ed3136;
+
+    color: #fff;
+}
+
+.sales-history__button--primary:hover:not(:disabled) {
+    background: #d1272c;
+}
+
+.sales-history__button--details {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.sales-history__button--danger {
+    color: #b91c1c;
+    border-color: #dc2626;
+}
+
+.sales-history__button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   INDICADORES
+===================================== */
+
+.sales-history__summary {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.sales-history__summary-card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    padding: 16px;
+
+    background: #fff;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+}
+
+.sales-history__summary-card span {
+    font-size: 13px;
+    color: #52525b;
+}
+
+.sales-history__summary-card strong {
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.sales-history__summary-card small {
+    font-size: 11px;
+    color: #71717a;
+}
+
+/* =====================================
+   LISTAGEM
+===================================== */
+
+.sales-history__list {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    background: #fff;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.sales-history__table-container {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow: auto;
+}
+
+.sales-history__table {
+    width: 100%;
+    min-width: 900px;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    text-align: left;
+
+    font-size: 13px;
+}
+
+.sales-history__table th {
+    position: sticky;
+    top: 0;
+
+    padding: 14px 12px;
+
+    background: #f4f4f5;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    border-bottom: 1px solid #e4e4e7;
+
+    z-index: 1;
+}
+
+.sales-history__table td {
+    padding: 14px 12px;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid #f0f0f0;
+
+    overflow-wrap: anywhere;
+}
+
+.sales-history__table tbody tr:hover {
+    background: #fafafa;
+}
+
+.sales-history__table td small {
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 11px;
+    color: #71717a;
+}
+
+.sales-history__amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+/* =====================================
+   SITUAÇÃO DAS VENDAS
+===================================== */
+
+.sales-history__status {
+    display: inline-block;
+
+    padding: 5px 9px;
+
+    background: #f4f4f5;
+    color: #52525b;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sales-history__status--completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.sales-history__status--cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.sales-history__row--cancelled {
+    background: #fff7f7;
+}
+
+.sales-history__empty {
+    padding: 40px !important;
+
+    color: #71717a;
+
+    text-align: center;
+}
+
+/* =====================================
+   PAGINAÇÃO
+===================================== */
+
+.sales-history__pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    padding: 14px;
+
+    border-top: 1px solid #e4e4e7;
+
+    font-size: 12px;
+    color: #52525b;
+}
+
+.sales-history__pagination > div {
+    display: flex;
+    gap: 8px;
+}
+
+/* =====================================
+   MENSAGENS
+===================================== */
+
+.sales-history__notice {
+    padding: 10px 14px;
+
+    background: #f4f4f5;
+    color: #52525b;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+}
+
+.sales-history__error {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 14px;
+
+    background: #fef2f2;
+    color: #b91c1c;
+
+    border-radius: 7px;
+
+    font-size: 13px;
+}
+
+.sales-history__error button {
+    align-self: flex-start;
+}
+
+/* =====================================
+   POPUP DE DETALHES
+===================================== */
+
+.popup__container:has(> .sale-details) {
+    display: flex;
+    flex-direction: column;
+
+    width: min(100%, 950px);
+
+    min-height: 0;
+    max-height: calc(100dvh - 64px);
+}
+
+.popup__container:has(> .sale-details) .popup__title {
+    flex-shrink: 0;
+
+    margin-bottom: 18px;
+
+    font-size: 21px;
+}
+
+.sale-details {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: 16px;
+
+    min-height: 0;
+    min-width: 0;
+
+    padding-right: 5px;
+
+    overflow-y: auto;
+
+    font-size: 13px;
+    color: #27272a;
+}
+
+.sale-details__section {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 12px;
+
+    min-width: 0;
+
+    padding: 16px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 9px;
+}
+
+.sale-details__section h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sale-details__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+.sale-details__heading small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #71717a;
+    font-size: 12px;
+}
+
+.sale-details__sale-total {
+    font-size: 27px;
+}
+
+.sale-details__metadata {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin: 0;
+}
+
+.sale-details__metadata dt {
+    margin-bottom: 4px;
+
+    color: #71717a;
+    font-size: 11px;
+}
+
+.sale-details__metadata dd {
+    margin: 0;
+
+    font-weight: 500;
+
+    overflow-wrap: anywhere;
+}
+
+.sale-details__notice {
+    padding: 10px;
+
+    color: #71717a;
+    background: #f4f4f5;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+}
+
+/* =====================================
+   PRODUTOS DA VENDA
+===================================== */
+
+.sale-details__table-scroll {
+    min-width: 0;
+
+    overflow-x: auto;
+}
+
+.sale-details__table {
+    width: 100%;
+    min-width: 580px;
+
+    border-collapse: collapse;
+
+    text-align: left;
+}
+
+.sale-details__table th,
+.sale-details__table td {
+    padding: 10px 8px;
+
+    border-bottom: 1px solid #e4e4e7;
+
+    vertical-align: top;
+}
+
+.sale-details__table th {
+    background: #f4f4f5;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sale-details__table td small {
+    display: block;
+
+    margin-top: 4px;
+
+    font-size: 11px;
+    color: #71717a;
+}
+
+.sale-details__table td small.sale-details__promotion {
+    color: #15803d;
+}
+
+/* =====================================
+   PAGAMENTOS E VALORES
+===================================== */
+
+.sale-details__payment {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+
+    padding: 12px;
+
+    background: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+}
+
+.sale-details__payment p {
+    font-size: 12px;
+    color: #52525b;
+}
+
+.sale-details__total-line {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.sale-details__total-line span {
+    color: #52525b;
+}
+
+.sale-details__grand-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    padding-top: 14px;
+
+    border-top: 1px solid #e4e4e7;
+
+    font-weight: 600;
+}
+
+.sale-details__grand-total strong {
+    font-size: 24px;
+}
+
+/* =====================================
+   AÇÕES
+===================================== */
+
+.sale-details__actions {
+    display: flex;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+    flex-shrink: 0;
+
+    gap: 10px;
+
+    padding-bottom: 5px;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 1000px) {
+
+    .page__menu:has(.sales-history) {
+        padding: 16px;
+    }
+
+}
+
+@media screen and (max-width: 700px) {
+
+    .page__menu:has(.sales-history) {
+        overflow: visible;
+    }
+
+    .sales-history {
+        height: auto;
+    }
+
+    .sales-history__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sales-history__filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .sales-history__summary {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-history__table-container {
+        max-height: 65vh;
+    }
+
+    .sale-details__metadata {
+        grid-template-columns: 1fr;
+    }
+
+    .sale-details__actions {
+        flex-direction: column;
+    }
+
+    .sale-details__actions button {
+        width: 100%;
+    }
+
+}
+
+/* =====================================
+   COMPROVANTE OCULTO NA TELA
+===================================== */
+
+.sale-history-print-sheet {
+    display: none;
+}
+
+.sale-history-print__restriction {
+    width: 100%;
+
+    color: #71717a;
+
+    font-size: 11px;
+}
+
+/* =====================================
+   IMPRESSÃO TÉRMICA
+===================================== */
+
+@media print {
+
+    html:has(body > .sale-history-print-sheet),
+    body:has(> .sale-history-print-sheet) {
+
+        width: auto !important;
+        height: auto !important;
+
+        min-height: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        overflow: visible !important;
+
+        background: #fff !important;
+    }
+
+    /* Ocultar todos os outros elementos
+       da aplicação durante esta impressão. */
+
+    body:has(> .sale-history-print-sheet)
+    > :not(.sale-history-print-sheet) {
+
+        display: none !important;
+    }
+
+    body > .sale-history-print-sheet {
+
+        display: block !important;
+
+        position: static !important;
+
+        width: 72mm;
+        max-width: 100%;
+
+        height: auto;
+
+        margin: 0 auto;
+        padding: 2mm;
+
+        box-sizing: border-box;
+
+        background: #fff !important;
+        color: #000 !important;
+
+        font-family:
+            "Courier New",
+            monospace;
+
+        font-size: 10px;
+        line-height: 1.4;
+
+        page-break-before: auto;
+        page-break-after: auto;
+    }
+
+    body > .sale-history-print-sheet,
+    body > .sale-history-print-sheet * {
+
+        visibility: visible !important;
+
+        color: #000 !important;
+
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    .sale-history-print-sheet p,
+    .sale-history-print-sheet h1,
+    .sale-history-print-sheet h2 {
+
+        margin: 0;
+    }
+
+    /* =====================================
+       CABEÇALHO
+    ===================================== */
+
+    .sale-history-print__header {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 3px;
+
+        text-align: center;
+    }
+
+    .sale-history-print__header h1 {
+
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .sale-history-print__header h2 {
+
+        margin-top: 4px;
+
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* =====================================
+       DIVISORES
+    ===================================== */
+
+    .sale-history-print-sheet hr {
+
+        height: 0;
+
+        margin: 7px 0;
+
+        border: 0;
+        border-top: 1px dashed #000;
+    }
+
+    /* =====================================
+       SEÇÕES
+    ===================================== */
+
+    .sale-history-print__section {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 4px;
+    }
+
+    .sale-history-print__identifier {
+
+        overflow-wrap: anywhere;
+
+        font-size: 9px;
+    }
+
+    .sale-history-print__line {
+
+        display: flex;
+
+        justify-content: space-between;
+        align-items: flex-start;
+
+        gap: 8px;
+
+        break-inside: avoid;
+    }
+
+    .sale-history-print__line > span:first-child {
+
+        flex: 1;
+
+        min-width: 0;
+
+        overflow-wrap: anywhere;
+    }
+
+    .sale-history-print__line > span:last-child {
+
+        flex-shrink: 0;
+
+        text-align: right;
+
+        white-space: nowrap;
+    }
+
+    .sale-history-print__line--strong {
+
+        font-weight: 700;
+    }
+
+    /* =====================================
+       PRODUTOS
+    ===================================== */
+
+    .sale-history-print__item {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 2px;
+
+        padding: 4px 0;
+
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .sale-history-print__item strong {
+
+        overflow-wrap: anywhere;
+    }
+
+    /* =====================================
+       TOTAL
+    ===================================== */
+
+    .sale-history-print__total {
+
+        margin-top: 5px;
+
+        font-size: 15px;
+        font-weight: 700;
+
+        break-inside: avoid;
+    }
+
+    /* =====================================
+       PAGAMENTOS
+    ===================================== */
+
+    .sale-history-print__payment {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 3px;
+
+        padding: 3px 0;
+
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* =====================================
+       RODAPÉ
+    ===================================== */
+
+    .sale-history-print__footer {
+
+        display: flex;
+        flex-direction: column;
+
+        gap: 4px;
+
+        padding-bottom: 4mm;
+
+        text-align: center;
+
+        break-inside: avoid;
+    }
+
+}
+
+/* =====================================
+   FORMULÁRIO DE CANCELAMENTO
+===================================== */
+
+.sale-cancellation {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+/* =====================================
+   VALOR DA DEVOLUÇÃO
+===================================== */
+
+.sale-cancellation__amount {
+    color: #b91c1c;
+
+    font-size: 30px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   MOTIVO DO CANCELAMENTO
+===================================== */
+
+.sale-cancellation__label {
+    color: #27272a;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sale-cancellation__reason {
+    width: 100%;
+    min-height: 110px;
+
+    padding: 12px;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+
+    background-color: #fff;
+    color: #27272a;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    resize: vertical;
+}
+
+.sale-cancellation__reason:focus {
+    border-color: #ed3136;
+
+    outline: 2px solid #ed313620;
+}
+
+.sale-cancellation__reason:disabled {
+    background-color: #f4f4f5;
+
+    cursor: not-allowed;
+}
+
+.sale-cancellation__counter {
+    color: #71717a;
+
+    font-size: 11px;
+
+    text-align: right;
+}
+
+/* =====================================
+   CONFIRMAÇÕES
+===================================== */
+
+.sale-cancellation__check {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 12px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+
+    background-color: #fafafa;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    cursor: pointer;
+}
+
+.sale-cancellation__check input {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+    accent-color: #ed3136;
+}
+
+/* =====================================
+   AVISO DE CANCELAMENTO
+===================================== */
+
+.sale-cancellation__warning {
+    padding: 14px;
+
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+
+    background-color: #fff7ed;
+    color: #9a3412;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =====================================
+   BOTÃO CONFIRMAR
+===================================== */
+
+.sales-history__button.sale-cancellation__submit {
+    min-height: 42px;
+
+    background-color: #ed3136;
+    border-color: #ed3136;
+
+    color: #fff;
+}
+
+.sales-history__button.sale-cancellation__submit:hover:not(:disabled) {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.sales-history__button.sale-cancellation__submit:disabled {
+    opacity: 0.45;
+
+    cursor: not-allowed;
+}
+
+/* =====================================
+   CANCELAMENTO CONFIRMADO
+===================================== */
+
+.sale-cancellation__success {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 22px;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+
+    background-color: #f0fdf4;
+    color: #166534;
+
+    overflow-wrap: anywhere;
+}
+
+.sale-cancellation__success h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.sale-cancellation__success strong {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.sale-cancellation__success p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   VENDA JÁ CANCELADA
+===================================== */
+
+.sale-cancellation__cancelled {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    padding: 16px;
+
+    background-color: #fef2f2;
+    color: #991b1b;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+.sale-cancellation__cancelled strong {
+    font-size: 15px;
+}
+
+.sale-cancellation__cancelled p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sales-history__row--cancelled
+.sales-history__amount del {
+    color: #991b1b;
+
+    text-decoration: line-through;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 700px) {
+
+    .sale-cancellation__amount {
+        font-size: 25px;
+    }
+
+    .sale-cancellation__success {
+        padding: 16px;
+    }
+
+}
