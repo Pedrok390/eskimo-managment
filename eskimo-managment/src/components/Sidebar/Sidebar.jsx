@@ -1,11 +1,67 @@
+
 import { useContext } from "react"
 
-import { NavLink, useLocation } from "react-router-dom"
+import {
+    NavLink,
+    useLocation
+} from "react-router-dom"
 
-import eskimoLogo from "../../images/eskimo-logo-white.png"
+import {
+    FiGrid,
+    FiMonitor,
+    FiBookOpen,
+    FiShoppingBag,
+    FiFileText,
+    FiDollarSign,
+    FiUsers,
+    FiSettings,
+    FiLogOut,
+    FiChevronRight,
+    FiMapPin
+} from "react-icons/fi"
+
+import eskimoLogo from
+    "../../images/eskimo-logo-white.png"
 
 import CurrentUserContext from
     "../../contexts/CurrentUserContext"
+
+// =====================================
+// LINK DE NAVEGAÇÃO
+// =====================================
+
+function SidebarLink({
+    to,
+    icon: Icon,
+    children,
+    end = false
+}) {
+    return (
+        <NavLink
+            to={to}
+            end={end}
+            className="sidebar__button"
+        >
+            <Icon
+                className="sidebar__icon"
+                aria-hidden="true"
+            />
+
+            <span className="sidebar__button-text">
+                {children}
+            </span>
+
+            <FiChevronRight
+                className="sidebar__arrow"
+                aria-hidden="true"
+            />
+        </NavLink>
+    )
+}
+
+// =====================================
+// SIDEBAR
+// =====================================
 
 export default function Sidebar({ handleLogout }) {
 
@@ -47,24 +103,40 @@ export default function Sidebar({ handleLogout }) {
 
     return (
 
-        <div className="sidebar">
+        <aside className="sidebar">
 
-            <img
-                className="sidebar__logo"
-                src={eskimoLogo}
-                alt="Eskimó Sorveteria"
-            />
+            {/* IDENTIDADE VISUAL */}
 
-            <h1 className="sidebar__title">
-                {storeName}
-            </h1>
+            <header className="sidebar__brand">
+
+                <img
+                    className="sidebar__logo"
+                    src={eskimoLogo}
+                    alt="Eskimó Sorveteria"
+                />
+
+                <h1 className="sidebar__title">
+                    {storeName}
+                </h1>
+
+                <span className="sidebar__subtitle">
+                    Management
+                </span>
+
+            </header>
+
+            {/* SELETOR DE UNIDADE */}
 
             {showStoreSelector && (
 
                 <div className="sidebar__store-selector">
 
                     <label htmlFor="sidebar-store">
+
+                        <FiMapPin aria-hidden="true" />
+
                         Unidade atual
+
                     </label>
 
                     <select
@@ -90,106 +162,152 @@ export default function Sidebar({ handleLogout }) {
                     </select>
 
                     {hasCart && (
+
                         <small>
                             Conclua a operação atual antes
                             de trocar de loja.
                         </small>
+
                     )}
 
                 </div>
 
             )}
 
-            <div className="sidebar__nav">
+            {/* NAVEGAÇÃO */}
 
-                <NavLink
-                    to="/"
-                    end
-                    className="sidebar__button"
-                >
-                    Dashboard
-                </NavLink>
+            <nav
+                className="sidebar__nav"
+                aria-label="Menu principal"
+            >
 
-                {canOperate && (
+                {/* GERAL */}
 
-                    <NavLink
-                        to="/pdv"
-                        className="sidebar__button"
+                <div className="sidebar__group">
+
+                    <span className="sidebar__group-title">
+                        Geral
+                    </span>
+
+                    <SidebarLink
+                        to="/"
+                        icon={FiGrid}
+                        end
                     >
-                        Caixa da loja
-                    </NavLink>
+                        Dashboard
+                    </SidebarLink>
 
-                )}
+                </div>
 
-                <NavLink
-                    to="/menu"
-                    className="sidebar__button"
-                >
-                    Cardápio
-                </NavLink>
+                {/* OPERAÇÃO */}
 
-                <NavLink
-                    to="/orders"
-                    className="sidebar__button"
-                >
-                    Pedidos
-                </NavLink>
+                <div className="sidebar__group">
 
-                {canOperate && (
+                    <span className="sidebar__group-title">
+                        Operação
+                    </span>
 
-                    <>
+                    {canOperate && (
 
-                        <NavLink
-                            to="/sales"
-                            className="sidebar__button"
+                        <SidebarLink
+                            to="/pdv"
+                            icon={FiMonitor}
                         >
-                            Vendas
-                        </NavLink>
+                            Caixa da loja
+                        </SidebarLink>
 
-                        <NavLink
-                            to="/cash"
-                            className="sidebar__button"
-                        >
-                            Controle de caixa
-                        </NavLink>
+                    )}
 
-                    </>
+                    <SidebarLink
+                        to="/menu"
+                        icon={FiBookOpen}
+                    >
+                        Cardápio
+                    </SidebarLink>
 
-                )}
+                    <SidebarLink
+                        to="/orders"
+                        icon={FiShoppingBag}
+                    >
+                        Pedidos
+                    </SidebarLink>
+
+                    {canOperate && (
+
+                        <>
+
+                            <SidebarLink
+                                to="/sales"
+                                icon={FiFileText}
+                            >
+                                Vendas
+                            </SidebarLink>
+
+                            <SidebarLink
+                                to="/cash"
+                                icon={FiDollarSign}
+                            >
+                                Controle de caixa
+                            </SidebarLink>
+
+                        </>
+
+                    )}
+
+                </div>
+
+                {/* ADMINISTRAÇÃO */}
 
                 {isOwner && (
 
-                    <>
+                    <div className="sidebar__group">
 
-                        <NavLink
+                        <span className="sidebar__group-title">
+                            Administração
+                        </span>
+
+                        <SidebarLink
                             to="/employees"
-                            className="sidebar__button"
+                            icon={FiUsers}
                         >
                             Funcionários
-                        </NavLink>
+                        </SidebarLink>
 
-                        <NavLink
+                        <SidebarLink
                             to="/settings"
-                            className="sidebar__button"
+                            icon={FiSettings}
                         >
                             Configurações
-                        </NavLink>
+                        </SidebarLink>
 
-                    </>
+                    </div>
 
                 )}
 
-            </div>
+            </nav>
 
-            <button
-                type="button"
-                className="sidebar__logout"
-                onClick={handleLogout}
-            >
-                Sair
-            </button>
+            {/* RODAPÉ */}
 
-        </div>
+            <footer className="sidebar__footer">
+
+                <button
+                    type="button"
+                    className="sidebar__logout"
+                    onClick={handleLogout}
+                >
+
+                    <FiLogOut
+                        className="sidebar__icon"
+                        aria-hidden="true"
+                    />
+
+                    <span>Sair</span>
+
+                </button>
+
+            </footer>
+
+        </aside>
 
     )
 }

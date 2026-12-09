@@ -1169,3 +1169,520 @@
     }
 
 }
+
+
+/* =====================================
+   PÁGINA DE VENDAS
+===================================== */
+
+.sales-history--compact {
+    gap: 16px;
+}
+
+.sales-history--compact .sales-history__header {
+    flex-shrink: 0;
+}
+
+.sales-history--compact .sales-history__header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+}
+
+.sales-history__header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* =====================================
+   FILTROS
+===================================== */
+
+.sales-history--compact .sales-history__filters {
+    flex-shrink: 0;
+
+    padding: 12px 16px;
+    gap: 12px;
+
+    border-radius: 8px;
+}
+
+.sales-history--compact .sales-history__filters input,
+.sales-history--compact .sales-history__filters select {
+    min-height: 38px;
+}
+
+.sales-history__test-label {
+    margin-left: auto;
+    align-self: center;
+
+    padding: 6px 10px;
+
+    background-color: #fff7ed;
+    color: #9a3412;
+
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* =====================================
+   CABEÇALHO DA LISTAGEM
+===================================== */
+
+.sales-history__list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+
+    gap: 12px;
+
+    padding: 18px 16px;
+
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.sales-history__list-heading h2 {
+    margin: 0;
+
+    color: #27272a;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.sales-history__list-heading p {
+    margin-top: 5px;
+
+    color: #71717a;
+
+    font-size: 12px;
+}
+
+.sales-history__record-count {
+    color: #71717a;
+
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* =====================================
+   TABELA DE VENDAS
+===================================== */
+
+.sales-history--compact .sales-history__list {
+    flex: 1;
+
+    min-height: 0;
+    min-width: 0;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.sales-history--compact .sales-history__table-container {
+    flex: 1;
+
+    min-height: 0;
+    min-width: 0;
+
+    overflow: auto;
+
+    overscroll-behavior: contain;
+}
+
+.sales-history--compact .sales-history__table {
+    min-width: 900px;
+}
+
+.sales-history--compact .sales-history__table th {
+    padding: 13px 14px;
+
+    background-color: #fafafa;
+    color: #71717a;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.sales-history--compact .sales-history__table td {
+    padding: 13px 14px;
+
+    font-size: 12px;
+}
+
+.sales-history--compact .sales-history__table td:first-child strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sales-history--compact .sales-history__table td small {
+    margin-top: 5px;
+
+    font-size: 11px;
+    color: #71717a;
+}
+
+.sales-history--compact .sales-history__table tbody tr:hover {
+    background-color: #fafafa;
+}
+
+.sales-history--compact .sales-history__row--cancelled {
+    background-color: #fff;
+}
+
+.sales-history--compact .sales-history__row--cancelled:hover {
+    background-color: #fff7f7;
+}
+
+.sales-history--compact .sales-history__amount {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.sales-history--compact .sales-history__button--details {
+    min-height: 32px;
+
+    padding: 7px 10px;
+
+    background-color: #fff;
+    border-color: #e4e4e7;
+
+    color: #3f3f46;
+
+    font-size: 11px;
+}
+
+.sales-history--compact .sales-history__button--details:hover {
+    border-color: #ed3136;
+    color: #b91c1c;
+
+    background-color: #fff7f7;
+}
+
+/* =====================================
+   PAGINAÇÃO
+===================================== */
+
+.sales-history--compact .sales-history__pagination {
+    flex-shrink: 0;
+
+    padding: 12px 16px;
+
+    background-color: #fff;
+}
+
+.sales-history__page-controls {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.sales-history__page-controls span {
+    color: #71717a;
+
+    font-size: 12px;
+}
+
+/* =====================================
+   POPUP FINANCEIRO
+===================================== */
+
+.popup__container:has(> .sales-financial) {
+    width: min(100%, 820px);
+
+    max-height: calc(100dvh - 64px);
+}
+
+.sales-financial {
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+}
+
+.sales-financial__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+
+    gap: 10px;
+}
+
+.sales-financial__heading h3 {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sales-financial__heading p {
+    margin-top: 5px;
+
+    color: #71717a;
+    font-size: 12px;
+}
+
+/* =====================================
+   INDICADORES FINANCEIROS
+===================================== */
+
+.sales-financial__grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    gap: 12px;
+}
+
+.sales-financial__card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 16px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.sales-financial__card span {
+    color: #71717a;
+
+    font-size: 12px;
+}
+
+.sales-financial__card strong {
+    font-size: clamp(18px, 3vw, 25px);
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.sales-financial__card--negative strong {
+    color: #b91c1c;
+}
+
+.sales-financial__card--positive strong {
+    color: #166534;
+}
+
+/* =====================================
+   QUANTIDADE DE VENDAS
+===================================== */
+
+.sales-financial__counts {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    padding: 14px 0;
+
+    border-top: 1px solid #e4e4e7;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.sales-financial__counts > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 5px;
+
+    text-align: center;
+}
+
+.sales-financial__counts > div + div {
+    border-left: 1px solid #e4e4e7;
+}
+
+.sales-financial__counts span {
+    color: #71717a;
+
+    font-size: 11px;
+}
+
+.sales-financial__counts strong {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+/* =====================================
+   RESUMO POR PAGAMENTO
+===================================== */
+
+.sales-financial__section {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+
+    gap: 12px;
+}
+
+.sales-financial__section h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sales-financial__table {
+    width: 100%;
+    min-width: 440px;
+
+    border-collapse: collapse;
+
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.sales-financial__table th,
+.sales-financial__table td {
+    padding: 13px 10px;
+
+    border-bottom: 1px solid #e4e4e7;
+
+    text-align: right;
+    white-space: nowrap;
+}
+
+.sales-financial__table th:first-child,
+.sales-financial__table td:first-child {
+    text-align: left;
+}
+
+.sales-financial__table thead {
+    background-color: #fafafa;
+    color: #71717a;
+}
+
+.sales-financial__table thead th {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sales-financial__table tfoot {
+    background-color: #f4f4f5;
+
+    font-weight: 700;
+}
+
+/* =====================================
+   INFORMAÇÕES COMPLEMENTARES
+===================================== */
+
+.sales-financial__notes {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+
+    gap: 5px;
+
+    color: #71717a;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.sales-financial .sales-history__error,
+.sales-financial .sales-history__notice {
+    flex-shrink: 0;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 1000px) {
+
+    .sales-history__header-actions {
+        gap: 6px;
+    }
+
+    .sales-history__test-label {
+        margin-left: 0;
+    }
+
+}
+
+@media screen and (max-width: 700px) {
+
+    .sales-history--compact {
+        height: auto;
+        gap: 12px;
+    }
+
+    .sales-history__header-actions {
+        width: 100%;
+    }
+
+    .sales-history__header-actions button {
+        flex: 1;
+
+        white-space: normal;
+    }
+
+    .sales-history--compact .sales-history__filters {
+        align-items: stretch;
+    }
+
+    .sales-history__test-label {
+        align-self: flex-start;
+    }
+
+    .sales-history--compact
+    .sales-history__table-container {
+        max-height: 65vh;
+    }
+
+    .sales-financial__card {
+        padding: 12px;
+    }
+
+    .sales-financial__card strong {
+        font-size: 19px;
+    }
+
+    .sales-financial__counts span {
+        font-size: 10px;
+    }
+
+}
+
+@media screen and (max-width: 380px) {
+
+    .sales-financial__grid {
+        grid-template-columns: 1fr;
+    }
+
+}

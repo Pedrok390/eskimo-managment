@@ -20,7 +20,7 @@ import salesHistoryApi from
     "../../../../utils/salesHistoryApi"
 
 // =====================================
-// FORMATAÇÃO
+// CONFIGURAÇÕES
 // =====================================
 
 const METHODS = {
@@ -28,7 +28,8 @@ const METHODS = {
     pix: "Pix",
     credit: "Crédito",
     debit: "Débito",
-    voucher: "Vale"
+    voucher: "Voucher",
+    mixed: "Pagamento misto"
 }
 
 const PAYMENT_STATUS = {
@@ -50,6 +51,10 @@ const ORDER_STATUS = {
     out_for_delivery: "Em entrega",
     cancelled: "Cancelada"
 }
+
+// =====================================
+// FORMATAÇÃO
+// =====================================
 
 function money(cents) {
     if (!Number.isSafeInteger(cents)) {
@@ -81,15 +86,410 @@ function TotalLine({
 }) {
     return (
         <div className="sale-details__total-line">
-
             <span>{label}</span>
 
             <strong>
                 {discount && value > 0 ? "− " : ""}
                 {money(value)}
             </strong>
-
         </div>
+    )
+}
+
+// =====================================
+// AUDITORIA DO CANCELAMENTO
+// =====================================
+
+function CancellationDetails({ sale }) {
+    if (sale.status !== "cancelled") {
+        return null
+    }
+
+    const cancellation = sale.cancellation
+
+    if (!cancellation) {
+        return (
+            <div className="sale-cancellation__cancelled">
+
+                <strong>Venda cancelada</strong>
+
+                <p>
+                    {sale.paymentStatus === "refunded"
+                        ? "Pagamento registrado como estornado."
+                        : "Consulte a situação financeira."}
+                </p>
+
+                <p>
+                    {sale.pdvSaleId
+                        ? "O registro detalhado do cancelamento não está disponível. Atualize os detalhes ou confira a auditoria no servidor."
+                        : "Esta venda não possui registro de cancelamento do PDV."}
+                </p>
+
+            </div>
+        )
+    }
+
+    const operator = cancellation.cancelledBy
+
+    const refunds = Array.isArray(cancellation.refunds)
+        ? cancellation.refunds
+        : []
+
+    const returnedItems =
+        Array.isArray(cancellation.returnedItems)
+            ? cancellation.returnedItems
+            : []
+
+    const confirmedTotal =
+        Number.isSafeInteger(cancellation.refundInCents) &&
+        cancellation.refundInCents >= 0
+
+    const netAmount =
+        confirmedTotal &&
+        cancellation.refundConfirmed &&
+        sale.paymentStatus === "refunded" &&
+        cancellation.refundInCents === sale.totalInCents
+            ? 0
+            : null
+
+    const returnedProducts = new Map()
+
+    for (const item of returnedItems) {
+        returnedProducts.set(
+            item.productId,
+            (returnedProducts.get(item.productId) || 0) +
+                item.quantity
+        )
+    }
+
+    // =====================================
+    // EXIBIR CANCELAMENTO
+    // =====================================
+
+    return (
+        <>
+
+            <div className="sale-cancellation__cancelled">
+
+                <strong>Venda cancelada</strong>
+
+                <p>
+                    Os dados originais da compra foram
+                    preservados no histórico.
+                </p>
+
+                <p>
+                    {sale.paymentStatus === "refunded"
+                        ? "Pagamento registrado como estornado."
+                        : "A situação financeira precisa ser conferida."}
+                </p>
+
+            </div>
+
+            <section className="sale-details__section">
+
+                <div className="sale-details__heading">
+
+                    <div>
+                        <h3>Informações do cancelamento</h3>
+
+                        <small>
+                            {cancellation.environment === "test"
+                                ? "Registro de teste"
+                                : "Registro de cancelamento"}
+                        </small>
+                    </div>
+
+                    <strong className="sale-cancellation__amount">
+                        {money(cancellation.refundInCents)}
+                    </strong>
+
+                </div>
+
+                <dl className="sale-details__metadata">
+
+                    <div>
+                        <dt>Cancelado por</dt>
+                        <dd>
+                            {operator?.name ||
+                                operator?._id ||
+                                "Não informado"}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Data e horário</dt>
+                        <dd>
+                            {formatDate(
+                                cancellation.cancelledAt
+                            )}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Forma de devolução</dt>
+                        <dd>
+                            {METHODS[cancellation.refundMethod] ||
+                                "Não informada"}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Confirmação do estorno</dt>
+                        <dd>
+                            {cancellation.refundConfirmed
+                                ? "Confirmado pelo operador"
+                                : "Não confirmado"}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Retorno ao estoque</dt>
+                        <dd>
+                            {cancellation.stockReturnConfirmed
+                                ? "Confirmado"
+                                : "Não confirmado"}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Unidades devolvidas</dt>
+                        <dd>
+                            {cancellation.returnedQuantity ??
+                                "Não informado"}
+                        </dd>
+                    </div>
+
+                </dl>
+
+                <article className="sale-details__payment">
+
+                    <h3>Motivo do cancelamento</h3>
+
+                    <p>
+                        {cancellation.reason ||
+                            "Motivo não informado."}
+                    </p>
+
+                </article>
+
+            </section>
+
+            {/* ESTORNOS INDIVIDUAIS */}
+
+            <section className="sale-details__section">
+
+                <h3>Estornos registrados</h3>
+
+                {refunds.length === 0 && (
+
+                    <p className="sale-details__notice">
+
+                        {cancellation.schemaVersion === 1
+                            ? "Cancelamento registrado no formato anterior. O detalhamento individual dos pagamentos não está disponível."
+                            : "Detalhamento individual dos estornos indisponível. Confira o registro de auditoria."}
+
+                    </p>
+
+                )}
+
+                {refunds.map((refund, index) => (
+
+                    <article
+                        className="sale-details__payment"
+                        key={refund.paymentId || index}
+                    >
+
+                        <div className="sale-details__heading">
+
+                            <div>
+
+                                <strong>
+                                    {METHODS[refund.method] ||
+                                        refund.method}
+                                </strong>
+
+                                <small>
+                                    {refund.processingMode === "manual"
+                                        ? "Estorno manual"
+                                        : "Modo de processamento não informado"}
+                                </small>
+
+                            </div>
+
+                            <strong>
+                                {money(refund.amountInCents)}
+                            </strong>
+
+                        </div>
+
+                        {refund.method !== "cash" && (
+
+                            <p>
+                                Maquininha: {
+                                    refund.terminalName ||
+                                    "Não informada"
+                                }
+                            </p>
+
+                        )}
+
+                        {refund.terminalOperator && (
+
+                            <p>
+                                Operadora: {
+                                    refund.terminalOperator
+                                }
+                            </p>
+
+                        )}
+
+                        {refund.installments > 0 && (
+
+                            <p>
+                                Parcelamento original: {
+                                    refund.installments
+                                }x
+                            </p>
+
+                        )}
+
+                        <p>
+                            {refund.confirmed
+                                ? "Confirmado pelo operador"
+                                : "Confirmação indisponível"}
+                        </p>
+
+                        {refund.confirmedAt && (
+
+                            <small>
+                                Registro: {
+                                    formatDate(
+                                        refund.confirmedAt
+                                    )
+                                }
+                            </small>
+
+                        )}
+
+                    </article>
+
+                ))}
+
+                <TotalLine
+                    label="Devolução em dinheiro"
+                    value={
+                        cancellation.cashRefundInCents
+                    }
+                />
+
+                <TotalLine
+                    label="Estornos eletrônicos"
+                    value={
+                        cancellation.electronicRefundInCents
+                    }
+                />
+
+                <div className="sale-details__grand-total">
+
+                    <span>Total estornado</span>
+
+                    <strong>
+                        {money(cancellation.refundInCents)}
+                    </strong>
+
+                </div>
+
+                <TotalLine
+                    label="Valor da venda após estorno"
+                    value={netAmount}
+                />
+
+                {netAmount === null && (
+
+                    <p className="sale-details__notice">
+                        Não foi possível confirmar o valor
+                        líquido da venda com os registros
+                        disponíveis.
+                    </p>
+
+                )}
+
+                {cancellation.environment === "test" && (
+
+                    <p className="sale-details__notice">
+                        Estornos simulados. Nenhuma operação
+                        financeira real foi executada pelo sistema.
+                    </p>
+
+                )}
+
+            </section>
+
+            {/* PRODUTOS DEVOLVIDOS */}
+
+            <section className="sale-details__section">
+
+                <h3>Produtos devolvidos ao estoque</h3>
+
+                {returnedProducts.size === 0 && (
+
+                    <p className="sale-details__notice">
+                        Detalhamento da devolução indisponível.
+                    </p>
+
+                )}
+
+                {[...returnedProducts.entries()].map(
+                    ([productId, quantity]) => {
+
+                        const product = sale.items.find(
+                            item =>
+                                item.productId === productId
+                        )
+
+                        return (
+
+                            <div
+                                className="sale-details__total-line"
+                                key={productId}
+                            >
+
+                                <span>
+                                    {product?.name ||
+                                        `Produto ${productId}`}
+                                </span>
+
+                                <strong>
+                                    {quantity} un.
+                                </strong>
+
+                            </div>
+
+                        )
+                    }
+                )}
+
+                <div className="sale-details__grand-total">
+
+                    <span>Total devolvido</span>
+
+                    <strong>
+                        {cancellation.returnedQuantity ??
+                            "—"} un.
+                    </strong>
+
+                </div>
+
+                <small>
+                    Registro de auditoria: {
+                        cancellation.cancellationId
+                    }
+                </small>
+
+            </section>
+
+        </>
     )
 }
 
@@ -126,7 +526,7 @@ export default function SaleDetails({
     const [cancelling, setCancelling] = useState(false)
 
     // =====================================
-    // CARREGAR VENDA SELECIONADA
+    // CONSULTAR VENDA
     // =====================================
 
     useEffect(() => {
@@ -174,8 +574,13 @@ export default function SaleDetails({
     }, [storeId, orderId, revision])
 
     // =====================================
-    // CONTROLE DO CANCELAMENTO
+    // PERMISSÕES
     // =====================================
+
+    const authorizedOperator =
+        ["owner", "employee"].includes(
+            currentUser?.role
+        )
 
     const cancellationRestriction =
         getCancellationRestriction(
@@ -184,28 +589,28 @@ export default function SaleDetails({
         )
 
     const canCancel =
+        authorizedOperator &&
         !loading &&
         !error &&
+        !cancelling &&
         !cancellationRestriction
 
     function openCancellation() {
-        if (!canCancel || cancelling) return
+        if (!canCancel) {
+            return
+        }
 
         setView("cancel")
     }
 
     function backToDetails() {
-        if (cancelling) return
-
-        // Remover dados antigos antes de exibir
-        // novamente os botões de impressão.
+        if (cancelling) {
+            return
+        }
 
         setSale(null)
-
         setLoading(true)
-
         setError("")
-
         setView("details")
 
         setRevision(value => value + 1)
@@ -222,7 +627,9 @@ export default function SaleDetails({
     }
 
     function handleClosePopup() {
-        if (cancelling) return
+        if (cancelling) {
+            return
+        }
 
         onClosePopup?.()
     }
@@ -232,6 +639,7 @@ export default function SaleDetails({
     // =====================================
 
     return (
+
         <Popup
             title={
                 view === "cancel"
@@ -275,6 +683,8 @@ export default function SaleDetails({
 
                 )}
 
+                {/* FORMULÁRIO DE CANCELAMENTO */}
+
                 {!loading && !error && sale &&
                     view === "cancel" && (
 
@@ -290,33 +700,12 @@ export default function SaleDetails({
 
                 )}
 
+                {/* DETALHES DA COMPRA */}
+
                 {!loading && !error && sale &&
                     view === "details" && (
 
                     <>
-
-                        {/* AVISO DE CANCELAMENTO */}
-
-                        {sale.status === "cancelled" && (
-
-                            <div className="sale-cancellation__cancelled">
-
-                                <strong>Venda cancelada</strong>
-
-                                <p>
-                                    {sale.paymentStatus === "refunded"
-                                        ? "Pagamento registrado como estornado."
-                                        : "Consulte a situação financeira."}
-                                </p>
-
-                                <p>
-                                    Os dados originais foram
-                                    preservados no histórico.
-                                </p>
-
-                            </div>
-
-                        )}
 
                         {/* IDENTIFICAÇÃO */}
 
@@ -370,7 +759,7 @@ export default function SaleDetails({
                                 </div>
 
                                 <div>
-                                    <dt>Funcionário</dt>
+                                    <dt>Funcionário da venda</dt>
                                     <dd>
                                         {sale.employee?.name ||
                                             "Não informado"}
@@ -407,11 +796,19 @@ export default function SaleDetails({
 
                         </section>
 
-                        {/* PRODUTOS */}
+                        {/* AUDITORIA DO CANCELAMENTO */}
+
+                        <CancellationDetails sale={sale} />
+
+                        {/* PRODUTOS ORIGINAIS */}
 
                         <section className="sale-details__section">
 
-                            <h3>Produtos vendidos</h3>
+                            <h3>
+                                {sale.status === "cancelled"
+                                    ? "Produtos da venda original"
+                                    : "Produtos vendidos"}
+                            </h3>
 
                             <div className="sale-details__table-scroll">
 
@@ -466,9 +863,11 @@ export default function SaleDetails({
                                                 </td>
 
                                                 <td>
+
                                                     <strong>
                                                         {money(item.subtotalInCents)}
                                                     </strong>
+
                                                 </td>
 
                                             </tr>
@@ -483,13 +882,13 @@ export default function SaleDetails({
 
                         </section>
 
-                        {/* PAGAMENTOS */}
+                        {/* PAGAMENTOS ORIGINAIS */}
 
                         <section className="sale-details__section">
 
                             <h3>Formas de pagamento</h3>
 
-                            {sale.payments.length === 0 && (
+                            {!sale.payments.length && (
 
                                 <p className="sale-details__notice">
                                     Não existem pagamentos
@@ -549,7 +948,9 @@ export default function SaleDetails({
                                     {payment.terminalName && (
 
                                         <p>
-                                            Maquininha: {payment.terminalName}
+                                            Maquininha: {
+                                                payment.terminalName
+                                            }
                                         </p>
 
                                     )}
@@ -557,7 +958,9 @@ export default function SaleDetails({
                                     {payment.terminalOperator && (
 
                                         <p>
-                                            Operadora: {payment.terminalOperator}
+                                            Operadora: {
+                                                payment.terminalOperator
+                                            }
                                         </p>
 
                                     )}
@@ -565,7 +968,9 @@ export default function SaleDetails({
                                     {payment.installments > 0 && (
 
                                         <p>
-                                            Parcelamento: {payment.installments}x
+                                            Parcelamento: {
+                                                payment.installments
+                                            }x
                                         </p>
 
                                     )}
@@ -659,17 +1064,25 @@ export default function SaleDetails({
                             </div>
 
                             {sale.status === "cancelled" &&
-
                                 sale.paymentStatus === "refunded" && (
 
                                 <TotalLine
                                     label="Total estornado"
-                                    value={sale.payments.reduce(
-                                        (total, payment) =>
-                                            total +
-                                            (payment.refundedInCents || 0),
-                                        0
-                                    )}
+                                    value={
+                                        sale.payments.length > 0 &&
+                                        sale.payments.every(payment =>
+                                            Number.isSafeInteger(
+                                                payment.refundedInCents
+                                            )
+                                        )
+                                            ? sale.payments.reduce(
+                                                (total, payment) =>
+                                                    total +
+                                                    payment.refundedInCents,
+                                                0
+                                            )
+                                            : null
+                                    }
                                 />
 
                             )}
@@ -724,6 +1137,18 @@ export default function SaleDetails({
 
                         {/* AÇÕES */}
 
+                        {authorizedOperator &&
+                            sale.status !== "cancelled" &&
+                            cancellationRestriction && (
+
+                            <p className="sale-details__notice">
+                                Cancelamento indisponível: {
+                                    cancellationRestriction
+                                }
+                            </p>
+
+                        )}
+
                         <div className="sale-details__actions">
 
                             <SaleHistoryReceipt
@@ -741,8 +1166,7 @@ export default function SaleDetails({
                             </button>
 
                             {sale.status !== "cancelled" &&
-
-                                currentUser?.role === "owner" && (
+                                authorizedOperator && (
 
                                 <button
                                     type="button"
@@ -776,5 +1200,6 @@ export default function SaleDetails({
             </div>
 
         </Popup>
+
     )
 }

@@ -5,9 +5,13 @@ import {
     useState
 } from "react"
 
-import CurrentUserContext from "../../contexts/CurrentUserContext"
+import CurrentUserContext from
+    "../../contexts/CurrentUserContext"
 
-import salesHistoryApi from "../../utils/salesHistoryApi"
+import salesHistoryApi from
+    "../../utils/salesHistoryApi"
+
+import Popup from "../Popup/Popup"
 
 import SaleDetails from
     "../Popup/components/SaleDetails/SaleDetails"
@@ -23,7 +27,13 @@ const METHODS = {
     pix: "Pix",
     credit: "Crédito",
     debit: "Débito",
-    voucher: "Vale"
+    voucher: "Voucher"
+}
+
+const CHANNELS = {
+    all: "Todos os canais",
+    store: "Loja física",
+    online: "Pedidos online"
 }
 
 const STATUSES = {
@@ -44,8 +54,15 @@ const PAYMENT_STATUSES = {
     needs_review: "Em revisão"
 }
 
+const EXCLUSION_REASONS = {
+    legacy: "Registros antigos",
+    environment: "Ambiente incompatível",
+    financialReview: "Em revisão financeira",
+    inconsistent: "Registros inconsistentes"
+}
+
 // =====================================
-// FUNÇÕES AUXILIARES
+// FORMATAÇÃO
 // =====================================
 
 function today() {
@@ -81,10 +98,23 @@ function money(cents) {
     })
 }
 
+function formatDate(value) {
+    if (!value) return "—"
+
+    const parts = value.split("-")
+
+    return parts.length === 3
+        ? parts.reverse().join("/")
+        : value
+}
+
 function formatTime(value) {
     const date = new Date(value)
 
-    if (!value || !Number.isFinite(date.getTime())) {
+    if (
+        !value ||
+        !Number.isFinite(date.getTime())
+    ) {
         return "—"
     }
 
@@ -99,13 +129,563 @@ function formatTime(value) {
 function paymentMethods(sale) {
     const methods = sale.paymentMethods || []
 
-    if (!methods.length) {
-        return "Não informado"
+    return methods.length
+        ? methods.map(
+            method => METHODS[method] || method
+        ).join(" + ")
+        : "Não informado"
+}
+
+// =====================================
+// INDICADOR FINANCEIRO
+// =====================================
+
+function FinancialCard({
+    label,
+    value,
+    type = ""
+}) {
+    return (
+        <article
+            className={
+                "sales-financial__card" +
+                (
+                    type
+                        ? ` sales-financial__card--${type}`
+                        : ""
+                )
+            }
+        >
+            <span>{label}</span>
+            <strong>{value}</strong>
+        </article>
+    )
+}
+
+// =====================================
+// POPUP DE RESUMO FINANCEIRO
+// =====================================
+
+function FinancialSummaryPopup({
+    store,
+    date,
+    channel,
+    onClosePopup
+}) {
+    const [data, setData] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState("")
+    const [revision, setRevision] = useState(0)
+
+    // =====================================
+    // CARREGAR RESUMO
+    // =====================================
+
+    useEffect(() => {
+        let active = true
+
+        const controller = new AbortController()
+
+        setLoading(true)
+        setError("")
+        setData(null)
+
+        salesHistoryApi.getSummary({
+            storeId: store._id,
+            date,
+            channel,
+            signal: controller.signal
+        })
+            .then(result => {
+                if (active) {
+                    setData(result)
+                }
+            })
+            .catch(error => {
+                if (
+                    active &&
+                    error.name !== "AbortError"
+                ) {
+                    setError(
+                        error.name === "TimeoutError"
+                            ? "Tempo de consulta excedido."
+                            : error.message
+                    )
+                }
+            })
+            .finally(() => {
+                if (active) {
+                    setLoading(false)
+                }
+            })
+
+        return () => {
+            active = false
+            controller.abort()
+        }
+
+    }, [
+        store._id,
+        date,
+        channel,
+        revision
+    ])
+
+    const summary = data?.summary
+
+    const noReliableData =
+        summary &&
+        summary.includedSales === 0 &&
+        summary.excludedSales > 0
+
+    function financialMoney(value) {
+        return noReliableData
+            ? "—"
+            : money(value)
     }
 
-    return methods
-        .map(method => METHODS[method] || method)
-        .join(" + ")
+    // =====================================
+    // INTERFACE DO POPUP
+    // =====================================
+
+    return (
+        <Popup
+            title="Resumo financeiro do dia"
+            onClosePopup={onClosePopup}
+        >
+            <div className="sale-details sales-financial">
+
+                <div className="sales-financial__heading">
+
+                    <div>
+                        <h3>{store.name}</h3>
+
+                        <p>
+                            {formatDate(date)}
+                            {" · "}
+                            {CHANNELS[channel]}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="sales-history__button"
+                        disabled={loading}
+                        onClick={() => {
+                            setLoading(true)
+                            setRevision(value => value + 1)
+                        }}
+                    >
+                        Atualizar
+                    </button>
+
+                </div>
+
+                {loading && (
+                    <p
+                        className="sales-history__notice"
+                        role="status"
+                    >
+                        Calculando indicadores financeiros...
+                    </p>
+                )}
+
+                {error && (
+                    <div
+                        className="sales-history__error"
+                        role="alert"
+                    >
+                        <p>{error}</p>
+
+                        <button
+                            type="button"
+                            className="sales-history__button"
+                            onClick={() =>
+                                setRevision(value => value + 1)
+                            }
+                        >
+                            Tentar novamente
+                        </button>
+                    </div>
+                )}
+
+                {!loading && !error && summary && (
+                    <>
+
+                        {/* PRINCIPAIS INDICADORES */}
+
+                        <div className="sales-financial__grid">
+
+                            <FinancialCard
+                                label="Vendas brutas"
+                                value={
+                                    financialMoney(
+                                        summary.grossInCents
+                                    )
+                                }
+                            />
+
+                            <FinancialCard
+                                label="Estornos"
+                                type="negative"
+                                value={
+                                    financialMoney(
+                                        summary.refundedInCents
+                                    )
+                                }
+                            />
+
+                            <FinancialCard
+                                label="Vendas após estornos"
+                                type="positive"
+                                value={
+                                    financialMoney(
+                                        summary.netInCents
+                                    )
+                                }
+                            />
+
+                            <FinancialCard
+                                label="Ticket médio"
+                                value={
+                                    financialMoney(
+                                        summary.averageTicketInCents
+                                    )
+                                }
+                            />
+
+                        </div>
+
+                        {/* QUANTIDADES */}
+
+                        <div className="sales-financial__counts">
+
+                            <div>
+                                <span>Registros</span>
+                                <strong>
+                                    {summary.totalRecords}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Vendas válidas</span>
+                                <strong>
+                                    {noReliableData
+                                        ? "—"
+                                        : summary.validSales}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Canceladas e estornadas</span>
+                                <strong>
+                                    {noReliableData
+                                        ? "—"
+                                        : summary.cancelledSales}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        {/* FORMAS DE PAGAMENTO */}
+
+                        <section className="sales-financial__section">
+
+                            <h3>Formas de pagamento</h3>
+
+                            <div className="sale-details__table-scroll">
+
+                                <table className="sales-financial__table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Pagamento</th>
+                                            <th>Bruto</th>
+                                            <th>Estornos</th>
+                                            <th>Saldo</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        {summary.paymentMethods.map(
+                                            payment => (
+                                                <tr key={payment.method}>
+
+                                                    <td>
+                                                        {METHODS[payment.method] ||
+                                                            payment.method}
+                                                    </td>
+
+                                                    <td>
+                                                        {financialMoney(
+                                                            payment.grossInCents
+                                                        )}
+                                                    </td>
+
+                                                    <td>
+                                                        {financialMoney(
+                                                            payment.refundedInCents
+                                                        )}
+                                                    </td>
+
+                                                    <td>
+                                                        <strong>
+                                                            {financialMoney(
+                                                                payment.netInCents
+                                                            )}
+                                                        </strong>
+                                                    </td>
+
+                                                </tr>
+                                            )
+                                        )}
+
+                                    </tbody>
+
+                                    <tfoot>
+
+                                        <tr>
+                                            <th>Total</th>
+
+                                            <td>
+                                                {financialMoney(
+                                                    summary.grossInCents
+                                                )}
+                                            </td>
+
+                                            <td>
+                                                {financialMoney(
+                                                    summary.refundedInCents
+                                                )}
+                                            </td>
+
+                                            <td>
+                                                {financialMoney(
+                                                    summary.netInCents
+                                                )}
+                                            </td>
+                                        </tr>
+
+                                    </tfoot>
+
+                                </table>
+
+                            </div>
+
+                        </section>
+
+                        {/* REGISTROS EXCLUÍDOS */}
+
+                        {summary.excludedSales > 0 && (
+
+                            <div className="sales-history__error">
+
+                                <strong>
+                                    Resumo financeiro parcial
+                                </strong>
+
+                                <p>
+                                    {summary.excludedSales} registro(s)
+                                    não foram considerados nos indicadores.
+                                </p>
+
+                                {Object.entries(
+                                    summary.excludedReasons
+                                )
+                                    .filter(([, count]) => count > 0)
+                                    .map(([reason, count]) => (
+
+                                        <p key={reason}>
+                                            {EXCLUSION_REASONS[reason] ||
+                                                reason}: {count}
+                                        </p>
+
+                                    ))}
+
+                            </div>
+
+                        )}
+
+                        {summary.fullyRefundedSales >
+                            summary.cancelledSales && (
+
+                            <p className="sales-history__notice">
+                                Vendas totalmente estornadas sem
+                                cancelamento registrado: {
+                                    summary.fullyRefundedSales -
+                                    summary.cancelledSales
+                                }.
+                            </p>
+
+                        )}
+
+                        {/* INFORMAÇÕES COMPLEMENTARES */}
+
+                        <div className="sales-financial__notes">
+
+                            <p>
+                                {summary.includedSales} de{" "}
+                                {summary.totalRecords} registros
+                                considerados.
+                            </p>
+
+                            <p>
+                                Estornos vinculados às vendas
+                                da data selecionada, registrados
+                                até o momento da consulta.
+                            </p>
+
+                            <p>
+                                Ambiente de testes. Valores antes
+                                de taxas, despesas e impostos.
+                            </p>
+
+                            <p>
+                                Atualizado às {
+                                    formatTime(data.calculatedAt)
+                                }.
+                            </p>
+
+                        </div>
+
+                    </>
+                )}
+
+                <div className="sale-details__actions">
+
+                    <button
+                        type="button"
+                        className="sales-history__button sales-history__button--primary"
+                        onClick={onClosePopup}
+                    >
+                        Fechar resumo
+                    </button>
+
+                </div>
+
+            </div>
+        </Popup>
+    )
+}
+
+// =====================================
+// LINHA DA VENDA
+// =====================================
+
+function SaleRow({
+    sale,
+    onOpenDetails
+}) {
+    const cancelled =
+        sale.status === "cancelled"
+
+    const refunded =
+        sale.paymentStatus === "refunded"
+
+    return (
+        <tr
+            className={
+                cancelled
+                    ? "sales-history__row--cancelled"
+                    : ""
+            }
+        >
+
+            <td>
+                <strong>
+                    #{sale.orderId.slice(-8).toUpperCase()}
+                </strong>
+
+                <small>
+                    {formatTime(sale.soldAt)}
+                </small>
+
+                {sale.legacy && (
+                    <small>Registro antigo</small>
+                )}
+            </td>
+
+            <td>
+                {sale.channel === "online"
+                    ? "Online"
+                    : "Loja física"}
+
+                <small>
+                    {sale.cashRegister?.name || "—"}
+                </small>
+            </td>
+
+            <td>
+                {sale.employee?.name || "—"}
+            </td>
+
+            <td>
+                {sale.totalQuantity} un.
+            </td>
+
+            <td>
+                {paymentMethods(sale)}
+            </td>
+
+            <td>
+
+                <span
+                    className={
+                        "sales-history__status" +
+                        (
+                            cancelled
+                                ? " sales-history__status--cancelled"
+                                : sale.status === "completed"
+                                    ? " sales-history__status--completed"
+                                    : ""
+                        )
+                    }
+                >
+                    {STATUSES[sale.status] ||
+                        sale.status}
+                </span>
+
+                <small>
+                    {PAYMENT_STATUSES[sale.paymentStatus] ||
+                        "—"}
+                </small>
+
+            </td>
+
+            <td className="sales-history__amount">
+
+                {cancelled && refunded
+                    ? (
+                        <del>
+                            {money(sale.totalInCents)}
+                        </del>
+                    )
+                    : money(sale.totalInCents)}
+
+                {cancelled && (
+                    <small>Valor original</small>
+                )}
+
+            </td>
+
+            <td>
+
+                <button
+                    type="button"
+                    className="sales-history__button sales-history__button--details"
+                    onClick={() =>
+                        onOpenDetails(sale.orderId)
+                    }
+                >
+                    Ver detalhes
+                    <span aria-hidden="true"> ›</span>
+                </button>
+
+            </td>
+
+        </tr>
+    )
 }
 
 // =====================================
@@ -120,15 +700,12 @@ function SalesWorkspace({ store }) {
     }))
 
     const [data, setData] = useState(null)
-
     const [loading, setLoading] = useState(true)
-
     const [error, setError] = useState("")
-
     const [revision, setRevision] = useState(0)
 
-    const [selectedOrderId, setSelectedOrderId] =
-        useState(null)
+    // Apenas um popup por vez.
+    const [dialog, setDialog] = useState(null)
 
     // =====================================
     // CONSULTAR HISTÓRICO
@@ -188,39 +765,26 @@ function SalesWorkspace({ store }) {
     ])
 
     const sales = data?.sales || []
-
     const pagination = data?.pagination
 
     // =====================================
-    // FILTROS
+    // FILTROS E ATUALIZAÇÕES
     // =====================================
 
-    function changeDate(value) {
-        if (!value) return
-
-        setSelectedOrderId(null)
+    function invalidateHistory() {
         setData(null)
         setLoading(true)
         setError("")
-
-        setFilters(current => ({
-            ...current,
-            date: value,
-            page: 1
-        }))
-
-        setRevision(value => value + 1)
     }
 
-    function changeChannel(value) {
-        setSelectedOrderId(null)
-        setData(null)
-        setLoading(true)
-        setError("")
+    function changeFilters(changes) {
+        if (dialog) return
+
+        invalidateHistory()
 
         setFilters(current => ({
             ...current,
-            channel: value,
+            ...changes,
             page: 1
         }))
 
@@ -229,17 +793,16 @@ function SalesWorkspace({ store }) {
 
     function changePage(page) {
         if (
+            dialog ||
+            loading ||
             !Number.isSafeInteger(page) ||
             page < 1 ||
-            loading ||
             page === filters.page
         ) {
             return
         }
 
-        setData(null)
-        setLoading(true)
-        setError("")
+        invalidateHistory()
 
         setFilters(current => ({
             ...current,
@@ -247,36 +810,42 @@ function SalesWorkspace({ store }) {
         }))
     }
 
-    // =====================================
-    // ATUALIZAÇÃO MANUAL
-    // =====================================
-
     function refresh() {
-        setData(null)
-        setLoading(true)
-        setError("")
+        changeFilters({})
+    }
 
-        setFilters(current => ({
-            ...current,
-            page: 1
-        }))
-
+    function refreshCurrentPage() {
+        // Atualizar após cancelamento sem
+        // fechar os detalhes da venda.
+        invalidateHistory()
         setRevision(value => value + 1)
     }
 
     // =====================================
-    // ATUALIZAR APÓS ALTERAÇÃO DE VENDA
+    // POPUPS
     // =====================================
 
-    function refreshCurrentPage() {
-        setData(null)
-        setLoading(true)
-        setError("")
+    function openSale(orderId) {
+        if (dialog) return
 
-        // Preservar os filtros, a página
-        // e o popup atualmente selecionado.
+        setDialog({
+            type: "sale",
+            orderId
+        })
+    }
 
-        setRevision(value => value + 1)
+    function openFinancialSummary() {
+        if (dialog) return
+
+        setDialog({
+            type: "financial",
+            date: filters.date,
+            channel: filters.channel
+        })
+    }
+
+    function closeDialog() {
+        setDialog(null)
     }
 
     // =====================================
@@ -284,7 +853,7 @@ function SalesWorkspace({ store }) {
     // =====================================
 
     return (
-        <section className="sales-history">
+        <section className="sales-history sales-history--compact">
 
             {/* CABEÇALHO */}
 
@@ -292,62 +861,85 @@ function SalesWorkspace({ store }) {
 
                 <div>
 
-                    <h1>Histórico de vendas</h1>
+                    <h1>Vendas</h1>
 
                     <p>{store.name}</p>
 
                 </div>
 
-                <button
-                    type="button"
-                    className="sales-history__button sales-history__button--primary"
-                    disabled={loading}
-                    onClick={refresh}
-                >
-                    {loading
-                        ? "Atualizando..."
-                        : "Atualizar vendas"}
-                </button>
+                <div className="sales-history__header-actions">
+
+                    <button
+                        type="button"
+                        className="sales-history__button"
+                        disabled={loading || Boolean(dialog)}
+                        onClick={refresh}
+                    >
+                        {loading
+                            ? "Atualizando..."
+                            : "Atualizar"}
+                    </button>
+
+                    <button
+                        type="button"
+                        className="sales-history__button sales-history__button--primary"
+                        disabled={Boolean(dialog)}
+                        onClick={openFinancialSummary}
+                    >
+                        Resumo financeiro do dia
+                    </button>
+
+                </div>
 
             </header>
-
-            {/* AMBIENTE */}
-
-            <p className="sales-history__notice">
-                Ambiente de testes. Os valores exibidos
-                não representam faturamento real.
-            </p>
 
             {/* FILTROS */}
 
             <div className="sales-history__filters">
 
                 <label>
-
                     Data da venda
 
                     <input
                         type="date"
                         value={filters.date}
                         max={today()}
-                        onChange={event =>
-                            changeDate(event.target.value)
-                        }
+                        disabled={Boolean(dialog)}
+                        onChange={event => {
+                            if (event.target.value) {
+                                changeFilters({
+                                    date: event.target.value
+                                })
+                            }
+                        }}
                     />
-
                 </label>
 
-                <label>
+                <button
+                    type="button"
+                    className="sales-history__button"
+                    disabled={Boolean(dialog)}
+                    onClick={() =>
+                        changeFilters({
+                            date: today()
+                        })
+                    }
+                >
+                    Hoje
+                </button>
 
+                <label>
                     Canal de venda
 
                     <select
                         value={filters.channel}
+                        disabled={Boolean(dialog)}
                         onChange={event =>
-                            changeChannel(event.target.value)
+                            changeFilters({
+                                channel: event.target.value
+                            })
                         }
                     >
-
                         <option value="all">
                             Todos os canais
                         </option>
@@ -359,102 +951,84 @@ function SalesWorkspace({ store }) {
                         <option value="online">
                             Pedidos online
                         </option>
-
                     </select>
-
                 </label>
 
-                <button
-                    type="button"
-                    className="sales-history__button"
-                    onClick={() => changeDate(today())}
-                >
-                    Hoje
-                </button>
+                <span className="sales-history__test-label">
+                    Ambiente de testes
+                </span>
 
             </div>
 
-            {/* RESUMO */}
+            {/* LISTAGEM PRINCIPAL */}
 
-            <div className="sales-history__summary">
+            <div className="sales-history__list">
 
-                <article className="sales-history__summary-card">
+                <div className="sales-history__list-heading">
 
-                    <span>Registros na data selecionada</span>
+                    <div>
 
-                    <strong>
-                        {pagination?.total ?? "—"}
-                    </strong>
+                        <h2>Histórico de vendas</h2>
 
-                    <small>
-                        Inclui vendas canceladas
-                    </small>
+                        <p>
+                            {formatDate(filters.date)}
+                            {" · "}
+                            {CHANNELS[filters.channel]}
+                        </p>
 
-                </article>
+                    </div>
 
-                <article className="sales-history__summary-card">
+                    <span className="sales-history__record-count">
 
-                    <span>Registros nesta página</span>
+                        {pagination
+                            ? `${pagination.total} registro(s)`
+                            : "—"}
 
-                    <strong>
-                        {data ? sales.length : "—"}
-                    </strong>
-
-                    <small>Até 50 vendas por página</small>
-
-                </article>
-
-            </div>
-
-            {/* MENSAGENS */}
-
-            {loading && (
-
-                <p
-                    className="sales-history__notice"
-                    role="status"
-                >
-                    Consultando vendas...
-                </p>
-
-            )}
-
-            {error && (
-
-                <div
-                    className="sales-history__error"
-                    role="alert"
-                >
-
-                    <p>{error}</p>
-
-                    <button
-                        type="button"
-                        className="sales-history__button"
-                        onClick={refresh}
-                    >
-                        Tentar novamente
-                    </button>
+                    </span>
 
                 </div>
 
-            )}
+                <div className="sales-history__table-container">
 
-            {/* LISTAGEM */}
+                    {loading && (
 
-            {!loading && !error && data && (
+                        <p
+                            className="sales-history__empty"
+                            role="status"
+                        >
+                            Consultando vendas...
+                        </p>
 
-                <div className="sales-history__list">
+                    )}
 
-                    <div className="sales-history__table-container">
+                    {error && (
+
+                        <div
+                            className="sales-history__error"
+                            role="alert"
+                        >
+
+                            <p>{error}</p>
+
+                            <button
+                                type="button"
+                                className="sales-history__button"
+                                onClick={refresh}
+                            >
+                                Tentar novamente
+                            </button>
+
+                        </div>
+
+                    )}
+
+                    {!loading && !error && data && (
 
                         <table className="sales-history__table">
 
                             <thead>
-
                                 <tr>
-                                    <th>Horário</th>
-                                    <th>Venda</th>
+                                    <th>Venda / Horário</th>
                                     <th>Canal / Caixa</th>
                                     <th>Funcionário</th>
                                     <th>Produtos</th>
@@ -463,136 +1037,17 @@ function SalesWorkspace({ store }) {
                                     <th>Total</th>
                                     <th>Ações</th>
                                 </tr>
-
                             </thead>
 
                             <tbody>
 
                                 {sales.map(sale => (
 
-                                    <tr
+                                    <SaleRow
                                         key={sale.orderId}
-                                        className={
-                                            sale.status === "cancelled"
-                                                ? "sales-history__row--cancelled"
-                                                : ""
-                                        }
-                                    >
-
-                                        <td>
-                                            {formatTime(sale.soldAt)}
-                                        </td>
-
-                                        <td>
-
-                                            <strong>
-                                                #{sale.orderId.slice(-8).toUpperCase()}
-                                            </strong>
-
-                                            {sale.legacy && (
-
-                                                <small>
-                                                    Registro antigo
-                                                </small>
-
-                                            )}
-
-                                        </td>
-
-                                        <td>
-
-                                            {sale.channel === "online"
-                                                ? "Online"
-                                                : "Loja física"}
-
-                                            <small>
-                                                {sale.cashRegister?.name ||
-                                                    "—"}
-                                            </small>
-
-                                        </td>
-
-                                        <td>
-                                            {sale.employee?.name ||
-                                                "—"}
-                                        </td>
-
-                                        <td>
-                                            {sale.totalQuantity} un.
-                                        </td>
-
-                                        <td>
-                                            {paymentMethods(sale)}
-                                        </td>
-
-                                        <td>
-
-                                            <span
-                                                className={
-                                                    "sales-history__status" +
-                                                    (
-                                                        sale.status === "cancelled"
-                                                            ? " sales-history__status--cancelled"
-                                                            : sale.status === "completed"
-                                                                ? " sales-history__status--completed"
-                                                                : ""
-                                                    )
-                                                }
-                                            >
-
-                                                {STATUSES[sale.status] ||
-                                                    sale.status}
-
-                                            </span>
-
-                                            <small>
-
-                                                {PAYMENT_STATUSES[sale.paymentStatus] ||
-                                                    "—"}
-
-                                            </small>
-
-                                        </td>
-
-                                        <td
-                                            className="sales-history__amount"
-                                        >
-
-                                            {sale.status === "cancelled"
-                                                ? (
-                                                    <>
-
-                                                        <del>
-                                                            {money(sale.totalInCents)}
-                                                        </del>
-
-                                                        <small>
-                                                            Valor original
-                                                        </small>
-
-                                                    </>
-                                                )
-                                                : money(sale.totalInCents)}
-
-                                        </td>
-
-                                        <td>
-
-                                            <button
-                                                type="button"
-                                                className="sales-history__button sales-history__button--details"
-                                                onClick={() =>
-                                                    setSelectedOrderId(
-                                                        sale.orderId
-                                                    )
-                                                }
-                                            >
-                                                Ver detalhes
-                                            </button>
-
-                                        </td>
-
-                                    </tr>
+                                        sale={sale}
+                                        onOpenDetails={openSale}
+                                    />
 
                                 ))}
 
@@ -601,11 +1056,11 @@ function SalesWorkspace({ store }) {
                                     <tr>
 
                                         <td
-                                            colSpan={9}
+                                            colSpan={8}
                                             className="sales-history__empty"
                                         >
                                             Nenhuma venda encontrada
-                                            nesta página.
+                                            para os filtros selecionados.
                                         </td>
 
                                     </tr>
@@ -616,75 +1071,91 @@ function SalesWorkspace({ store }) {
 
                         </table>
 
-                    </div>
-
-                    {/* PAGINAÇÃO */}
-
-                    {pagination && (
-
-                        <footer className="sales-history__pagination">
-
-                            <p>
-
-                                Página {pagination.page} de{" "}
-
-                                {Math.max(
-                                    1,
-                                    pagination.totalPages
-                                )}
-
-                                {" · "}
-
-                                {pagination.total} registro(s)
-
-                            </p>
-
-                            <div>
-
-                                <button
-                                    type="button"
-                                    className="sales-history__button"
-                                    disabled={filters.page <= 1}
-                                    onClick={() =>
-                                        changePage(filters.page - 1)
-                                    }
-                                >
-                                    Anterior
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="sales-history__button"
-                                    disabled={!pagination.hasNext}
-                                    onClick={() =>
-                                        changePage(filters.page + 1)
-                                    }
-                                >
-                                    Próxima
-                                </button>
-
-                            </div>
-
-                        </footer>
-
                     )}
 
                 </div>
 
-            )}
+                {/* PAGINAÇÃO */}
 
-            {/* POPUP DE DETALHES */}
+                {!loading && !error && pagination && (
 
-            {selectedOrderId && (
+                    <footer className="sales-history__pagination">
+
+                        <p>
+                            {sales.length} de{" "}
+                            {pagination.total} registros
+                        </p>
+
+                        <div className="sales-history__page-controls">
+
+                            <button
+                                type="button"
+                                className="sales-history__button"
+                                disabled={
+                                    filters.page <= 1 ||
+                                    Boolean(dialog)
+                                }
+                                onClick={() =>
+                                    changePage(filters.page - 1)
+                                }
+                            >
+                                ‹ Anterior
+                            </button>
+
+                            <span>
+                                {pagination.page} / {
+                                    Math.max(
+                                        1,
+                                        pagination.totalPages
+                                    )
+                                }
+                            </span>
+
+                            <button
+                                type="button"
+                                className="sales-history__button"
+                                disabled={
+                                    !pagination.hasNext ||
+                                    Boolean(dialog)
+                                }
+                                onClick={() =>
+                                    changePage(filters.page + 1)
+                                }
+                            >
+                                Próxima ›
+                            </button>
+
+                        </div>
+
+                    </footer>
+
+                )}
+
+            </div>
+
+            {/* POPUP DE DETALHES DA VENDA */}
+
+            {dialog?.type === "sale" && (
 
                 <SaleDetails
-                    key={`${store._id}:${selectedOrderId}`}
+                    key={`${store._id}:${dialog.orderId}`}
                     storeId={store._id}
-                    orderId={selectedOrderId}
+                    orderId={dialog.orderId}
                     onSaleChanged={refreshCurrentPage}
-                    onClosePopup={() =>
-                        setSelectedOrderId(null)
-                    }
+                    onClosePopup={closeDialog}
+                />
+
+            )}
+
+            {/* POPUP FINANCEIRO */}
+
+            {dialog?.type === "financial" && (
+
+                <FinancialSummaryPopup
+                    store={store}
+                    date={dialog.date}
+                    channel={dialog.channel}
+                    onClosePopup={closeDialog}
                 />
 
             )}

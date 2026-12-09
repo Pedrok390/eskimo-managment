@@ -325,3 +325,2754 @@
         width: 24px;
     }
 }
+
+
+/* =====================================
+   POPUP DE MOVIMENTAÇÕES
+===================================== */
+
+.popup__container:has(> .cash-movements) {
+    display: flex;
+    flex-direction: column;
+
+    width: min(100%, 660px);
+    max-height: calc(100dvh - 64px);
+
+    overflow: hidden;
+}
+
+.cash-movements {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 16px;
+
+    padding: 2px 4px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    color: #27272a;
+}
+
+/* =====================================
+   CABEÇALHO
+===================================== */
+
+.cash-movements__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 12px;
+}
+
+.cash-movements__heading h3 {
+    margin: 0 0 5px;
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.cash-movements__heading small {
+    color: #9a3412;
+    font-size: 11px;
+}
+
+/* =====================================
+   SALDO
+===================================== */
+
+.cash-movements__balance {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    padding: 18px;
+    gap: 8px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 9px;
+}
+
+.cash-movements__balance span {
+    color: #71717a;
+    font-size: 12px;
+}
+
+.cash-movements__balance strong {
+    font-size: 28px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-movements__balance small {
+    color: #71717a;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =====================================
+   ABAS
+===================================== */
+
+.cash-movements__tabs {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    flex-shrink: 0;
+
+    gap: 4px;
+    padding: 4px;
+
+    background-color: #f4f4f5;
+    border-radius: 8px;
+}
+
+.cash-movements__tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    min-height: 40px;
+    min-width: 0;
+
+    padding: 8px;
+
+    background-color: transparent;
+    color: #52525b;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.cash-movements__tab svg {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+}
+
+.cash-movements__tab--active {
+    background-color: #fff;
+    color: #b91c1c;
+
+    border-color: #e4e4e7;
+
+    font-weight: 600;
+
+    box-shadow: 0 1px 3px #0000000a;
+}
+
+.cash-movements__tab:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   FORMULÁRIO
+===================================== */
+
+.cash-movements__form,
+.cash-movements__section {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 14px;
+    min-width: 0;
+}
+
+.cash-movements__form label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cash-movements__form input,
+.cash-movements__form textarea {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    background-color: #fff;
+    color: #27272a;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+
+    box-sizing: border-box;
+}
+
+.cash-movements__form input {
+    min-height: 46px;
+
+    font-size: 21px;
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-movements__form textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.cash-movements__form input:focus,
+.cash-movements__form textarea:focus {
+    border-color: #ed3136;
+    outline: 2px solid #ed313620;
+}
+
+.cash-movements__counter {
+    margin-top: -8px;
+
+    color: #71717a;
+    font-size: 11px;
+
+    text-align: right;
+}
+
+.cash-movements__projection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px 0;
+
+    border-top: 1px solid #e4e4e7;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.cash-movements__projection span {
+    font-size: 12px;
+    color: #71717a;
+}
+
+.cash-movements__projection strong {
+    font-size: 20px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+/* =====================================
+   BOTÕES
+===================================== */
+
+.cash-movements .pdv__primary-button,
+.cash-movements .pdv__secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+
+    gap: 8px;
+    padding: 10px 14px;
+
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.cash-movements .pdv__primary-button {
+    background-color: #ed3136;
+    color: #fff;
+
+    border: 1px solid #ed3136;
+}
+
+.cash-movements .pdv__secondary-button {
+    background-color: #fff;
+    color: #52525b;
+
+    border: 1px solid #d4d4d8;
+}
+
+.cash-movements button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cash-movements .cash-movements__submit {
+    width: 100%;
+    min-height: 44px;
+}
+
+.cash-movements__icon-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* =====================================
+   HISTÓRICO
+===================================== */
+
+.cash-movements__section h3 {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cash-movements__breakdown {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+    padding: 14px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.cash-movements__balance-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+
+    font-size: 12px;
+}
+
+.cash-movements__balance-line span {
+    color: #71717a;
+}
+
+.cash-movements__balance-line strong {
+    white-space: nowrap;
+}
+
+.cash-movements__record {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    padding: 12px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.cash-movements__record-icon {
+    display: flex;
+
+    padding: 8px;
+
+    background-color: #f4f4f5;
+    border-radius: 50%;
+}
+
+.cash-movements__record-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.cash-movements__record-info {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: 5px;
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-movements__record-info strong {
+    font-size: 13px;
+}
+
+.cash-movements__record-info p {
+    margin: 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.cash-movements__record-info small {
+    color: #71717a;
+    font-size: 10px;
+}
+
+.cash-movements__record > strong {
+    flex-shrink: 0;
+
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.cash-movements__positive {
+    color: #15803d;
+}
+
+.cash-movements__negative {
+    color: #b91c1c;
+}
+
+.cash-movements__empty {
+    padding: 24px 12px;
+
+    color: #71717a;
+
+    font-size: 13px;
+    text-align: center;
+
+    border: 1px dashed #d4d4d8;
+    border-radius: 8px;
+}
+
+/* =====================================
+   AVISOS E RECUPERAÇÃO
+===================================== */
+
+.cash-movements__notice {
+    margin: 0;
+
+    color: #71717a;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.cash-movements__error,
+.cash-movements__success,
+.cash-movements__pending {
+    flex-shrink: 0;
+
+    margin: 0;
+    padding: 12px;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-movements__error {
+    background-color: #fef2f2;
+    color: #991b1b;
+
+    border: 1px solid #fecaca;
+}
+
+.cash-movements__success {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    background-color: #f0fdf4;
+    color: #166534;
+
+    border: 1px solid #bbf7d0;
+}
+
+.cash-movements__success svg {
+    width: 18px;
+    height: 18px;
+
+    flex-shrink: 0;
+}
+
+.cash-movements__pending {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    background-color: #fff7ed;
+    color: #9a3412;
+
+    border: 1px solid #fed7aa;
+}
+
+.cash-movements__pending h3,
+.cash-movements__pending p {
+    margin: 0;
+}
+
+/* =====================================
+   RODAPÉ
+===================================== */
+
+.cash-movements__footer {
+    display: flex;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+
+    padding-top: 12px;
+
+    border-top: 1px solid #e4e4e7;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 480px) {
+
+    .cash-movements {
+        gap: 12px;
+    }
+
+    .cash-movements__tab {
+        flex-direction: column;
+        gap: 5px;
+
+        font-size: 11px;
+    }
+
+    .cash-movements__balance strong {
+        font-size: 24px;
+    }
+
+    .cash-movements__projection strong {
+        font-size: 17px;
+    }
+
+    .cash-movements__record {
+        gap: 8px;
+    }
+
+    .cash-movements__record-icon {
+        padding: 5px;
+    }
+
+}
+
+/* =====================================
+   POPUP DE FECHAMENTO
+===================================== */
+
+.popup__container:has(> .cash-closing) {
+    display: flex;
+    flex-direction: column;
+
+    width: min(100%, 850px);
+    max-height: calc(100dvh - 64px);
+
+    overflow: hidden;
+}
+
+.cash-closing {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    gap: 16px;
+    padding: 4px;
+
+    color: #27272a;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.cash-closing > * {
+    flex-shrink: 0;
+}
+
+/* =====================================
+   CABEÇALHO
+===================================== */
+
+.cash-closing__heading,
+.cash-closing__section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.cash-closing__heading h3,
+.cash-closing__section-heading h3 {
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.cash-closing__heading small {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #9a3412;
+    font-size: 11px;
+}
+
+/* =====================================
+   ETAPAS
+===================================== */
+
+.cash-closing__steps {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+
+    padding: 5px;
+
+    background-color: #f4f4f5;
+    border-radius: 9px;
+}
+
+.cash-closing__step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+    padding: 13px 8px;
+
+    color: #71717a;
+
+    font-size: 12px;
+
+    border-radius: 6px;
+}
+
+.cash-closing__step svg {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+}
+
+.cash-closing__step--active {
+    background-color: #fff;
+    color: #b91c1c;
+
+    font-weight: 600;
+
+    box-shadow: 0 1px 4px #00000010;
+}
+
+.cash-closing__step--done {
+    color: #166534;
+}
+
+/* =====================================
+   SALDO ESPERADO
+===================================== */
+
+.cash-closing__balance {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+    padding: 18px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 9px;
+}
+
+.cash-closing__balance span {
+    color: #71717a;
+    font-size: 12px;
+}
+
+.cash-closing__balance strong {
+    font-size: 28px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-closing__breakdown {
+    padding: 12px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 7px;
+}
+
+.cash-closing__breakdown summary {
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.cash-closing__breakdown[open] summary {
+    margin-bottom: 14px;
+}
+
+.cash-closing__breakdown
+.cash-closing__summary-line {
+    margin-top: 9px;
+}
+
+/* =====================================
+   CONTAGEM DE DINHEIRO
+===================================== */
+
+.cash-closing__counts-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    align-items: start;
+
+    gap: 14px;
+}
+
+.cash-closing__count-section,
+.cash-closing__terminal {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 12px;
+    padding: 14px;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.cash-closing__section-heading strong {
+    font-size: 14px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   TABELAS
+===================================== */
+
+.cash-closing__table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 12px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-closing__table th,
+.cash-closing__table td {
+    padding: 10px 6px;
+
+    text-align: right;
+
+    border-bottom: 1px solid #e4e4e7;
+}
+
+.cash-closing__table th:first-child,
+.cash-closing__table td:first-child {
+    text-align: left;
+}
+
+.cash-closing__table th {
+    background-color: #fafafa;
+    color: #71717a;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.cash-closing__table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.cash-closing__table input {
+    width: 100%;
+    min-width: 60px;
+
+    padding: 9px 7px;
+
+    background-color: #fff;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+
+    color: #27272a;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    text-align: right;
+
+    box-sizing: border-box;
+}
+
+.cash-closing__table .cash-closing__quantity {
+    max-width: 80px;
+}
+
+.cash-closing__table input:focus {
+    border-color: #ed3136;
+    outline: 2px solid #ed313620;
+}
+
+.cash-closing__table-scroll {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.cash-closing__terminal .cash-closing__table {
+    min-width: 420px;
+}
+
+/* =====================================
+   MAQUININHAS
+===================================== */
+
+.cash-closing__terminal h3 {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.cash-closing__terminal h3 svg {
+    width: 19px;
+    height: 19px;
+
+    color: #71717a;
+
+    flex-shrink: 0;
+}
+
+.cash-closing__terminal small {
+    color: #71717a;
+    font-size: 11px;
+}
+
+/* =====================================
+   TOTALIZADORES
+===================================== */
+
+.cash-closing__totals {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+    padding: 16px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.cash-closing__summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 12px;
+}
+
+.cash-closing__summary-line span {
+    color: #71717a;
+}
+
+.cash-closing__summary-line strong {
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.cash-closing__totals
+.cash-closing__summary-line strong {
+    font-size: 17px;
+}
+
+.cash-closing__difference {
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+}
+
+.cash-closing__positive {
+    color: #166534;
+}
+
+.cash-closing__negative {
+    color: #b91c1c;
+}
+
+/* =====================================
+   REVISÃO FINAL
+===================================== */
+
+.cash-closing__review-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+.cash-closing__review-grid article {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 10px;
+    padding: 16px;
+
+    background-color: #fafafa;
+
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+}
+
+.cash-closing__review-grid span {
+    color: #71717a;
+    font-size: 11px;
+}
+
+.cash-closing__review-grid strong {
+    font-size: 22px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-closing__label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cash-closing__label textarea {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+
+    resize: vertical;
+
+    box-sizing: border-box;
+}
+
+.cash-closing__label textarea:focus {
+    border-color: #ed3136;
+    outline: 2px solid #ed313620;
+}
+
+.cash-closing__confirmation {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+    padding: 14px;
+
+    border: 1px solid #d4d4d8;
+    border-radius: 7px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    cursor: pointer;
+}
+
+.cash-closing__confirmation input {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    accent-color: #ed3136;
+}
+
+/* =====================================
+   AVISOS
+===================================== */
+
+.cash-closing__notice {
+    margin: 0;
+
+    color: #71717a;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.cash-closing__error,
+.cash-closing__warning,
+.cash-closing__pending {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-closing__error {
+    background-color: #fef2f2;
+    color: #991b1b;
+
+    border: 1px solid #fecaca;
+}
+
+.cash-closing__warning,
+.cash-closing__pending {
+    background-color: #fff7ed;
+    color: #9a3412;
+
+    border: 1px solid #fed7aa;
+}
+
+.cash-closing__warning p,
+.cash-closing__pending p,
+.cash-closing__pending h3 {
+    margin: 0;
+}
+
+/* =====================================
+   RESULTADO DO FECHAMENTO
+===================================== */
+
+.cash-closing__success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+    padding: 24px 12px;
+
+    text-align: center;
+}
+
+.cash-closing__success svg {
+    width: 52px;
+    height: 52px;
+
+    color: #15803d;
+}
+
+.cash-closing__success h3 {
+    margin: 0;
+
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.cash-closing__success p {
+    margin: 0;
+}
+
+.cash-closing__success small {
+    color: #71717a;
+}
+
+/* =====================================
+   BOTÕES
+===================================== */
+
+.cash-closing__primary,
+.cash-closing__secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+
+    gap: 8px;
+    padding: 10px 14px;
+
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.cash-closing__primary {
+    background-color: #ed3136;
+    color: #fff;
+
+    border: 1px solid #ed3136;
+}
+
+.cash-closing__primary:hover:not(:disabled) {
+    background-color: #d6282d;
+}
+
+.cash-closing__secondary {
+    background-color: #fff;
+    color: #52525b;
+
+    border: 1px solid #d4d4d8;
+}
+
+.cash-closing__secondary:hover:not(:disabled) {
+    background-color: #fafafa;
+}
+
+.cash-closing button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cash-closing__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    padding-top: 15px;
+
+    border-top: 1px solid #e4e4e7;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media screen and (max-width: 650px) {
+
+    .cash-closing__counts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cash-closing__step {
+        flex-direction: column;
+
+        gap: 6px;
+
+        font-size: 10px;
+    }
+
+    .cash-closing__review-grid strong {
+        font-size: 18px;
+    }
+
+}
+
+@media screen and (max-width: 380px) {
+
+    .cash-closing__review-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =====================================
+   BOTÃO DE IMPRESSÃO
+===================================== */
+
+.cash-receipt-action {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+    width: 100%;
+}
+
+.cash-receipt-action > button {
+    width: 100%;
+}
+
+/* =====================================
+   IFRAME ISOLADO
+===================================== */
+
+.cash-closing-print-frame {
+    position: fixed;
+
+    top: 0;
+    left: -10000px;
+
+    width: 80mm;
+    height: 100vh;
+
+    border: 0;
+
+    pointer-events: none;
+}
+
+/* =====================================
+   COMPROVANTE TÉRMICO
+===================================== */
+
+.cash-receipt {
+    width: 72mm;
+
+    margin: 0 auto;
+    padding: 2mm;
+
+    box-sizing: border-box;
+
+    background: #fff;
+    color: #000;
+
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.4;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+
+    page: cashClosingReceipt;
+}
+
+.cash-receipt * {
+    box-sizing: border-box;
+}
+
+.cash-receipt h1,
+.cash-receipt h2,
+.cash-receipt p {
+    margin: 0;
+}
+
+/* =====================================
+   CABEÇALHO
+===================================== */
+
+.cash-receipt__header {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 3px;
+    padding-bottom: 10px;
+
+    text-align: center;
+}
+
+.cash-receipt__header h1 {
+    font-size: 24px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+}
+
+.cash-receipt__header h2 {
+    margin-top: 5px;
+
+    font-size: 13px;
+}
+
+.cash-receipt__header strong {
+    font-size: 10px;
+}
+
+/* =====================================
+   SEÇÕES
+===================================== */
+
+.cash-receipt__section {
+    padding: 8px 0;
+
+    border-top: 1px dashed #000;
+}
+
+.cash-receipt__section h2 {
+    margin-bottom: 6px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    break-after: avoid;
+}
+
+.cash-receipt__section p {
+    margin-top: 5px;
+}
+
+.cash-receipt__line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 6px;
+    padding: 2px 0;
+
+    break-inside: avoid;
+}
+
+.cash-receipt__line span:first-child {
+    min-width: 0;
+}
+
+.cash-receipt__line span:last-child {
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-receipt__line--strong {
+    font-weight: 700;
+}
+
+.cash-receipt__subtotal {
+    margin-top: 6px;
+    padding-top: 5px;
+
+    border-top: 1px dotted #000;
+}
+
+.cash-receipt__identifier {
+    margin-top: 4px;
+
+    font-size: 8px;
+
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   TABELAS DE CONTAGEM
+===================================== */
+
+.cash-receipt__table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.cash-receipt__table th,
+.cash-receipt__table td {
+    padding: 3px 1px;
+
+    text-align: right;
+}
+
+.cash-receipt__table th:first-child,
+.cash-receipt__table td:first-child {
+    text-align: left;
+}
+
+.cash-receipt__table th {
+    border-bottom: 1px solid #000;
+
+    font-weight: 700;
+}
+
+.cash-receipt__table tr {
+    break-inside: avoid;
+}
+
+.cash-receipt__terminal-table {
+    font-size: 8px;
+
+    table-layout: fixed;
+}
+
+.cash-receipt__terminal-table th,
+.cash-receipt__terminal-table td {
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   RESULTADO E OBSERVAÇÕES
+===================================== */
+
+.cash-receipt__result {
+    margin-bottom: 6px !important;
+
+    font-weight: 700;
+    text-align: center;
+}
+
+.cash-receipt__notes {
+    margin-bottom: 6px !important;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   RODAPÉ
+===================================== */
+
+.cash-receipt__footer {
+    padding: 12px 0 10px;
+
+    border-top: 1px dashed #000;
+
+    text-align: center;
+
+    break-inside: avoid;
+}
+
+.cash-receipt__signature {
+    margin: 28px 12px 16px;
+    padding-top: 5px;
+
+    border-top: 1px solid #000;
+}
+
+.cash-receipt__footer p {
+    font-size: 9px;
+}
+
+/* =====================================
+   IMPRESSÃO
+===================================== */
+
+@page cashClosingReceipt {
+    size: auto;
+    margin: 0;
+}
+
+@media print {
+
+    .cash-receipt {
+        margin: 0 auto;
+
+        box-shadow: none;
+
+        color: #000;
+        background: #fff;
+
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    body:has(.cash-receipt) {
+        margin: 0;
+        padding: 0;
+
+        background: #fff;
+    }
+
+}
+
+
+/* =====================================
+   NAVEGAÇÃO DO CONTROLE DE CAIXA
+===================================== */
+
+.cash__navigation {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.cash__navigation-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    padding: 12px 18px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    background: #fff;
+    color: #475569;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background .2s,
+        border-color .2s;
+}
+
+.cash__navigation-button:hover:not(:disabled) {
+    background: #f8fafc;
+}
+
+.cash__navigation-button--active,
+.cash__navigation-button--active:hover:not(:disabled) {
+    background: #ed3136;
+    border-color: #ed3136;
+    color: #fff;
+}
+
+.cash__navigation-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   HISTÓRICO DE FECHAMENTOS
+===================================== */
+
+.cash-history {
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cash-history__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cash-history__header h2 {
+    margin: 0 0 5px;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.cash-history__header button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =====================================
+   FILTROS
+===================================== */
+
+.cash-history__filters {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+    padding: 16px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    background: #fff;
+}
+
+.cash-history__filters label {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 8px;
+}
+
+.cash-history__filters label > span {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: #475569;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cash-history__filters input,
+.cash-history__filters select {
+    width: 100%;
+    min-width: 0;
+
+    padding: 11px 12px;
+
+    box-sizing: border-box;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    background: #fff;
+    color: #1f2937;
+
+    font: inherit;
+    font-size: 14px;
+}
+
+.cash-history__filters input:focus,
+.cash-history__filters select:focus {
+    outline: 2px solid #ed313640;
+    border-color: #ed3136;
+}
+
+/* =====================================
+   RESULTADOS
+===================================== */
+
+.cash-history__result-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 10px;
+
+    color: #334155;
+}
+
+.cash-history__result-heading small {
+    color: #64748b;
+}
+
+.cash-history__list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.cash-history__item {
+    display: grid;
+
+    grid-template-columns:
+        minmax(140px, 1.2fr)
+        minmax(130px, 1fr)
+        minmax(145px, .9fr)
+        20px;
+
+    align-items: center;
+
+    gap: 18px;
+    padding: 18px;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    background: #fff;
+    color: #1f2937;
+
+    font: inherit;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background .2s,
+        border-color .2s;
+}
+
+.cash-history__item:hover {
+    border-color: #ed3136;
+    background: #fffafa;
+}
+
+.cash-history__item-main,
+.cash-history__item-values,
+.cash-history__item-result {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 6px;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-history__item-main > strong {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.cash-history__item-main > span {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+.cash-history__item-main > span,
+.cash-history__item-main small,
+.cash-history__item-values > span,
+.cash-history__item-result small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.cash-history__item-values > strong {
+    font-size: 19px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-history__item-arrow {
+    justify-self: end;
+
+    color: #64748b;
+
+    font-size: 18px;
+}
+
+/* =====================================
+   STATUS FINANCEIRO
+===================================== */
+
+.cash-history__status {
+    display: inline-flex;
+    align-items: center;
+
+    align-self: flex-start;
+
+    gap: 6px;
+
+    padding: 6px 9px;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cash-history__status svg {
+    flex-shrink: 0;
+}
+
+.cash-history__status--balanced {
+    color: #15803d;
+    background: #f0fdf4;
+}
+
+.cash-history__status--difference {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+.cash-history__balanced {
+    color: #15803d;
+}
+
+.cash-history__unbalanced {
+    color: #b91c1c;
+}
+
+/* =====================================
+   HISTÓRICO VAZIO
+===================================== */
+
+.cash-history__empty {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 12px;
+    padding: 45px 20px;
+
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+
+    color: #64748b;
+    background: #f8fafc;
+
+    text-align: center;
+}
+
+.cash-history__empty strong {
+    color: #334155;
+}
+
+.cash-history__empty span {
+    font-size: 13px;
+}
+
+/* =====================================
+   PAGINAÇÃO
+===================================== */
+
+.cash-history__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 8px 0;
+}
+
+.cash-history__pagination button {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+}
+
+.cash-history__pagination span {
+    color: #64748b;
+
+    font-size: 13px;
+}
+
+/* =====================================
+   POPUP DE DETALHES
+===================================== */
+
+.popup__container:has(> .cash-history-details) {
+    width: min(850px, calc(100vw - 32px));
+    max-height: calc(100dvh - 64px);
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+.cash-history-details {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: 16px;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding-right: 5px;
+}
+
+.cash-history-details__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cash-history-details__header h2 {
+    margin: 0 0 5px;
+
+    font-size: 22px;
+}
+
+.cash-history-details__header p {
+    margin: 0;
+
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* =====================================
+   SEÇÕES DOS DETALHES
+===================================== */
+
+.cash-history__section {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 10px;
+    padding: 15px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+
+    background: #fff;
+}
+
+.cash-history__section h3 {
+    margin: 0 0 5px;
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.cash-history__section summary,
+.cash-history__terminal summary {
+    cursor: pointer;
+
+    color: #334155;
+
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.cash-history__summary-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    font-size: 13px;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-history__summary-line > span {
+    color: #64748b;
+}
+
+.cash-history__summary-line strong {
+    text-align: right;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-history__subtotal {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+    padding-top: 12px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+.cash-history__identifier {
+    margin: 0;
+
+    color: #64748b;
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-history__terminal {
+    padding: 12px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+}
+
+.cash-history__terminal[open] summary {
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   TABELAS DE CONFERÊNCIA
+===================================== */
+
+.cash-history__table-wrapper {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+}
+
+.cash-history__table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 12px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-history__table th,
+.cash-history__table td {
+    padding: 9px;
+
+    border-bottom: 1px solid #e5e7eb;
+
+    text-align: right;
+}
+
+.cash-history__table th {
+    background: #f8fafc;
+    color: #475569;
+
+    font-weight: 600;
+}
+
+.cash-history__table th:first-child,
+.cash-history__table td:first-child {
+    text-align: left;
+}
+
+.cash-history__table td {
+    white-space: nowrap;
+}
+
+/* =====================================
+   OBSERVAÇÕES
+===================================== */
+
+.cash-history__notes {
+    margin: 0;
+
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 850px) {
+
+    .cash-history__item {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+
+        gap: 14px;
+    }
+
+    .cash-history__item-arrow {
+        display: none;
+    }
+
+    .cash-history__item-result {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 540px) {
+
+    .cash__navigation-button {
+        flex: 1 1 100%;
+    }
+
+    .cash-history__filters {
+        grid-template-columns: 1fr;
+    }
+
+    .cash-history__item {
+        grid-template-columns: 1fr;
+    }
+
+    .cash-history__pagination {
+        justify-content: center;
+    }
+
+    .cash-history__summary-line {
+        gap: 8px;
+    }
+
+    .cash-history-details {
+        padding-right: 0;
+    }
+
+    .cash-history__section {
+        padding: 12px;
+    }
+
+}
+
+
+/* =====================================
+   POPUP DE FECHAMENTO EM GRUPO
+===================================== */
+
+.popup__container:has(> .cash-group) {
+    width: min(1000px, calc(100vw - 32px));
+    max-height: calc(100dvh - 64px);
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.cash-group {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: 16px;
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.cash-group__header,
+.cash-group__section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.cash-group__header h3,
+.cash-group__section-header h3 {
+    margin: 0;
+}
+
+.cash-group small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* =====================================
+   ETAPAS
+===================================== */
+
+.cash-group__steps {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 8px;
+}
+
+.cash-group__step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+    padding: 12px 8px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    background: #f8fafc;
+    color: #64748b;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cash-group__step svg {
+    flex-shrink: 0;
+}
+
+.cash-group__step--active {
+    background: #ed3136;
+    border-color: #ed3136;
+    color: #fff;
+}
+
+.cash-group__step--done {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+/* =====================================
+   RESUMO FINANCEIRO
+===================================== */
+
+.cash-group__summary-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.cash-group__summary-grid article {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+    padding: 16px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    background: #f8fafc;
+}
+
+.cash-group__summary-grid span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.cash-group__summary-grid strong {
+    color: #1e293b;
+    font-size: 22px;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   SELEÇÃO DE CAIXAS
+===================================== */
+
+.cash-group__registers {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(150px, 1fr));
+
+    gap: 10px;
+}
+
+.cash-group__register {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+    padding: 14px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+
+    background: #fff;
+    color: #334155;
+
+    font: inherit;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.cash-group__register > span {
+    font-size: 19px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.cash-group__register:hover:not(:disabled) {
+    border-color: #ed3136;
+}
+
+.cash-group__register--active {
+    background: #ed3136;
+    border-color: #ed3136;
+    color: #fff;
+}
+
+.cash-group__register--active small {
+    color: #fff;
+}
+
+.cash-group__register:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   CONTAGEM DE DINHEIRO
+===================================== */
+
+.cash-group__count-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    align-items: start;
+
+    gap: 12px;
+}
+
+.cash-group__section {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+    padding: 15px;
+
+    min-width: 0;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+
+    background: #fff;
+}
+
+.cash-group__section h3 {
+    margin: 0;
+
+    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.cash-group__section-header > strong {
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cash-group__section-header small {
+    display: block;
+    margin-top: 5px;
+}
+
+/* =====================================
+   ORIGEM DOS PAGAMENTOS
+===================================== */
+
+.cash-group__sources {
+    padding: 12px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+
+    background: #f8fafc;
+}
+
+.cash-group__sources summary {
+    color: #475569;
+
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cash-group__sources[open] summary {
+    margin-bottom: 12px;
+}
+
+.cash-group__sources
+.cash-closing__summary-line {
+    margin-bottom: 8px;
+}
+
+/* =====================================
+   MAQUININHAS
+===================================== */
+
+.cash-group__table-wrapper {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+}
+
+.cash-group__table-wrapper table {
+    min-width: 460px;
+}
+
+.cash-group__table-wrapper input {
+    width: 105px;
+    max-width: 100%;
+
+    box-sizing: border-box;
+}
+
+/* =====================================
+   REVISÃO
+===================================== */
+
+.cash-group__review-item {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+    padding: 12px 0;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cash-group__review-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.cash-group__review-item > strong {
+    color: #334155;
+    font-size: 15px;
+}
+
+.cash-group__identifier {
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 700px) {
+
+    .cash-group__steps {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .cash-group__count-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cash-group__registers {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .cash-group__summary-grid,
+    .cash-group__registers {
+        grid-template-columns: 1fr;
+    }
+
+    .cash-group__section {
+        padding: 10px;
+    }
+
+    .cash-group {
+        padding-right: 0;
+    }
+
+}
+
+
+/* =====================================
+   PAINEL DE FECHAMENTO EM GRUPO
+===================================== */
+
+.cash__group-panel {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    gap: 16px;
+    padding: 18px;
+
+    width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    background: #fff;
+}
+
+/* =====================================
+   CABEÇALHO
+===================================== */
+
+.cash__group-panel-header {
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cash__group-panel-title {
+    display: flex;
+
+    flex: 1;
+    align-items: center;
+
+    gap: 13px;
+    min-width: 0;
+}
+
+.cash__group-panel-title h2 {
+    margin: 0 0 6px;
+
+    color: #1e293b;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cash__group-panel-title p {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cash__group-panel-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 46px;
+    height: 46px;
+
+    border-radius: 10px;
+
+    background: #fff1f2;
+    color: #ed3136;
+
+    font-size: 23px;
+}
+
+.cash__group-panel-header > button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 36px;
+    min-height: 36px;
+}
+
+/* =====================================
+   CONFIGURAÇÃO DO FECHAMENTO
+===================================== */
+
+.cash__group-policy {
+    display: flex;
+
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+    padding: 10px 12px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+
+    background: #f8fafc;
+
+    font-size: 13px;
+}
+
+.cash__group-policy span {
+    color: #64748b;
+}
+
+.cash__group-policy strong {
+    color: #334155;
+}
+
+/* =====================================
+   FECHAMENTO PENDENTE
+===================================== */
+
+.cash__group-warning {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+    padding: 15px;
+
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+
+    background: #fffbeb;
+    color: #92400e;
+
+    overflow-wrap: anywhere;
+}
+
+.cash__group-warning > svg {
+    flex-shrink: 0;
+
+    width: 22px;
+    height: 22px;
+}
+
+.cash__group-warning > div {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 8px;
+}
+
+.cash__group-warning strong {
+    font-size: 14px;
+}
+
+.cash__group-warning p {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cash__group-warning small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   BOTÕES DO PAINEL
+===================================== */
+
+.cash__group-panel-actions {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.cash__group-panel-actions > p {
+    flex: 1;
+
+    min-width: 180px;
+
+    margin: 0;
+
+    line-height: 1.5;
+}
+
+.cash__group-panel-actions > button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+}
+
+.cash__group-panel-actions > button:disabled {
+    opacity: .55;
+
+    cursor: not-allowed;
+}
+
+/* =====================================
+   RESPONSIVIDADE
+===================================== */
+
+@media (max-width: 650px) {
+
+    .cash__group-panel {
+        padding: 14px;
+    }
+
+    .cash__group-panel-title h2 {
+        font-size: 16px;
+    }
+
+    .cash__group-panel-actions {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+    .cash__group-panel-actions > p {
+        min-width: 0;
+    }
+
+    .cash__group-panel-actions > button {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .cash__group-panel-icon {
+        width: 38px;
+        height: 38px;
+
+        font-size: 19px;
+    }
+
+    .cash__group-panel-title {
+        align-items: flex-start;
+    }
+
+    .cash__group-warning {
+        padding: 12px;
+    }
+
+}
+

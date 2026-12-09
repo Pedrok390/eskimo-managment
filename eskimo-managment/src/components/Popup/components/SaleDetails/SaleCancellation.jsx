@@ -1,7 +1,27 @@
 
 import { useRef, useState } from "react"
 
-import salesHistoryApi from "../../../../utils/salesHistoryApi"
+import salesHistoryApi from
+    "../../../../utils/salesHistoryApi"
+
+// =====================================
+// CONFIGURAÇÕES
+// =====================================
+
+const METHODS = {
+    cash: "Dinheiro",
+    pix: "Pix",
+    credit: "Crédito",
+    debit: "Débito",
+    voucher: "Voucher"
+}
+
+const ALLOWED_METHODS = Object.keys(METHODS)
+
+const ALLOWED_ROLES = [
+    "owner",
+    "employee"
+]
 
 // =====================================
 // FORMATAÇÃO
@@ -18,6 +38,11 @@ function money(cents) {
     })
 }
 
+function validId(value) {
+    return typeof value === "string" &&
+        /^[a-f0-9]{24}$/i.test(value)
+}
+
 // =====================================
 // RESTRIÇÕES DE CANCELAMENTO
 // =====================================
@@ -26,8 +51,12 @@ export function getCancellationRestriction(
     sale,
     currentUser
 ) {
-    if (currentUser?.role !== "owner") {
-        return "Somente proprietários podem cancelar vendas."
+    if (
+        !ALLOWED_ROLES.includes(
+            currentUser?.role
+        )
+    ) {
+        return "Usuário sem permissão para cancelar vendas."
     }
 
     if (!sale) {
@@ -57,20 +86,42 @@ export function getCancellationRestriction(
         sale.fiscal?.issued !== false ||
         sale.fiscal?.number
     ) {
-        return "Vendas com nota emitida exigem tratamento fiscal."
+        return "Vendas com nota emitida ou situação fiscal desconhecida exigem tratamento específico."
     }
 
     if (
+        !Array.isArray(sale.items) ||
+        !sale.items.length ||
         !Array.isArray(sale.payments) ||
         !sale.payments.length ||
+        sale.payments.length > 20
+    ) {
+        return "Produtos ou pagamentos indisponíveis."
+    }
+
+    if (
         sale.payments.some(payment =>
-            payment.method !== "cash" ||
+            !validId(payment.paymentId) ||
+            !ALLOWED_METHODS.includes(payment.method) ||
             payment.status !== "approved" ||
             payment.processingMode !== "manual" ||
-            payment.refundedInCents !== 0
+            payment.refundedInCents !== 0 ||
+            !Number.isSafeInteger(payment.amountInCents) ||
+            payment.amountInCents <= 0
         )
     ) {
-        return "Nesta etapa, somente pagamentos manuais em dinheiro são aceitos."
+        return "Existe um pagamento incompatível com o estorno manual."
+    }
+
+    const paymentIds = sale.payments.map(
+        payment => payment.paymentId
+    )
+
+    if (
+        new Set(paymentIds).size !==
+        paymentIds.length
+    ) {
+        return "Existem pagamentos duplicados."
     }
 
     const totalPaid = sale.payments.reduce(
@@ -91,7 +142,49 @@ export function getCancellationRestriction(
 }
 
 // =====================================
-// FORMULÁRIO
+// IDENTIFICAR ALTERAÇÕES NA VENDA
+// =====================================
+
+function saleFingerprint(sale) {
+    const payments = sale.payments
+        .map(payment => ({
+            paymentId: payment.paymentId,
+            method: payment.method,
+            amountInCents: payment.amountInCents,
+            processingMode: payment.processingMode,
+            terminalName: payment.terminalName,
+            terminalOperator: payment.terminalOperator,
+            installments: payment.installments
+        }))
+        .sort((a, b) =>
+            String(a.paymentId).localeCompare(
+                String(b.paymentId)
+            )
+        )
+
+    const items = sale.items
+        .map(item => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            subtotalInCents: item.subtotalInCents
+        }))
+        .sort((a, b) =>
+            String(a.productId).localeCompare(
+                String(b.productId)
+            )
+        )
+
+    return JSON.stringify({
+        orderId: sale.orderId,
+        totalInCents: sale.totalInCents,
+        cashSessionId: sale.cashSessionId,
+        payments,
+        items
+    })
+}
+
+// =====================================
+// FORMULÁRIO DE CANCELAMENTO
 // =====================================
 
 export default function SaleCancellation({
@@ -104,11 +197,15 @@ export default function SaleCancellation({
 }) {
     const [reason, setReason] = useState("")
 
-    const [refundConfirmed, setRefundConfirmed] =
-        useState(false)
+    const [
+        confirmedPaymentIds,
+        setConfirmedPaymentIds
+    ] = useState([])
 
-    const [stockReturnConfirmed, setStockReturnConfirmed] =
-        useState(false)
+    const [
+        stockReturnConfirmed,
+        setStockReturnConfirmed
+    ] = useState(false)
 
     const [busy, setBusy] = useState(false)
 
@@ -118,14 +215,59 @@ export default function SaleCancellation({
 
     const [uncertain, setUncertain] = useState(false)
 
-    const [checked, setChecked] = useState(false)
-
     const lockRef = useRef(false)
 
-    const restriction = getCancellationRestriction(
-        sale,
-        currentUser
-    )
+    const restriction =
+        getCancellationRestriction(
+            sale,
+            currentUser
+        )
+
+    const payments = sale.payments || []
+
+    // =====================================
+    // RESUMO FINANCEIRO
+    // =====================================
+
+    const cashRefund = payments
+        .filter(payment =>
+            payment.method === "cash"
+        )
+        .reduce(
+            (total, payment) =>
+                total + payment.amountInCents,
+            0
+        )
+
+    const electronicRefund = payments
+        .filter(payment =>
+            payment.method !== "cash"
+        )
+        .reduce(
+            (total, payment) =>
+                total + payment.amountInCents,
+            0
+        )
+
+    const confirmedTotal = payments
+        .filter(payment =>
+            confirmedPaymentIds.includes(
+                payment.paymentId
+            )
+        )
+        .reduce(
+            (total, payment) =>
+                total + payment.amountInCents,
+            0
+        )
+
+    const allConfirmed =
+        payments.length > 0 &&
+        payments.every(payment =>
+            confirmedPaymentIds.includes(
+                payment.paymentId
+            )
+        )
 
     const canSubmit =
         !busy &&
@@ -134,15 +276,42 @@ export default function SaleCancellation({
         !restriction &&
         reason.trim().length >= 3 &&
         reason.trim().length <= 500 &&
-        refundConfirmed &&
+        allConfirmed &&
         stockReturnConfirmed
+
+    // =====================================
+    // CONFIRMAR PAGAMENTO INDIVIDUAL
+    // =====================================
+
+    function togglePayment(paymentId, checked) {
+        if (
+            busy ||
+            uncertain ||
+            restriction
+        ) {
+            return
+        }
+
+        setConfirmedPaymentIds(current =>
+            checked
+                ? [...new Set([
+                    ...current,
+                    paymentId
+                ])]
+                : current.filter(
+                    id => id !== paymentId
+                )
+        )
+    }
 
     // =====================================
     // CONTROLAR OPERAÇÃO
     // =====================================
 
     function startOperation() {
-        if (lockRef.current) return false
+        if (lockRef.current) {
+            return false
+        }
 
         lockRef.current = true
 
@@ -162,22 +331,24 @@ export default function SaleCancellation({
     }
 
     // =====================================
-    // REGISTRAR CANCELAMENTO
+    // CONFIRMAR CANCELAMENTO
     // =====================================
 
     async function handleSubmit(event) {
         event.preventDefault()
 
-        if (!canSubmit || !startOperation()) {
+        if (
+            !canSubmit ||
+            !startOperation()
+        ) {
             return
         }
 
         setError("")
-        setChecked(false)
 
         try {
-            // Consultar novamente antes de cancelar,
-            // evitando usar uma situação antiga.
+            // Conferir novamente o estado
+            // da venda antes do envio.
 
             const latestSale =
                 await salesHistoryApi.getSaleDetails({
@@ -186,7 +357,8 @@ export default function SaleCancellation({
                 })
 
             if (
-                latestSale.status === "cancelled"
+                latestSale.status === "cancelled" &&
+                latestSale.paymentStatus === "refunded"
             ) {
                 setResult({
                     recovered: true
@@ -205,39 +377,37 @@ export default function SaleCancellation({
 
             if (
                 latestRestriction ||
-                latestSale.totalInCents !==
-                    sale.totalInCents
+                saleFingerprint(latestSale) !==
+                    saleFingerprint(sale)
             ) {
-                setError(
-                    latestRestriction ||
-                    "Os dados da venda foram alterados."
-                )
-
                 setUncertain(true)
 
-                onSaleChanged?.(latestSale)
+                setError(
+                    latestRestriction ||
+                    "Os dados da venda foram alterados. Confira a operação antes de continuar."
+                )
 
                 return
             }
 
-            // O backend protege contra cancelamento
-            // duplicado e verifica a sessão de caixa.
-
             const response =
                 await salesHistoryApi.cancelSale({
                     storeId,
+
                     orderId: sale.orderId,
+
                     reason,
-                    refundConfirmed,
-                    stockReturnConfirmed
+
+                    refundConfirmed: allConfirmed,
+
+                    stockReturnConfirmed,
+
+                    confirmedPaymentIds
                 })
 
             setResult(response)
 
             setUncertain(false)
-
-            // Atualizar o histórico imediatamente.
-            // A venda original continua registrada.
 
             onSaleChanged?.()
 
@@ -261,14 +431,15 @@ export default function SaleCancellation({
     }
 
     // =====================================
-    // CONFERIR RESULTADO INDETERMINADO
+    // CONFERIR RESULTADO
     // =====================================
 
     async function checkStatus() {
-        if (!startOperation()) return
+        if (!startOperation()) {
+            return
+        }
 
         setError("")
-        setChecked(false)
 
         try {
             const latestSale =
@@ -276,8 +447,6 @@ export default function SaleCancellation({
                     storeId,
                     orderId: sale.orderId
                 })
-
-            setChecked(true)
 
             if (
                 latestSale.status === "cancelled" &&
@@ -294,11 +463,10 @@ export default function SaleCancellation({
                 return
             }
 
-            onSaleChanged?.(latestSale)
-
             setError(
-                "A consulta ainda não confirmou o cancelamento. " +
-                "Não repita nenhuma devolução de dinheiro ou produtos."
+                "O cancelamento ainda não foi confirmado. " +
+                "Não repita nenhuma devolução externa. " +
+                "Confira a operação antes de tentar novamente."
             )
 
         } catch (error) {
@@ -316,11 +484,14 @@ export default function SaleCancellation({
     }
 
     // =====================================
-    // RESULTADO CONFIRMADO
+    // CANCELAMENTO CONFIRMADO
     // =====================================
 
     if (result) {
+        const cancellation = result.cancellation
+
         return (
+
             <section className="sale-cancellation">
 
                 <div
@@ -337,29 +508,81 @@ export default function SaleCancellation({
                             : "Cancelamento registrado com sucesso."}
                     </p>
 
-                    {result.cancellation && (
+                    <strong>
+                        {money(
+                            cancellation?.refundInCents ??
+                            sale.totalInCents
+                        )}
+                    </strong>
+
+                    <p>
+                        Estorno manual registrado
+                        no ambiente de testes.
+                    </p>
+
+                    {cancellation && (
 
                         <>
 
-                            <strong>
-                                {money(
-                                    result.cancellation.refundInCents
+                            <p>
+                                Motivo: {cancellation.reason}
+                            </p>
+
+                            {Number.isSafeInteger(
+                                cancellation.cashRefundInCents
+                            ) && (
+
+                                <p>
+                                    Dinheiro: {
+                                        money(
+                                            cancellation.cashRefundInCents
+                                        )
+                                    }
+                                </p>
+
+                            )}
+
+                            {Number.isSafeInteger(
+                                cancellation.electronicRefundInCents
+                            ) && (
+
+                                <p>
+                                    Pagamentos eletrônicos: {
+                                        money(
+                                            cancellation.electronicRefundInCents
+                                        )
+                                    }
+                                </p>
+
+                            )}
+
+                            {Array.isArray(
+                                cancellation.refunds
+                            ) &&
+
+                                cancellation.refunds.map(
+                                    refund => (
+
+                                        <p key={refund.paymentId}>
+
+                                            {METHODS[refund.method] ||
+                                                refund.method}
+
+                                            {" — "}
+
+                                            {money(refund.amountInCents)}
+
+                                            {refund.terminalName &&
+                                                ` — ${refund.terminalName}`}
+
+                                        </p>
+
+                                    )
                                 )}
-                            </strong>
-
-                            <p>
-                                Devolução simulada em dinheiro.
-                            </p>
-
-                            <p>
-                                Motivo: {
-                                    result.cancellation.reason
-                                }
-                            </p>
 
                             <p>
                                 Produtos devolvidos: {
-                                    result.cancellation.returnedItems
+                                    cancellation.returnedItems
                                         ?.reduce(
                                             (total, item) =>
                                                 total + item.quantity,
@@ -373,8 +596,8 @@ export default function SaleCancellation({
                     )}
 
                     <p>
-                        A venda continuará disponível
-                        no histórico.
+                        A venda original continuará
+                        disponível no histórico.
                     </p>
 
                 </div>
@@ -392,11 +615,12 @@ export default function SaleCancellation({
                 </div>
 
             </section>
+
         )
     }
 
     // =====================================
-    // INTERFACE DE CANCELAMENTO
+    // INTERFACE
     // =====================================
 
     return (
@@ -406,26 +630,160 @@ export default function SaleCancellation({
             onSubmit={handleSubmit}
         >
 
+            {/* RESUMO DA VENDA */}
+
             <section className="sale-details__section">
 
                 <h3>
                     Venda #{sale.orderId.slice(-8).toUpperCase()}
                 </h3>
 
-                <span>Valor a devolver</span>
+                <span>Valor total a devolver</span>
 
                 <strong className="sale-cancellation__amount">
-
                     {money(sale.totalInCents)}
-
                 </strong>
 
-                <p>Forma de pagamento: Dinheiro</p>
-
                 <p className="sale-details__notice">
-                    Ambiente de testes. Nenhum pagamento
-                    real será estornado por esta operação.
+                    Ambiente de testes. Simule os
+                    estornos sem movimentar dinheiro real.
+                    O sistema não envia solicitações
+                    às maquininhas.
                 </p>
+
+            </section>
+
+            {/* CONFIRMAÇÃO DE CADA PAGAMENTO */}
+
+            <section className="sale-details__section">
+
+                <h3>Confirmação dos estornos</h3>
+
+                {payments.map(payment => (
+
+                    <article
+                        className="sale-details__payment"
+                        key={payment.paymentId}
+                    >
+
+                        <div className="sale-details__heading">
+
+                            <div>
+
+                                <strong>
+                                    {METHODS[payment.method] ||
+                                        payment.method}
+                                </strong>
+
+                                <small>
+                                    {payment.method === "cash"
+                                        ? "Devolução em espécie"
+                                        : "Estorno manual"}
+                                </small>
+
+                            </div>
+
+                            <strong>
+                                {money(payment.amountInCents)}
+                            </strong>
+
+                        </div>
+
+                        {payment.method !== "cash" && (
+
+                            <>
+
+                                <p>
+                                    Maquininha: {
+                                        payment.terminalName ||
+                                        "Não informada"
+                                    }
+                                </p>
+
+                                {payment.terminalOperator && (
+
+                                    <p>
+                                        Operadora: {
+                                            payment.terminalOperator
+                                        }
+                                    </p>
+
+                                )}
+
+                            </>
+
+                        )}
+
+                        {payment.installments > 0 && (
+
+                            <p>
+                                Parcelamento: {
+                                    payment.installments
+                                }x
+                            </p>
+
+                        )}
+
+                        <label className="sale-cancellation__check">
+
+                            <input
+                                type="checkbox"
+                                checked={confirmedPaymentIds.includes(
+                                    payment.paymentId
+                                )}
+                                disabled={
+                                    busy ||
+                                    uncertain ||
+                                    Boolean(restriction)
+                                }
+                                onChange={event =>
+                                    togglePayment(
+                                        payment.paymentId,
+                                        event.target.checked
+                                    )
+                                }
+                                required
+                            />
+
+                            <span>
+                                {payment.method === "cash"
+                                    ? "Confirmo a devolução simulada em dinheiro."
+                                    : "Confirmo o estorno manual simulado deste pagamento."}
+                            </span>
+
+                        </label>
+
+                    </article>
+
+                ))}
+
+                <div className="sale-details__total-line">
+
+                    <span>Devolução em dinheiro</span>
+
+                    <strong>{money(cashRefund)}</strong>
+
+                </div>
+
+                <div className="sale-details__total-line">
+
+                    <span>Estornos eletrônicos</span>
+
+                    <strong>{money(electronicRefund)}</strong>
+
+                </div>
+
+                <div className="sale-details__grand-total">
+
+                    <span>Total confirmado</span>
+
+                    <strong>
+                        {money(confirmedTotal)}
+                        {" / "}
+                        {money(sale.totalInCents)}
+                    </strong>
+
+                </div>
 
             </section>
 
@@ -452,9 +810,31 @@ export default function SaleCancellation({
 
                 ))}
 
+                <label className="sale-cancellation__check">
+
+                    <input
+                        type="checkbox"
+                        checked={stockReturnConfirmed}
+                        disabled={busy || uncertain}
+                        onChange={event =>
+                            setStockReturnConfirmed(
+                                event.target.checked
+                            )
+                        }
+                        required
+                    />
+
+                    <span>
+                        Confirmo que todos os produtos
+                        estão em condições de retornar
+                        ao estoque.
+                    </span>
+
+                </label>
+
             </section>
 
-            {/* JUSTIFICATIVA */}
+            {/* MOTIVO */}
 
             <section className="sale-details__section">
 
@@ -484,55 +864,14 @@ export default function SaleCancellation({
                     {reason.length}/500
                 </small>
 
-                <label className="sale-cancellation__check">
-
-                    <input
-                        type="checkbox"
-                        checked={refundConfirmed}
-                        disabled={busy || uncertain}
-                        onChange={event =>
-                            setRefundConfirmed(
-                                event.target.checked
-                            )
-                        }
-                        required
-                    />
-
-                    <span>
-                        Confirmo a devolução simulada
-                        do dinheiro ao cliente.
-                    </span>
-
-                </label>
-
-                <label className="sale-cancellation__check">
-
-                    <input
-                        type="checkbox"
-                        checked={stockReturnConfirmed}
-                        disabled={busy || uncertain}
-                        onChange={event =>
-                            setStockReturnConfirmed(
-                                event.target.checked
-                            )
-                        }
-                        required
-                    />
-
-                    <span>
-                        Confirmo que todos os produtos
-                        estão em condições de retornar
-                        ao estoque.
-                    </span>
-
-                </label>
-
             </section>
+
+            {/* AVISOS */}
 
             <p className="sale-cancellation__warning">
                 O cancelamento é definitivo.
                 A sessão original do caixa deverá
-                estar aberta e será validada pelo servidor.
+                estar aberta.
             </p>
 
             {restriction && (
@@ -560,7 +899,8 @@ export default function SaleCancellation({
 
                     <p>
                         Não execute outra devolução.
-                        Consulte primeiro o registro da venda.
+                        Consulte primeiro a situação
+                        da venda.
                     </p>
 
                     <button
@@ -573,18 +913,6 @@ export default function SaleCancellation({
                             ? "Consultando..."
                             : "Consultar situação da venda"}
                     </button>
-
-                    {checked && (
-
-                        <small>
-                            Consulta realizada.
-                            Caso o cancelamento não esteja
-                            registrado, confira o resultado
-                            no servidor antes de iniciar
-                            outra operação.
-                        </small>
-
-                    )}
 
                 </section>
 

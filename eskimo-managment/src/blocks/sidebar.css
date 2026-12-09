@@ -1,27 +1,24 @@
 
 /* =====================================
-   PADRÕES GLOBAIS DO MANAGEMENT
+   CONFIGURAÇÕES GLOBAIS
 ===================================== */
 
 :root {
     --sidebar-width: 240px;
     --sidebar-background: #ed3136;
-    --sidebar-active-background: #f84c51;
+    --sidebar-active-background: #ffffff26;
 
-    --sidebar-padding: 28px;
-    --sidebar-radius: 24px;
+    --sidebar-padding: 14px;
+    --sidebar-radius: 16px;
 
-    --sidebar-logo-width: 120px;
-    --sidebar-title-size: 18px;
-    --sidebar-link-size: 14px;
-    --sidebar-link-height: 46px;
+    --sidebar-logo-width: 116px;
+    --sidebar-title-size: 15px;
+    --sidebar-link-size: 13px;
+    --sidebar-link-height: 43px;
 }
 
 /* =====================================
-   PADRONIZAR COLUNAS DAS PÁGINAS GRID
-
-   Todas as páginas que utilizam grid
-   seguem a mesma largura de sidebar.
+   PADRONIZAR COLUNAS
 ===================================== */
 
 #root:has(> .page > .sidebar):has(
@@ -36,13 +33,6 @@
         var(--sidebar-width)
         minmax(0, 1fr);
 }
-
-/* =====================================
-   ÁREA PRINCIPAL
-
-   Impedir que o conteúdo da página
-   comprima a sidebar.
-===================================== */
 
 #root:has(> .page > .sidebar)
 > .page > .page__menu {
@@ -62,7 +52,7 @@
 > .page > .sidebar {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
 
     flex: 0 0 var(--sidebar-width);
 
@@ -75,7 +65,9 @@
 
     min-height: 0;
 
-    padding: var(--sidebar-padding) 0;
+    padding: 22px var(--sidebar-padding) 14px;
+
+    gap: 18px;
 
     background-color: var(--sidebar-background);
     color: #fff;
@@ -90,112 +82,143 @@
     overflow-x: hidden;
 
     overscroll-behavior: contain;
+
     scrollbar-width: thin;
+    scrollbar-color: #ffffff40 transparent;
 
     box-sizing: border-box;
 }
 
 /* =====================================
-   LOGO
+   IDENTIDADE VISUAL
 ===================================== */
 
-#root:has(> .page > .sidebar)
-> .page > .sidebar .sidebar__logo {
+.sidebar__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 9px;
+
+    padding: 0 6px 20px;
+
+    border-bottom: 1px solid #ffffff30;
+}
+
+.sidebar .sidebar__logo {
     display: block;
 
-    flex: 0 0 auto;
-
     width: var(--sidebar-logo-width);
-    max-width: calc(100% - 32px);
+    max-width: 100%;
 
     height: auto;
 
-    margin: 0 0 14px;
+    margin: 0 0 5px;
 
     object-fit: contain;
 }
 
-/* =====================================
-   TÍTULO
-===================================== */
-
-#root:has(> .page > .sidebar)
-> .page > .sidebar .sidebar__title {
-    flex: 0 0 auto;
-
+.sidebar .sidebar__title {
     width: 100%;
-    max-width: 100%;
 
-    margin: 0 0 26px;
-    padding: 0 14px;
+    margin: 0;
+    padding: 0;
 
     color: #fff;
 
     font-size: var(--sidebar-title-size);
     font-weight: 600;
 
-    line-height: 1.4;
+    line-height: 1.5;
 
     text-align: center;
 
     overflow-wrap: anywhere;
 }
 
+.sidebar__subtitle {
+    color: #ffffffb3;
+
+    font-size: 11px;
+    font-weight: 400;
+
+    letter-spacing: 0.6px;
+}
+
 /* =====================================
    SELETOR DE UNIDADE
 ===================================== */
 
-#root:has(> .page > .sidebar)
-> .page > .sidebar .sidebar__store-selector {
+.sidebar .sidebar__store-selector {
     display: flex;
     flex-direction: column;
 
-    flex: 0 0 auto;
+    flex-shrink: 0;
 
     width: 100%;
     min-width: 0;
 
-    gap: 7px;
+    padding: 12px;
 
-    padding: 0 14px;
-    margin-bottom: 20px;
+    gap: 8px;
+
+    background-color: #ffffff12;
+
+    border: 1px solid #ffffff26;
+    border-radius: 8px;
+
+    box-sizing: border-box;
 }
 
 .sidebar__store-selector label {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
     color: #fff;
 
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.sidebar__store-selector label svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
 }
 
 .sidebar__store-selector select {
     width: 100%;
     min-width: 0;
-    min-height: 40px;
+    min-height: 36px;
 
-    padding: 8px 10px;
+    padding: 8px;
 
-    background-color: #fff;
     color: #27272a;
+    background-color: #fff;
 
-    border: 1px solid #ffffff80;
-    border-radius: 7px;
+    border: 0;
+    border-radius: 6px;
 
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11px;
 
     cursor: pointer;
 }
 
 .sidebar__store-selector select:disabled {
-    opacity: 0.75;
+    opacity: 0.7;
     cursor: not-allowed;
 }
 
 .sidebar__store-selector small {
     color: #fff;
 
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.5;
 }
 
@@ -203,26 +226,47 @@
    NAVEGAÇÃO
 ===================================== */
 
-#root:has(> .page > .sidebar)
-> .page > .sidebar .sidebar__nav {
+.sidebar .sidebar__nav {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
 
-    flex: 0 0 auto;
+    flex-shrink: 0;
 
     width: 100%;
     min-width: 0;
 
-    gap: 2px;
+    gap: 20px;
+}
+
+.sidebar__group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.sidebar__group-title {
+    display: block;
+
+    padding: 0 10px 5px;
+
+    color: #ffffffa6;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
 }
 
 /* =====================================
-   BOTÕES DE NAVEGAÇÃO
+   LINKS DA SIDEBAR
 ===================================== */
 
-#root:has(> .page > .sidebar)
-> .page > .sidebar .sidebar__button {
+.sidebar .sidebar__button {
     display: flex;
     align-items: center;
 
@@ -231,67 +275,135 @@
 
     min-height: var(--sidebar-link-height);
 
-    padding: 10px 16px;
+    padding: 10px 11px;
+
+    gap: 10px;
 
     color: #fff;
+    background-color: transparent;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
 
     font-family: inherit;
     font-size: var(--sidebar-link-size);
-    font-weight: 500;
+    font-weight: 400;
 
-    line-height: 1.5;
+    line-height: 1.4;
 
     text-decoration: none;
 
-    overflow-wrap: anywhere;
+    box-sizing: border-box;
 
-    transition: background-color 0.15s ease;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease;
 }
 
-.sidebar__nav .sidebar__button:hover {
+.sidebar__icon {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+
+    stroke-width: 1.8;
+
+    color: inherit;
+}
+
+.sidebar__button-text {
+    flex: 1;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.sidebar__arrow {
+    width: 13px;
+    height: 13px;
+
+    flex-shrink: 0;
+
+    opacity: 0;
+
+    transition: opacity 0.18s ease;
+}
+
+/* =====================================
+   ESTADOS DE NAVEGAÇÃO
+===================================== */
+
+.sidebar .sidebar__button:hover {
     background-color: #ffffff15;
 }
 
-.sidebar__nav .sidebar__button.active {
-    background-color: var(--sidebar-active-background);
+.sidebar .sidebar__button.active {
+    background-color:
+        var(--sidebar-active-background);
+
+    border-color: #ffffff20;
+
+    font-weight: 600;
 }
 
-.sidebar__nav .sidebar__button:focus-visible {
+.sidebar__button.active .sidebar__arrow,
+.sidebar__button:hover .sidebar__arrow {
+    opacity: 1;
+}
+
+.sidebar__button:focus-visible {
     outline: 2px solid #fff;
     outline-offset: -3px;
 }
 
 /* =====================================
-   BOTÃO SAIR
+   RODAPÉ
 ===================================== */
 
-#root:has(> .page > .sidebar)
-> .page > .sidebar .sidebar__logout {
-    flex: 0 0 auto;
+.sidebar__footer {
+    display: flex;
+    flex-direction: column;
 
-    width: calc(100% - 28px);
+    flex-shrink: 0;
 
-    min-height: 40px;
+    margin-top: auto;
 
-    margin: auto 14px 0;
-    padding: 10px 14px;
+    padding-top: 14px;
+
+    border-top: 1px solid #ffffff30;
+}
+
+.sidebar .sidebar__logout {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 42px;
+
+    margin: 0;
+    padding: 10px 12px;
+
+    gap: 10px;
 
     background-color: transparent;
     color: #fff;
 
-    border: 1px solid #ffffff50;
-    border-radius: 7px;
+    border: 1px solid transparent;
+    border-radius: 8px;
 
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--sidebar-link-size);
+    font-weight: 500;
+
+    text-align: left;
 
     cursor: pointer;
 
-    transition: background-color 0.15s ease;
+    transition: background-color 0.18s ease;
 }
 
-.sidebar__logout:hover {
+.sidebar .sidebar__logout:hover {
     background-color: #ffffff20;
 }
 
@@ -305,34 +417,46 @@
 ===================================== */
 
 @media screen and (max-width: 1250px) {
+
     :root {
         --sidebar-width: 210px;
-
-        --sidebar-logo-width: 110px;
-        --sidebar-title-size: 17px;
-        --sidebar-link-size: 13px;
-
-        --sidebar-padding: 24px;
+        --sidebar-padding: 10px;
+        --sidebar-logo-width: 108px;
+        --sidebar-title-size: 14px;
+        --sidebar-link-size: 12px;
     }
+
 }
 
 /* =====================================
-   JANELAS ESTREITAS E TABLETS
+   JANELAS ESTREITAS
 ===================================== */
 
 @media screen and (max-width: 950px) {
+
     :root {
         --sidebar-width: 180px;
-
-        --sidebar-logo-width: 95px;
-        --sidebar-title-size: 16px;
-        --sidebar-link-size: 12px;
-
-        --sidebar-link-height: 42px;
-
-        --sidebar-padding: 20px;
-        --sidebar-radius: 18px;
+        --sidebar-padding: 8px;
+        --sidebar-logo-width: 94px;
+        --sidebar-title-size: 13px;
+        --sidebar-link-size: 11px;
+        --sidebar-link-height: 40px;
     }
+
+    .sidebar .sidebar__button {
+        padding: 9px 8px;
+        gap: 8px;
+    }
+
+    .sidebar__icon {
+        width: 17px;
+        height: 17px;
+    }
+
+    .sidebar__arrow {
+        display: none;
+    }
+
 }
 
 /* =====================================
@@ -340,34 +464,40 @@
 ===================================== */
 
 @media screen and (max-height: 750px) {
+
     :root {
-        --sidebar-padding: 18px;
-        --sidebar-link-height: 40px;
+        --sidebar-link-height: 37px;
+        --sidebar-logo-width: 90px;
     }
 
     #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__logo {
-        max-width: 100px;
-
-        margin-bottom: 10px;
+    > .page > .sidebar {
+        padding-top: 15px;
+        gap: 12px;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__title {
-        margin-bottom: 18px;
+    .sidebar__brand {
+        padding-bottom: 12px;
+        gap: 5px;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__logout {
-        min-height: 36px;
+    .sidebar .sidebar__nav {
+        gap: 12px;
     }
+
+    .sidebar__group {
+        gap: 2px;
+    }
+
+    .sidebar .sidebar__button {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
 }
 
 /* =====================================
-   PADRÃO MOBILE
-
-   Em telas pequenas, a sidebar passa
-   a funcionar como menu superior.
+   DISPOSITIVOS MÓVEIS
 ===================================== */
 
 @media screen and (max-width: 700px) {
@@ -375,9 +505,8 @@
     :root {
         --sidebar-width: 100%;
         --sidebar-radius: 0;
-
-        --sidebar-logo-width: 75px;
-        --sidebar-title-size: 15px;
+        --sidebar-logo-width: 78px;
+        --sidebar-title-size: 14px;
         --sidebar-link-size: 12px;
     }
 
@@ -385,16 +514,13 @@
         overflow: auto;
     }
 
-    /* Páginas com layout tradicional */
-
-    #root:has(> .page > .sidebar) > .page {
+    #root:has(> .page > .sidebar)
+    > .page {
         flex-direction: column;
 
         height: auto;
         min-height: 100dvh;
     }
-
-    /* Páginas que utilizam grid */
 
     #root:has(> .page > .sidebar):has(
         > .page :is(
@@ -405,7 +531,6 @@
         )
     ) {
         grid-template-columns: minmax(0, 1fr);
-
         grid-template-rows: auto auto auto;
 
         grid-template-areas:
@@ -431,96 +556,91 @@
         overflow: visible;
     }
 
-    /* Sidebar horizontal */
-
     #root:has(> .page > .sidebar)
     > .page > .sidebar {
-        flex: 0 0 auto;
-
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-
         width: 100%;
         min-width: 0;
         max-width: 100%;
 
         height: auto;
 
-        gap: 10px;
+        flex: 0 0 auto;
 
         padding: 12px;
+        gap: 12px;
 
         border-radius: 0;
 
         overflow: visible;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__logo {
+    .sidebar__brand {
+        flex-direction: row;
+
+        padding: 0 0 12px;
+
+        gap: 12px;
+    }
+
+    .sidebar .sidebar__logo {
+        flex-shrink: 0;
+
         width: var(--sidebar-logo-width);
 
         margin: 0;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__title {
-        flex: 1 1 120px;
+    .sidebar .sidebar__title {
+        flex: 1;
 
         width: auto;
-        min-width: 0;
-
-        padding: 0;
-        margin: 0;
-
-        font-size: var(--sidebar-title-size);
 
         text-align: left;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__nav {
+    .sidebar__subtitle {
+        display: none;
+    }
+
+    .sidebar .sidebar__nav {
+        gap: 10px;
+    }
+
+    .sidebar__group {
         flex-direction: row;
         flex-wrap: wrap;
-        justify-content: center;
 
-        width: 100%;
+        align-items: center;
 
         gap: 4px;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__button {
+    .sidebar__group-title {
+        width: 100%;
+        padding-left: 8px;
+    }
+
+    .sidebar .sidebar__button {
         width: auto;
 
         min-height: 36px;
 
-        padding: 8px 10px;
+        padding: 8px;
 
-        border-radius: 6px;
-
-        font-size: 12px;
+        gap: 6px;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__store-selector {
-        width: 100%;
+    .sidebar__footer {
+        align-items: flex-end;
 
-        padding: 0;
-        margin: 0;
+        margin-top: 0;
+        padding-top: 8px;
     }
 
-    #root:has(> .page > .sidebar)
-    > .page > .sidebar .sidebar__logout {
+    .sidebar .sidebar__logout {
         width: auto;
-
-        margin: 0 0 0 auto;
-
-        padding: 8px 14px;
-
-        font-size: 12px;
     }
+
 }
 
 /* =====================================
@@ -528,8 +648,11 @@
 ===================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     .sidebar__button,
+    .sidebar__arrow,
     .sidebar__logout {
         transition: none;
     }
+
 }
