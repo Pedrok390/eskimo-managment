@@ -5,6 +5,7 @@ import { Routes, Route } from "react-router-dom"
 import Sidebar from "./Sidebar/Sidebar"
 import Menu from "./Menu/Menu"
 import Dashboard from "./Dashboard/Dashboard"
+import Inventory from "./Inventory/Inventory"
 import Orders from "./Orders/Orders"
 import OrderMonitor from "./Orders/OrderMonitor"
 import ProtectedRoute from "./ProtectedRoute/ProtectedRoute"
@@ -27,6 +28,7 @@ const PAGES = [
     { path: "/", Component: Dashboard },
     { path: "/pdv", Component: PDV },
     { path: "/menu", Component: Menu },
+    { path: "/inventory", Component: Inventory },
     { path: "/orders", Component: Orders },
     { path: "/sales", Component: Sales },
     { path: "/cash", Component: Cash },

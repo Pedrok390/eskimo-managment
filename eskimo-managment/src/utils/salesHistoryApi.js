@@ -933,6 +933,455 @@ function validRankingProduct(
 }
 
 // =====================================
+// CONFIGURAÇÕES DE MOVIMENTO
+// =====================================
+
+const ACTIVITY_WEEKDAYS = [
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira",
+    "Sábado",
+    "Domingo"
+]
+
+// =====================================
+// VALIDAR RESUMO FINANCEIRO DO MOVIMENTO
+// =====================================
+
+function validateActivitySummary(summary) {
+    if (
+        !summary ||
+        SUMMARY_FIELDS.some(field =>
+            !validInteger(summary[field])
+        )
+    ) {
+        return false
+    }
+
+    if (
+        summary.includedSales +
+            summary.excludedSales !==
+            summary.totalRecords ||
+
+        summary.validSales +
+            summary.fullyRefundedSales !==
+            summary.includedSales ||
+
+        summary.cancelledSales >
+            summary.fullyRefundedSales ||
+
+        summary.grossInCents -
+            summary.refundedInCents !==
+            summary.netInCents
+    ) {
+        return false
+    }
+
+    const expectedTicket =
+        summary.validSales > 0
+
+            ? Math.round(
+                summary.netInCents /
+                summary.validSales
+            )
+
+            : null
+
+    return (
+        summary.averageTicketInCents ===
+        expectedTicket
+    )
+}
+
+// =====================================
+// CONCILIAR AGRUPAMENTOS DE MOVIMENTO
+// =====================================
+
+function validateActivityTotals(
+    rows,
+    expected
+) {
+    if (
+        !Array.isArray(rows) ||
+        !validateActivitySummary(expected)
+    ) {
+        return false
+    }
+
+    if (
+        rows.some(row =>
+            !validateActivitySummary(
+                row?.summary
+            )
+        )
+    ) {
+        return false
+    }
+
+    for (const field of SUMMARY_FIELDS) {
+        const total = rows.reduce(
+            (sum, row) =>
+                sum + row.summary[field],
+
+            0
+        )
+
+        if (
+            !validInteger(total) ||
+            total !== expected[field]
+        ) {
+            return false
+        }
+    }
+
+    return true
+}
+
+// =====================================
+// VALIDAR CALENDÁRIO DO MOVIMENTO
+// =====================================
+
+function getExpectedActivityCalendar(
+    startDate,
+    endDate,
+    asOfDate
+) {
+    const calendar = Array.from(
+        { length: 7 },
+
+        () => ({
+            calendarDays: 0,
+            elapsedCalendarDays: 0
+        })
+    )
+
+    let current = startDate
+
+    while (current <= endDate) {
+        const date = new Date(
+            `${current}T00:00:00.000Z`
+        )
+
+        const weekday =
+            date.getUTCDay()
+
+        const index =
+            weekday === 0
+                ? 6
+                : weekday - 1
+
+        calendar[index].calendarDays += 1
+
+        if (current <= asOfDate) {
+            calendar[index]
+                .elapsedCalendarDays += 1
+        }
+
+        current = nextDate(current)
+    }
+
+    return calendar
+}
+
+// =====================================
+// VALIDAR ANÁLISE DE MOVIMENTO
+// =====================================
+
+function validateActivity(
+    activity,
+    report
+) {
+    if (
+        !activity ||
+        !report ||
+
+        activity.basis !==
+            "sales_date_current_refunds" ||
+
+        activity.timeZone !==
+            "America/Sao_Paulo" ||
+
+        activity.timeZone !==
+            report.timeZone ||
+
+        !validDate(activity.asOfDate) ||
+
+        !validDate(report.startDate) ||
+
+        !validDate(report.endDate) ||
+
+        report.startDate > report.endDate ||
+
+        !validInteger(report.days) ||
+
+        report.days < 1 ||
+
+        report.days > 3660 ||
+
+        !Array.isArray(activity.weekdays) ||
+
+        activity.weekdays.length !== 7 ||
+
+        !Array.isArray(activity.hours) ||
+
+        activity.hours.length !== 24 ||
+
+        !Array.isArray(activity.matrix) ||
+
+        activity.matrix.length !== 168
+    ) {
+        return false
+    }
+
+    // =====================================
+    // VALIDAR TOTAIS
+    // =====================================
+
+    if (
+        !validateActivitySummary(
+            activity.totals
+        ) ||
+
+        !validateActivitySummary(
+            report.summary
+        )
+    ) {
+        return false
+    }
+
+    for (const field of SUMMARY_FIELDS) {
+        if (
+            activity.totals[field] !==
+            report.summary[field]
+        ) {
+            return false
+        }
+    }
+
+    if (
+        activity.totals.averageTicketInCents !==
+            report.summary.averageTicketInCents ||
+
+        activity.complete !==
+            (report.summary.excludedSales === 0)
+    ) {
+        return false
+    }
+
+    // =====================================
+    // VALIDAR CALENDÁRIO
+    // =====================================
+
+    if (
+        !validInteger(activity.calendarDays) ||
+
+        !validInteger(
+            activity.elapsedCalendarDays
+        ) ||
+
+        activity.calendarDays !==
+            report.days ||
+
+        activity.elapsedCalendarDays >
+            activity.calendarDays
+    ) {
+        return false
+    }
+
+    const expectedCalendar =
+        getExpectedActivityCalendar(
+            report.startDate,
+            report.endDate,
+            activity.asOfDate
+        )
+
+    const expectedCalendarDays =
+        expectedCalendar.reduce(
+            (sum, item) =>
+                sum + item.calendarDays,
+
+            0
+        )
+
+    const expectedElapsedDays =
+        expectedCalendar.reduce(
+            (sum, item) =>
+                sum + item.elapsedCalendarDays,
+
+            0
+        )
+
+    if (
+        activity.calendarDays !==
+            expectedCalendarDays ||
+
+        activity.elapsedCalendarDays !==
+            expectedElapsedDays
+    ) {
+        return false
+    }
+
+    // =====================================
+    // VALIDAR MATRIZ
+    // =====================================
+
+    for (
+        let index = 0;
+        index < activity.matrix.length;
+        index++
+    ) {
+        const cell =
+            activity.matrix[index]
+
+        const expectedWeekday =
+            Math.floor(index / 24) + 1
+
+        const expectedHour =
+            index % 24
+
+        if (
+            !cell ||
+
+            cell.weekday !==
+                expectedWeekday ||
+
+            cell.hour !==
+                expectedHour ||
+
+            !validateActivitySummary(
+                cell.summary
+            )
+        ) {
+            return false
+        }
+    }
+
+    // =====================================
+    // VALIDAR DIAS DA SEMANA
+    // =====================================
+
+    for (
+        let index = 0;
+        index < 7;
+        index++
+    ) {
+        const day =
+            activity.weekdays[index]
+
+        const expected =
+            expectedCalendar[index]
+
+        if (
+            !day ||
+
+            day.weekday !== index + 1 ||
+
+            day.name !==
+                ACTIVITY_WEEKDAYS[index] ||
+
+            day.calendarDays !==
+                expected.calendarDays ||
+
+            day.elapsedCalendarDays !==
+                expected.elapsedCalendarDays ||
+
+            !validateActivitySummary(
+                day.summary
+            )
+        ) {
+            return false
+        }
+
+        // Não pode haver registros de um
+        // dia da semana ausente do intervalo.
+
+        if (
+            day.calendarDays === 0 &&
+            day.summary.totalRecords !== 0
+        ) {
+            return false
+        }
+
+        const dayCells =
+            activity.matrix.slice(
+                index * 24,
+                (index + 1) * 24
+            )
+
+        if (
+            !validateActivityTotals(
+                dayCells,
+                day.summary
+            )
+        ) {
+            return false
+        }
+    }
+
+    // =====================================
+    // VALIDAR HORÁRIOS
+    // =====================================
+
+    for (
+        let hour = 0;
+        hour < 24;
+        hour++
+    ) {
+        const item =
+            activity.hours[hour]
+
+        if (
+            !item ||
+
+            item.hour !== hour ||
+
+            !validateActivitySummary(
+                item.summary
+            )
+        ) {
+            return false
+        }
+
+        const hourCells =
+            activity.matrix.filter(
+                cell => cell.hour === hour
+            )
+
+        if (
+            !validateActivityTotals(
+                hourCells,
+                item.summary
+            )
+        ) {
+            return false
+        }
+    }
+
+    // =====================================
+    // CONCILIAÇÃO FINANCEIRA FINAL
+    // =====================================
+
+    return (
+        validateActivityTotals(
+            activity.matrix,
+            activity.totals
+        ) &&
+
+        validateActivityTotals(
+            activity.weekdays,
+            activity.totals
+        ) &&
+
+        validateActivityTotals(
+            activity.hours,
+            activity.totals
+        )
+    )
+}
+
+// =====================================
 // RELATÓRIO GERENCIAL
 // =====================================
 
@@ -1185,6 +1634,31 @@ async function getReport({
     ) {
         throw new Error(
             "Os rankings de produtos e categorias retornados estão inconsistentes."
+        )
+    }
+
+    // =====================================
+    // VALIDAR ANÁLISE DE MOVIMENTO
+    // =====================================
+
+    if (!data.activity) {
+        throw new Error(
+            "O backend ainda não disponibiliza " +
+            "a análise de movimento. " +
+            "Verifique a atualização do controller " +
+            "pdvSalesSummary.js."
+        )
+    }
+
+    if (
+        !validateActivity(
+            data.activity,
+            data
+        )
+    ) {
+        throw new Error(
+            "Os indicadores de movimento " +
+            "retornados estão inconsistentes."
         )
     }
 
