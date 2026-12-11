@@ -1370,6 +1370,79 @@ function formatMovementQuantity(value) {
 // TABELA DE MOVIMENTAÇÕES
 // =====================================
 
+
+
+function InventoryFactoryPurchaseReference({ item }) {
+
+    if (item.origin !== "factory_purchase") {
+        return null
+    }
+
+    const purchase = item.factoryPurchase
+
+    if (!purchase?.referenceAvailable) {
+
+        return (
+
+            <small className="inventory__factory-reference">
+
+                Compra da fábrica — referência indisponível
+
+            </small>
+        )
+    }
+
+    return (
+
+        <div className="inventory__factory-reference">
+
+            <strong>
+
+                Pedido #{purchase.orderNumber}
+
+            </strong>
+
+            <small>
+
+                Fornecedor:{" "}
+
+                {purchase.supplierName ||
+                    "Não identificado"}
+
+            </small>
+
+            {purchase.factoryCode && (
+
+                <small>
+
+                    Código da fábrica:{" "}
+
+                    {purchase.factoryCode}
+
+                </small>
+            )}
+
+            {purchase.receivingRecordId && (
+
+                <small
+
+                    title={purchase.receivingRecordId}
+
+                >
+
+                    Recebimento: #
+
+                    {String(purchase.receivingRecordId)
+                        .slice(-8)
+                        .toUpperCase()}
+
+                </small>
+            )}
+
+        </div>
+    )
+}
+
 function InventoryHistoryTable({
     items,
     products
@@ -1431,7 +1504,23 @@ function InventoryHistoryTable({
                                 </td>
 
                                 <td>
-                                    {HISTORY_TYPES[item.type]}
+                                    {item.origin === "factory_purchase"
+
+                                        ? (
+
+                                            <span className="inventory__factory-origin">
+
+                                                Compra da fábrica
+
+                                            </span>
+                                        )
+
+                                        : item.origin === "manual_purchase"
+
+                                            ? "Entrada manual"
+
+                                            : HISTORY_TYPES[item.type]
+                                    }
                                 </td>
 
                                 <td>
@@ -1475,6 +1564,14 @@ function InventoryHistoryTable({
                                         <span>
                                             {item.reason || "—"}
                                         </span>
+
+
+
+                                        <InventoryFactoryPurchaseReference
+
+                                            item={item}
+
+                                        />
 
                                         {item.order?._id && (
                                             <small>

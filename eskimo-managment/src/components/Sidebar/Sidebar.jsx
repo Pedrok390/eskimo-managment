@@ -11,6 +11,7 @@ import {
     FiMonitor,
     FiBookOpen,
     FiPackage,
+    FiTruck,
     FiShoppingBag,
     FiFileText,
     FiDollarSign,
@@ -82,7 +83,8 @@ export default function Sidebar({ handleLogout }) {
     const isStorePage = [
         "/pdv",
         "/sales",
-        "/inventory"
+        "/inventory",
+        "/purchases"
     ].includes(pathname)
 
     const isOwner =
@@ -233,6 +235,15 @@ export default function Sidebar({ handleLogout }) {
                             icon={FiPackage}
                         >
                             Estoque
+                        </SidebarLink>
+                    )}
+
+                    {isOwner && (
+                        <SidebarLink
+                            to="/purchases"
+                            icon={FiTruck}
+                        >
+                            Compras
                         </SidebarLink>
                     )}
 

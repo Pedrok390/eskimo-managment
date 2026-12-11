@@ -6,6 +6,7 @@ import Sidebar from "./Sidebar/Sidebar"
 import Menu from "./Menu/Menu"
 import Dashboard from "./Dashboard/Dashboard"
 import Inventory from "./Inventory/Inventory"
+import Purchases from "./Purchases/Purchases"
 import Orders from "./Orders/Orders"
 import OrderMonitor from "./Orders/OrderMonitor"
 import ProtectedRoute from "./ProtectedRoute/ProtectedRoute"
@@ -29,6 +30,7 @@ const PAGES = [
     { path: "/pdv", Component: PDV },
     { path: "/menu", Component: Menu },
     { path: "/inventory", Component: Inventory },
+    { path: "/purchases", Component: Purchases },
     { path: "/orders", Component: Orders },
     { path: "/sales", Component: Sales },
     { path: "/cash", Component: Cash },

@@ -322,11 +322,28 @@ export default function AddProduct({
     categories = [],
     onSave,
     onCancel,
-    onBusyChange
+    onBusyChange,
+    purchaseSourceName = "",
+    fromFactory = false
 }) {
     const editing = Boolean(record)
 
-    const [form, setForm] = useState(() => initialForm(record))
+    const [form, setForm] = useState(() => {
+
+        const initial = initialForm(record)
+
+        if (fromFactory && !record) {
+
+            initial.name =
+                String(purchaseSourceName || "").trim()
+
+            initial.stock = "0"
+
+            initial.availableOnline = false
+        }
+
+        return initial
+    })
 
     const [tab, setTab] = useState("general")
 
@@ -767,10 +784,14 @@ export default function AddProduct({
 
             ? undefined
 
-            : integerNumber(
-                form.stock,
-                "Estoque inicial"
-            )
+            : fromFactory
+
+                ? 0
+
+                : integerNumber(
+                    form.stock,
+                    "Estoque inicial"
+                )
 
         let customPromotion
 
@@ -1034,6 +1055,15 @@ export default function AddProduct({
             <p className="product-form__store">
                 Unidade: {store.name}
             </p>
+
+            {fromFactory && !editing && (
+                <div className="product-form__factory-notice">
+                    Produto originado na planilha da fábrica.
+                    O estoque inicial será zero.
+                    A entrada de mercadorias será realizada
+                    no recebimento físico do pedido.
+                </div>
+            )}
 
             <nav
                 className="product-form__tabs"
@@ -1326,7 +1356,7 @@ export default function AddProduct({
 
                                 <IntegerInput
                                     value={form.stock}
-                                    readOnly={editing}
+                                    readOnly={editing || fromFactory}
                                     onChange={value =>
                                         update("stock", value)
                                     }

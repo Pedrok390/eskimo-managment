@@ -2000,3 +2000,44 @@
         width: 100%;
     }
 }
+
+
+/* Referencias de compras da fabrica */
+
+.inventory__factory-origin {
+
+    color: var(--inventory-positive, #15803d);
+
+    font-weight: 600;
+}
+
+.inventory__factory-reference {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    margin-top: 6px;
+
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+
+    line-height: 1.5;
+}
+
+.inventory__factory-reference strong {
+
+    color: var(--inventory-text, #202632);
+
+    font-size: 12px;
+}
+
+.inventory__factory-reference small {
+
+    color: var(--inventory-muted, #6b7280);
+
+    font-size: 11px;
+}
