@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../config/environment.js";
+
 
 class Api {
     constructor({ baseUrl }) {
@@ -281,8 +283,7 @@ class Api {
 
 const api = new Api({
     baseUrl:
-        import.meta.env.VITE_API_URL ||
-        "http://localhost:3000"
+        API_BASE_URL
 });
 
 export default api;

@@ -22,3 +22,128 @@
 @import url('./blocks/dashboard.css');
 @import url('./blocks/inventory.css');
 @import url('./blocks/purchases.css');
+
+
+/* CONFIGURACAO TRIBUTARIA */
+
+.fiscal-products__metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.fiscal-products__metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid #e2e6ea;
+    border-radius: 8px;
+}
+
+.fiscal-products__metrics strong {
+    font-size: 24px;
+}
+
+.fiscal-products__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.fiscal-products__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.fiscal-products__fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.fiscal-products input:not([type="checkbox"]),
+.fiscal-products select {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid #d5dbe1;
+    border-radius: 6px;
+    background: #fff;
+    color: #243041;
+    font: inherit;
+}
+
+.fiscal-products__table-wrapper {
+    overflow: auto;
+    max-height: 460px;
+    border: 1px solid #e2e6ea;
+    border-radius: 8px;
+}
+
+.fiscal-products__table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.fiscal-products__table th,
+.fiscal-products__table td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #edf0f2;
+}
+
+.fiscal-products__table th {
+    position: sticky;
+    top: 0;
+    background: #f5f7fa;
+    z-index: 1;
+}
+
+.fiscal-products__table input,
+.fiscal-products__table select {
+    width: 100%;
+}
+
+/* CERTIFICADO DIGITAL A1 */
+
+.fiscal-certificate {
+    margin-top: 20px;
+    min-width: 0;
+}
+
+.fiscal-certificate__details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.fiscal-certificate input[type="file"] {
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.fiscal-certificate input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 10px;
+    border: 1px solid #d4d4d8;
+    border-radius: 5px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    .fiscal-certificate .equipment__fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

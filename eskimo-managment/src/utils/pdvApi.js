@@ -1,14 +1,15 @@
+import { API_BASE_URL, PDV_TEST_ENABLED as CONFIG_PDV_TEST_ENABLED } from "../config/environment.js";
+
 
 const BASE_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:3000"
+    API_BASE_URL
 ).replace(/\/+$/, "")
 
 const SALE_TIMEOUT = 30000
 const RECEIPT_TIMEOUT = 15000
 
 export const PDV_TEST_ENABLED =
-    import.meta.env.VITE_PDV_TEST_ENABLED === "true"
+    CONFIG_PDV_TEST_ENABLED
 
 // =====================================
 // REQUISIÇÕES AUTENTICADAS

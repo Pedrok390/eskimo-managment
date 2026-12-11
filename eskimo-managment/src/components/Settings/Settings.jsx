@@ -16,6 +16,7 @@ import {
 import CashRegisters from "./CashRegisters"
 import PaymentTerminals from "./PaymentTerminals"
 import FiscalSettings from "./FiscalSettings"
+import FiscalProducts from "./FiscalProducts"
 
 // =====================================
 // ABAS
@@ -37,6 +38,10 @@ const TABS = [
     {
         id: "fiscal",
         label: "Fiscal"
+    },
+    {
+        id: "fiscalProducts",
+        label: "Tributacao dos produtos"
     }
 ]
 
@@ -687,7 +692,16 @@ function SettingsWorkspace({ userId }) {
 
                     {/* CONFIGURAÇÕES FISCAIS */}
 
-                    {activeTab === "fiscal" && (
+                    {activeTab === "fiscalProducts" && (
+    <FiscalProducts
+        key={store._id}
+        store={store}
+        busy={busy}
+        onBusyChange={setBusy}
+    />
+)}
+
+{activeTab === "fiscal" && (
 
                         <FiscalSettings
                             key={store._id}

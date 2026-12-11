@@ -1,20 +1,11 @@
 
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { Routes, Route } from "react-router-dom"
 
 import Sidebar from "./Sidebar/Sidebar"
-import Menu from "./Menu/Menu"
-import Dashboard from "./Dashboard/Dashboard"
-import Inventory from "./Inventory/Inventory"
-import Purchases from "./Purchases/Purchases"
-import Orders from "./Orders/Orders"
 import OrderMonitor from "./Orders/OrderMonitor"
 import ProtectedRoute from "./ProtectedRoute/ProtectedRoute"
 import Login from "./Login/Login"
-import Settings from "./Settings/Settings"
-import Cash from "./Cash/Cash"
-import PDV from "./PDV/PDV"
-import Sales from "./Sales/Sales"
 
 import api from "../utils/api"
 import settingsApi from "../utils/settingsApi"
@@ -24,6 +15,16 @@ import CurrentUserContext from "../contexts/CurrentUserContext"
 // =====================================
 // PÁGINAS DO MANAGEMENT
 // =====================================
+
+const Dashboard = lazy(() => import("./Dashboard/Dashboard"))
+const PDV = lazy(() => import("./PDV/PDV"))
+const Menu = lazy(() => import("./Menu/Menu"))
+const Inventory = lazy(() => import("./Inventory/Inventory"))
+const Purchases = lazy(() => import("./Purchases/Purchases"))
+const Orders = lazy(() => import("./Orders/Orders"))
+const Sales = lazy(() => import("./Sales/Sales"))
+const Cash = lazy(() => import("./Cash/Cash"))
+const Settings = lazy(() => import("./Settings/Settings"))
 
 const PAGES = [
     { path: "/", Component: Dashboard },
@@ -422,7 +423,15 @@ function App() {
 
                                         <div className="page__menu">
 
-                                            <Component key={path} />
+                                            <Suspense
+                                                fallback={
+                                                    <div role="status" aria-live="polite">
+                                                        {"Carregando p\u00e1gina..."}
+                                                    </div>
+                                                }
+                                            >
+                                                <Component key={path} />
+                                            </Suspense>
 
                                         </div>
 

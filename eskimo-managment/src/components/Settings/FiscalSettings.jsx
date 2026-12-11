@@ -1,3 +1,4 @@
+import FiscalCertificate from "./FiscalCertificate"
 import {
     useEffect,
     useRef,
@@ -293,9 +294,7 @@ function FiscalStatus({ settings }) {
                     "settings__status " +
                     "settings__status--neutral"
                 }>
-                    {settings.certificateConfigured
-                        ? "Configurado"
-                        : "Não configurado"}
+                    Consulte o cadastro abaixo
                 </span>
 
             </div>
@@ -914,13 +913,23 @@ export default function FiscalSettings({
     }
 
     return (
-        <FiscalSettingsForm
-            key={store._id}
-            store={store}
-            settings={settings}
-            busy={busy}
-            onBusyChange={onBusyChange}
-            onSaved={setData}
-        />
+        <>
+            <FiscalSettingsForm
+                key={store._id}
+                store={store}
+                settings={settings}
+                busy={busy}
+                onBusyChange={onBusyChange}
+                onSaved={setData}
+            />
+
+            <FiscalCertificate
+                key={"certificate-" + store._id}
+                store={store}
+                issuerConfigured={settings.configured}
+                busy={busy}
+                onBusyChange={onBusyChange}
+            />
+        </>
     )
 }

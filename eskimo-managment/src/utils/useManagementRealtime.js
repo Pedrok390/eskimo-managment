@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../config/environment.js";
+
 import {
     useCallback,
     useEffect,
@@ -15,8 +17,7 @@ import {
 } from "./useSettingsRequest"
 
 const BASE_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:3000"
+    API_BASE_URL
 ).replace(/\/+$/, "")
 
 const CACHE_BATCH_INTERVAL = 300

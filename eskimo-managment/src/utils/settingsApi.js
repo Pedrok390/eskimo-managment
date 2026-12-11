@@ -1,6 +1,7 @@
+import { API_BASE_URL } from "../config/environment.js";
+
 const BASE_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:3000"
+    API_BASE_URL
 ).replace(/\/+$/, "")
 
 // =====================================
@@ -61,6 +62,30 @@ const encode = value => encodeURIComponent(value)
 // =====================================
 
 const settingsApi = {
+
+    getFiscalCertificate(storeId, signal) {
+        return request("/stores/" + encode(storeId) + "/fiscal-certificate", { signal })
+    },
+
+    saveFiscalCertificate(storeId, body) {
+        return request("/stores/" + encode(storeId) + "/fiscal-certificate", {
+            method: "PUT",
+            body,
+            signal: AbortSignal.timeout(30000)
+        })
+    },
+
+    getFiscalProducts(storeId, signal) {
+        return request("/stores/" + encode(storeId) + "/fiscal-products", { signal })
+    },
+
+    updateFiscalProducts(storeId, body) {
+        return request("/stores/" + encode(storeId) + "/fiscal-products", {
+            method: "PUT",
+            body,
+            signal: AbortSignal.timeout(20000)
+        })
+    },
 
     // =====================================
     // UNIDADES
@@ -209,6 +234,24 @@ const settingsApi = {
         )
     }
 
+}
+
+export function loadFiscalCertificate(storeId, signal) {
+    return request(
+        "/stores/" + encode(storeId) + "/fiscal-certificate",
+        { signal }
+    )
+}
+
+export function submitFiscalCertificate(storeId, body) {
+    return request(
+        "/stores/" + encode(storeId) + "/fiscal-certificate",
+        {
+            method: "PUT",
+            body,
+            signal: AbortSignal.timeout(30000)
+        }
+    )
 }
 
 export default settingsApi

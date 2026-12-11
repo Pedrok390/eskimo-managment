@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../config/environment.js";
+
 
 import pdvApi, {
     PDV_TEST_ENABLED
@@ -8,8 +10,7 @@ import pdvApi, {
 // =====================================
 
 const BASE_URL = (
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:3000"
+    API_BASE_URL
 ).replace(/\/+$/, "")
 
 export const DENOMINATIONS = [
