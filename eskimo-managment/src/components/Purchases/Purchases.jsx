@@ -1280,11 +1280,17 @@ export default function Purchases() {
         storesError
     } = useContext(CurrentUserContext)
 
+    const canAccessPurchases =
+        ["owner", "employee"].includes(
+            currentUser?.role
+        )
+
     return (
         <main className="purchases">
-            {currentUser?.role !== "owner" ? (
+            {!canAccessPurchases ? (
                 <Notice error>
-                    Área exclusiva do proprietário.
+                    Seu usuário não possui permissão
+                    para acessar a gestão de compras.
                 </Notice>
             ) : storesLoading ? (
                 <Notice>Carregando unidade...</Notice>

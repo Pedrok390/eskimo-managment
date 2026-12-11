@@ -6353,6 +6353,9 @@ export default function FactoryOrders({
     const { currentUser } =
         useContext(CurrentUserContext)
 
+    const canManageEmailSettings =
+        currentUser?.role === "owner"
+
     const pendingKey =
         "factory-order-pending:" +
         (currentUser?._id || currentUser?.id) +
@@ -7292,19 +7295,21 @@ export default function FactoryOrders({
 
             
 
-            <FactoryOrderEmailSettings
+            {canManageEmailSettings && (
+                <FactoryOrderEmailSettings
 
-                key={
-                    String(storeId) +
-                    ":" +
-                    String(supplierId)
-                }
+                    key={
+                        String(storeId) +
+                        ":" +
+                        String(supplierId)
+                    }
 
-                storeId={storeId}
+                    storeId={storeId}
 
-                supplierId={supplierId}
+                    supplierId={supplierId}
 
-            />
+                />
+            )}
 
             {pending && (
 

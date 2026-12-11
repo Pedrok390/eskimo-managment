@@ -238,7 +238,7 @@ export default function Sidebar({ handleLogout }) {
                         </SidebarLink>
                     )}
 
-                    {isOwner && (
+                    {canOperate && (
                         <SidebarLink
                             to="/purchases"
                             icon={FiTruck}
