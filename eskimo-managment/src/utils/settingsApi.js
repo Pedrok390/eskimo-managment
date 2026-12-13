@@ -156,6 +156,26 @@ const settingsApi = {
         return request("/stores", { signal })
     },
 
+    getOnlineHours(storeId, signal) {
+
+        return request(
+            "/stores/" + encode(storeId) + "/online-hours",
+            { signal }
+        )
+    },
+
+    updateOnlineHours(storeId, body) {
+
+        return request(
+            "/stores/" + encode(storeId) + "/online-hours",
+            {
+                method: "PUT",
+                body,
+                signal: AbortSignal.timeout(20000)
+            }
+        )
+    },
+
     getCashSettings(storeId, signal) {
         return request(
             `/stores/${encode(storeId)}/cash-settings`,

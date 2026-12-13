@@ -18,6 +18,8 @@ import PaymentTerminals from "./PaymentTerminals"
 import FiscalSettings from "./FiscalSettings"
 import FiscalProducts from "./FiscalProducts"
 
+import OnlineHours from "./OnlineHours"
+
 // =====================================
 // ABAS
 // =====================================
@@ -34,6 +36,10 @@ const TABS = [
     {
         id: "machines",
         label: "Maquininhas"
+    },
+    {
+        id: "onlineHours",
+        label: "Horarios da loja online"
     },
     {
         id: "fiscal",
@@ -691,6 +697,17 @@ function SettingsWorkspace({ userId }) {
                     )}
 
                     {/* CONFIGURAÇÕES FISCAIS */}
+
+                    {activeTab === "onlineHours" && (
+
+                        <OnlineHours
+                            key={store._id}
+                            store={store}
+                            busy={busy}
+                            onBusyChange={setBusy}
+                        />
+
+                    )}
 
                     {activeTab === "fiscalProducts" && (
     <FiscalProducts
