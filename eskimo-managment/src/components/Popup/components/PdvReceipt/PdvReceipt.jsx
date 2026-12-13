@@ -171,12 +171,32 @@ function ReceiptContent({ receipt }) {
                 </p>
 
                 <p>
-                    <span>Desconto</span>
+                    <span>Desconto promocional</span>
 
                     <span>
                         {money(totals.discountInCents)}
                     </span>
                 </p>
+
+                {(totals.manualDiscountInCents ?? 0) > 0 && (
+                    <p>
+                        <span>Desconto manual</span>
+
+                        <span>
+                            {money(totals.manualDiscountInCents)}
+                        </span>
+                    </p>
+                )}
+
+                {(totals.manualSurchargeInCents ?? 0) > 0 && (
+                    <p>
+                        <span>Acréscimo manual</span>
+
+                        <span>
+                            {money(totals.manualSurchargeInCents)}
+                        </span>
+                    </p>
+                )}
 
                 <p>
                     <span>Quantidade de itens</span>

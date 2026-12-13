@@ -142,6 +142,7 @@ async function getHistory({
     storeId,
     date,
     channel = "all",
+    saleType = "all",
     page = 1,
     limit = 50,
     signal
@@ -149,6 +150,7 @@ async function getHistory({
     const params = new URLSearchParams({
         date,
         channel,
+        saleType,
         page: String(page),
         limit: String(limit)
     })
@@ -161,6 +163,7 @@ async function getHistory({
     if (
         !Array.isArray(data.sales) ||
         !data.pagination ||
+        data.saleType !== saleType ||
         data.date !== date ||
         String(data.store?._id) !== String(storeId)
     ) {

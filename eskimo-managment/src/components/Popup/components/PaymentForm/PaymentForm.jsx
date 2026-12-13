@@ -99,6 +99,34 @@ function PaymentIcon({ type }) {
 // FORMULÁRIO DE PAGAMENTOS
 // =====================================
 
+const FISCAL_PAYMENT_OPTIONS = {
+    pix: [
+        {
+            value: "pix_static",
+            label: "Pix por chave ou QR Code fixo"
+        },
+        {
+            value: "pix_dynamic",
+            label: "Pix com QR Code dinâmico"
+        }
+    ],
+
+    voucher: [
+        {
+            value: "food_voucher",
+            label: "Vale-alimentação"
+        },
+        {
+            value: "meal_voucher",
+            label: "Vale-refeição"
+        },
+        {
+            value: "gift_voucher",
+            label: "Vale-presente"
+        }
+    ]
+}
+
 export default function PaymentForm({
     storeId,
     totalInCents,
@@ -125,6 +153,13 @@ export default function PaymentForm({
     )
 
     const [method, setMethod] = useState("cash")
+
+    const [fiscalPaymentType, setFiscalPaymentType] =
+        useState("")
+
+    const fiscalOptions = saleType === "fiscal"
+        ? FISCAL_PAYMENT_OPTIONS[method] || []
+        : []
     const [pixSource, setPixSource] = useState("direct")
     const [terminalId, setTerminalId] = useState("")
     const [installments, setInstallments] = useState("1")
@@ -137,6 +172,13 @@ export default function PaymentForm({
     const [amount, setAmount] = useState(
         inputMoney(Math.max(0, totalInCents - initialPaid))
     )
+
+    // null significa pagamento com valor exato.
+    // Um valor informado manualmente representa
+    // o dinheiro entregue pelo cliente.
+
+    const [cashReceived, setCashReceived] =
+        useState(null)
 
     const [error, setError] = useState("")
     const [reviewing, setReviewing] = useState(false)
@@ -175,12 +217,36 @@ export default function PaymentForm({
 
     const amountInCents = parseMoney(amount)
 
-    const currentChange =
-        method === "cash" && amountInCents !== null
+    const receivedInCents =
+        method === "cash"
 
-            ? Math.max(0, amountInCents - Math.max(0, remaining))
+            ? parseMoney(cashReceived ?? amount)
+
+            : amountInCents
+
+    const currentChange =
+        method === "cash" &&
+        amountInCents !== null &&
+        receivedInCents !== null
+
+            ? Math.max(
+                0,
+                receivedInCents - amountInCents
+            )
 
             : 0
+
+    const invalidPaymentAmount =
+        amountInCents === null ||
+        amountInCents <= 0 ||
+        amountInCents > remaining
+
+    const invalidCashReceived =
+        method === "cash" &&
+        (
+            receivedInCents === null ||
+            receivedInCents < amountInCents
+        )
 
     // =====================================
     // ALTERAR FORMA DE PAGAMENTO
@@ -188,6 +254,8 @@ export default function PaymentForm({
 
     function changeMethod(nextMethod) {
         setMethod(nextMethod)
+        setCashReceived(null)
+        setFiscalPaymentType("")
         setAmount(inputMoney(Math.max(0, remaining)))
         setTerminalId("")
         setInstallments("1")
@@ -224,10 +292,18 @@ export default function PaymentForm({
             return
         }
 
-        if (method !== "cash" && amountInCents > remaining) {
+        if (amountInCents > remaining) {
             setError(
-                "O valor não pode ultrapassar o saldo restante. " +
-                "Troco somente em dinheiro."
+                "O valor do pagamento não pode ultrapassar " +
+                "o saldo restante da compra."
+            )
+            return
+        }
+
+        if (invalidCashReceived) {
+            setError(
+                "O dinheiro entregue deve ser igual ou " +
+                "superior ao valor a pagar."
             )
             return
         }
@@ -256,17 +332,28 @@ export default function PaymentForm({
             return
         }
 
-        const applied = Math.min(amountInCents, remaining)
+        if (
+            fiscalOptions.length > 0 &&
+
+            !fiscalOptions.some(
+                option => option.value === fiscalPaymentType
+            )
+        ) {
+            setError("Selecione o tipo fiscal do pagamento.")
+            return
+        }
+
+        const applied = amountInCents
 
         const nextPayment = {
             method,
 
             amountInCents: applied,
 
-            receivedInCents: amountInCents,
+            receivedInCents,
 
             changeInCents:
-                method === "cash" ? amountInCents - applied : 0,
+                method === "cash" ? currentChange : 0,
 
             terminalId:
                 needsTerminal ? String(selectedTerminal._id) : null,
@@ -278,11 +365,16 @@ export default function PaymentForm({
 
             pixSource: method === "pix" ? pixSource : null,
 
+            ...(fiscalOptions.length > 0
+                ? { fiscalPaymentType }
+                : {}),
+
             processingMode: "manual"
         }
 
         setPayments(current => [...current, nextPayment])
         setAmount(inputMoney(remaining - applied))
+        setCashReceived(null)
     }
 
     // =====================================
@@ -301,6 +393,7 @@ export default function PaymentForm({
 
         setPayments(next)
         setAmount(inputMoney(totalInCents - nextPaid))
+        setCashReceived(null)
         setError("")
     }
 
@@ -322,6 +415,24 @@ export default function PaymentForm({
         }
 
         for (const payment of payments) {
+            const options = saleType === "fiscal"
+                ? FISCAL_PAYMENT_OPTIONS[payment.method]
+                : null
+
+            if (
+                options &&
+
+                !options.some(
+                    option =>
+                        option.value === payment.fiscalPaymentType
+                )
+            ) {
+                throw new Error(
+                    "Remova e adicione novamente o pagamento " +
+                    "para informar sua classificação fiscal."
+                )
+            }
+
             const {
                 amountInCents: value,
                 receivedInCents,
@@ -414,6 +525,18 @@ export default function PaymentForm({
                                     item => item.id === payment.method
                                 )?.label}
                             </strong>
+
+                            {payment.fiscalPaymentType && (
+                                <small>
+                                    {FISCAL_PAYMENT_OPTIONS[
+                                        payment.method
+                                    ]?.find(
+                                        option =>
+                                            option.value ===
+                                            payment.fiscalPaymentType
+                                    )?.label}
+                                </small>
+                            )}
 
                             {payment.terminalName && (
                                 <small>{payment.terminalName}</small>
@@ -555,6 +678,35 @@ export default function PaymentForm({
                                 </label>
                             )}
 
+                            {fiscalOptions.length > 0 && (
+                                <label>
+                                    Tipo fiscal do pagamento
+
+                                    <select
+                                        value={fiscalPaymentType}
+                                        onChange={event => {
+                                            setFiscalPaymentType(
+                                                event.target.value
+                                            )
+                                            setError("")
+                                        }}
+                                    >
+                                        <option value="">
+                                            Selecione o tipo
+                                        </option>
+
+                                        {fiscalOptions.map(option => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            )}
+
                             {needsTerminal && (
                                 <>
 
@@ -646,7 +798,7 @@ export default function PaymentForm({
 
                             <label>
                                 {method === "cash"
-                                    ? "Valor entregue pelo cliente (R$)"
+                                    ? "Valor a pagar em dinheiro (R$)"
                                     : "Valor do pagamento (R$)"}
 
                                 <input
@@ -660,6 +812,32 @@ export default function PaymentForm({
                                 />
                             </label>
 
+                            {method === "cash" && (
+
+                                <label>
+                                    Valor entregue pelo cliente (R$)
+
+                                    <input
+                                        type="text"
+                                        inputMode="decimal"
+                                        value={cashReceived ?? amount}
+                                        placeholder="0,00"
+                                        onChange={event => {
+                                            const value = event.target.value
+
+                                            if (
+                                                /^\d*(?:[.,]\d{0,2})?$/
+                                                    .test(value)
+                                            ) {
+                                                setCashReceived(value)
+                                                setError("")
+                                            }
+                                        }}
+                                    />
+                                </label>
+
+                            )}
+
                             <div className="payment-form__quick-values">
 
                                 {method === "cash" &&
@@ -669,7 +847,7 @@ export default function PaymentForm({
                                             className="pdv__secondary-button"
                                             key={value}
                                             onClick={() =>
-                                                changeAmount(inputMoney(value))
+                                                setCashReceived(inputMoney(value))
                                             }
                                         >
                                             R$ {value / 100}
@@ -679,18 +857,41 @@ export default function PaymentForm({
                                 <button
                                     type="button"
                                     className="pdv__secondary-button"
-                                    onClick={() =>
-                                        changeAmount(
-                                            inputMoney(Math.max(0, remaining))
-                                        )
-                                    }
+                                    onClick={() => {
+                                        if (method === "cash") {
+                                            setCashReceived(null)
+                                            setError("")
+                                        } else {
+                                            changeAmount(
+                                                inputMoney(Math.max(0, remaining))
+                                            )
+                                        }
+                                    }}
                                 >
                                     Valor exato
                                 </button>
 
                             </div>
 
-                            {currentChange > 0 && remaining > 0 && (
+                            {method === "cash" &&
+                                !invalidPaymentAmount &&
+                                !invalidCashReceived && (
+
+                                <div className="payment-form__summary">
+                                    <span>
+                                        Saldo após este pagamento
+                                    </span>
+
+                                    <strong>
+                                        {money(remaining - amountInCents)}
+                                    </strong>
+                                </div>
+
+                            )}
+
+                            {currentChange > 0 &&
+                                !invalidPaymentAmount &&
+                                !invalidCashReceived && (
                                 <div className="payment-form__change">
                                     <span>Troco deste pagamento</span>
                                     <strong>{money(currentChange)}</strong>
@@ -703,7 +904,8 @@ export default function PaymentForm({
                                 disabled={
                                     !validTotal ||
                                     remaining <= 0 ||
-                                    !amountInCents ||
+                                    invalidPaymentAmount ||
+                                    invalidCashReceived ||
                                     (needsTerminal && (
                                         !terminalReady ||
                                         !selectedTerminal

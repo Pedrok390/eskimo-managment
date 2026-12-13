@@ -125,6 +125,16 @@ function FiscalProductsForm({
         config.productRules.map(r => [r.storeProductId, r])
     )
 
+    // =====================================
+    // GTIN PENDENTE
+    // =====================================
+
+    const missingGtinCount = data.catalog.filter(product =>
+
+        !(productRules.get(product.storeProductId)?.gtin || "").trim()
+
+    ).length
+
     const effectiveProfile = product =>
         productRules.get(product.storeProductId)?.profileId ||
         categoryRules.get(product.category) ||
@@ -223,6 +233,60 @@ function FiscalProductsForm({
                     ),
                     ...(rule.profileId || rule.gtin ? [rule] : [])
                 ]
+            }
+        })
+
+        mutation.clearMessages()
+    }
+
+    // =====================================
+    // PREENCHER GTIN EM MASSA
+    // =====================================
+
+    function fillMissingGtin() {
+
+        if (disabled || missingGtinCount === 0) return
+
+        setConfig(previous => {
+
+            const rules = new Map(
+
+                previous.productRules.map(rule => [
+
+                    rule.storeProductId,
+
+                    rule
+                ])
+            )
+
+            for (const product of data.catalog) {
+
+                const id = product.storeProductId
+
+                const existing = rules.get(id)
+
+                // Preservar qualquer GTIN ja preenchido.
+
+                if ((existing?.gtin || "").trim()) {
+
+                    continue
+                }
+
+                rules.set(id, {
+
+                    storeProductId: id,
+
+                    profileId: existing?.profileId || "",
+
+                    gtin: "SEM GTIN"
+                })
+            }
+
+            return {
+
+                ...previous,
+
+                productRules: [...rules.values()]
             }
         })
 
@@ -413,7 +477,23 @@ function FiscalProductsForm({
 
                         Apenas sem perfil
                     </label>
+
+                    <button
+                        type="button"
+                        className="settings__button-secondary"
+                        disabled={disabled || missingGtinCount === 0}
+                        onClick={fillMissingGtin}
+                    >
+                        Preencher vazios com SEM GTIN ({missingGtinCount})
+                    </button>
                 </div>
+
+                <p className="settings__description">
+                    Use o preenchimento em massa somente para produtos
+                    que realmente nao possuem GTIN.
+                    Os codigos ja cadastrados serao preservados.
+                    As alteracoes serao enviadas apenas ao salvar.
+                </p>
 
                 <div className="fiscal-products__table-wrapper">
                     <table className="fiscal-products__table">

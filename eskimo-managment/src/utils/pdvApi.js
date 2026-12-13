@@ -71,6 +71,8 @@ async function calculateCart({
     cashRegisterId,
     cashSessionId,
     items,
+    manualDiscountCents = 0,
+    manualSurchargeCents = 0,
     signal
 }) {
     const data = await request(
@@ -83,7 +85,9 @@ async function calculateCart({
                 storeId,
                 cashRegisterId,
                 cashSessionId,
-                items
+                items,
+                manualDiscountCents,
+                manualSurchargeCents
             }
         }
     )
@@ -150,7 +154,9 @@ async function createSale(payload) {
             body: payload,
 
             signal: AbortSignal.timeout(
-                SALE_TIMEOUT
+                payload.saleType === "fiscal"
+                    ? 90000
+                    : SALE_TIMEOUT
             )
         }
     )
@@ -269,7 +275,68 @@ function getEnvironmentKey() {
     return BASE_URL
 }
 
+async function recoverFiscalPreview(payload) {
+
+    if (!PDV_TEST_ENABLED) {
+
+        throw new Error(
+            "Registro de vendas de teste desabilitado."
+        )
+    }
+
+    const storeId = encodeURIComponent(
+        payload.storeId
+    )
+
+    const requestId = encodeURIComponent(
+        payload.requestId
+    )
+
+    const path =
+        "/pdv/sales/store/" + storeId +
+        "/" + requestId + "/fiscal-preview"
+
+    const data = await request(path, {
+
+        method: "POST",
+
+        signal: AbortSignal.timeout(90000)
+    })
+
+    const sale = validateSaleResponse(
+        data,
+        payload
+    )
+
+    const preview = sale.fiscalPreview
+
+    if (
+
+        !preview ||
+
+        !["pending", "signed_offline"].includes(
+            preview.status
+        ) ||
+
+        preview.experimental !== true ||
+
+        preview.authorized !== false ||
+
+        preview.transmitted !== false
+
+    ) {
+
+        throw new Error(
+            "Resultado fiscal experimental inválido."
+        )
+    }
+
+    return sale
+}
+
 const pdvApi = {
+
+    recoverFiscalPreview,
     calculateCart,
     createSale,
     getSaleByRequestId,

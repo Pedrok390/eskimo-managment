@@ -146,14 +146,18 @@ export default function useCartCalculation({
     cartKey,
     catalog,
     enabled,
-    revision = 0
+    revision = 0,
+    manualDiscountCents = 0,
+    manualSurchargeCents = 0
 }) {
     const key = JSON.stringify([
         storeId,
         cashRegisterId,
         cashSessionId,
         revision,
-        cartKey
+        cartKey,
+        manualDiscountCents,
+        manualSurchargeCents
     ])
 
     const scopeRef = useRef(null)
@@ -272,6 +276,10 @@ export default function useCartCalculation({
 
                         items: JSON.parse(cartKey),
 
+                        manualDiscountCents,
+
+                        manualSurchargeCents,
+
                         signal
                     })
                 })
@@ -290,6 +298,25 @@ export default function useCartCalculation({
 
                     const calculation =
                         validateCalculation(response)
+
+                    if (
+                        toCents(
+                            calculation.manualDiscount
+                        ) !== manualDiscountCents ||
+
+                        toCents(
+                            calculation.manualSurcharge
+                        ) !== manualSurchargeCents ||
+
+                        toCents(calculation.subtotal) -
+                            manualDiscountCents +
+                            manualSurchargeCents !==
+                                toCents(calculation.total)
+                    ) {
+                        throw new Error(
+                            "Os ajustes da venda não foram confirmados."
+                        )
+                    }
 
                     scope.result = calculation
                     scope.checkedAt = Date.now()
@@ -368,7 +395,9 @@ export default function useCartCalculation({
         storeId,
         cashRegisterId,
         cashSessionId,
-        cartKey
+        cartKey,
+        manualDiscountCents,
+        manualSurchargeCents
     ])
 
     // =====================================

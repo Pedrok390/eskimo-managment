@@ -76,6 +76,22 @@ function money(value) {
     })
 }
 
+function parseManualAdjustment(value) {
+    if (value === "") return 0
+
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(value)) {
+        return null
+    }
+
+    const cents = toCents(
+        Number(value.replace(",", "."))
+    )
+
+    return cents !== null && cents <= 1000000000
+        ? cents
+        : null
+}
+
 function normalizeSearch(value) {
     return String(value || "")
         .normalize("NFD")
@@ -329,10 +345,50 @@ function SaleResultPopup({ saleFlow }) {
                 </div>
 
                 {sale.fiscalRequested && (
-                    <p className="payment-form__notice">
-                        Solicitação de nota fiscal registrada.
-                        A NFC-e ainda não foi emitida.
-                    </p>
+                    <>
+                        {sale.fiscalPreview?.status === "signed_offline" ? (
+                            <>
+                                <p className="payment-form__reviewed-status">
+                                    NFC-e de teste assinada e armazenada.
+                                </p>
+
+                                <p className="payment-form__notice">
+                                    Documento experimental em homologação,
+                                    ainda não transmitido à SEFAZ.
+                                    Sem valor fiscal.
+                                </p>
+                            </>
+                        ) : (
+                            <p className="payment-form__notice">
+                                Venda registrada. Documento fiscal pendente.
+                                Não registre novamente esta venda.
+                            </p>
+                        )}
+
+                        {sale.fiscalPreview?.status !== "signed_offline" && (
+
+                            <div className="confirmation__actions">
+
+                                <button
+                                    type="button"
+                                    className="confirmation__submit"
+                                    disabled={busy}
+                                    onClick={saleFlow.recoverFiscal}
+                                >
+                                    {busy
+                                        ? "Recuperando NFC-e..."
+                                        : "Recuperar NFC-e"}
+                                </button>
+
+                            </div>
+                        )}
+
+                        {sale.fiscalPreview?.reason && (
+                            <small className="payment-form__notice">
+                                Referência: {sale.fiscalPreview.reason}
+                            </small>
+                        )}
+                    </>
                 )}
 
                 {(error || storageError) && (
@@ -660,14 +716,74 @@ function PdvWorkspace({
         [cart, productMap]
     )
 
+    // Vincular os ajustes ao carrinho atual.
+    // Nao carregar desconto de outra venda.
+
+    const adjustmentScope =
+        JSON.stringify([draft.requestId, cartKey])
+
+    const [adjustmentDraft, setAdjustmentDraft] =
+        useState({
+            scope: adjustmentScope,
+            discount: "",
+            surcharge: ""
+        })
+
+    const adjustments =
+        adjustmentDraft.scope === adjustmentScope
+
+            ? adjustmentDraft
+
+            : {
+                scope: adjustmentScope,
+                discount: "",
+                surcharge: ""
+            }
+
+    if (adjustmentDraft.scope !== adjustmentScope) {
+        setAdjustmentDraft(adjustments)
+    }
+
+    const manualDiscountCents =
+        parseManualAdjustment(adjustments.discount)
+
+    const manualSurchargeCents =
+        parseManualAdjustment(adjustments.surcharge)
+
+    const adjustmentsValid =
+        manualDiscountCents !== null &&
+        manualSurchargeCents !== null
+
+    function changeAdjustment(field, value) {
+        if (
+            locked ||
+            finalizingRef.current ||
+            submittingRef.current
+        ) return
+
+        if (!/^\d*(?:[.,]\d{0,2})?$/.test(value)) {
+            return
+        }
+
+        setAdjustmentDraft({
+            ...adjustments,
+            [field]: value
+        })
+
+        setPaymentReview(null)
+        setPaymentNotice("")
+    }
+
     const quote = useCartCalculation({
         storeId: store._id,
         cashRegisterId: register._id,
         cashSessionId: session._id,
         cartKey,
         catalog: data,
-        enabled: canOperate,
-        revision: quoteRevision
+        enabled: canOperate && adjustmentsValid,
+        revision: quoteRevision,
+        manualDiscountCents: manualDiscountCents ?? 0,
+        manualSurchargeCents: manualSurchargeCents ?? 0
     })
 
     const calculation = quote.calculation
@@ -724,6 +840,7 @@ function PdvWorkspace({
 
     const canFinalize =
         !locked &&
+        adjustmentsValid &&
         cart.length > 0 &&
         Boolean(preview) &&
         Boolean(draft.requestId) &&
@@ -1235,6 +1352,18 @@ function PdvWorkspace({
                 expectedTotalInCents:
                     paymentReview.totalInCents,
 
+                ...(manualDiscountCents > 0
+
+                    ? { manualDiscountCents }
+
+                    : {}),
+
+                ...(manualSurchargeCents > 0
+
+                    ? { manualSurchargeCents }
+
+                    : {}),
+
                 items: cart.map(item => ({
                     productId: item.productId,
                     quantity: item.quantity
@@ -1261,6 +1390,13 @@ function PdvWorkspace({
 
                         pixSource:
                             payment.pixSource ?? null,
+
+                        ...(payment.fiscalPaymentType
+                            ? {
+                                fiscalPaymentType:
+                                    payment.fiscalPaymentType
+                            }
+                            : {}),
 
                         processingMode: "manual"
                     })
@@ -1936,6 +2072,76 @@ function PdvWorkspace({
                                             ? "Calculando..."
                                             : "Não conferido"}
                             </span>
+
+                        </div>
+
+                        {/* AJUSTES MANUAIS */}
+
+                        <div className="pdv__manual-adjustments">
+
+                            <label>
+                                <span>Desconto manual</span>
+
+                                <div className="pdv__adjustment-input">
+                                    <span>R$</span>
+
+                                    <input
+                                        type="text"
+                                        inputMode="decimal"
+                                        placeholder="0,00"
+                                        value={adjustments.discount}
+                                        disabled={
+                                            locked || !cart.length
+                                        }
+                                        onChange={event =>
+                                            changeAdjustment(
+                                                "discount",
+                                                event.target.value
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </label>
+
+                            <label>
+                                <span>Acréscimo manual</span>
+
+                                <div className="pdv__adjustment-input">
+                                    <span>R$</span>
+
+                                    <input
+                                        type="text"
+                                        inputMode="decimal"
+                                        placeholder="0,00"
+                                        value={adjustments.surcharge}
+                                        disabled={
+                                            locked || !cart.length
+                                        }
+                                        onChange={event =>
+                                            changeAdjustment(
+                                                "surcharge",
+                                                event.target.value
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </label>
+
+                            {!adjustmentsValid && (
+                                <small className="pdv__adjustment-error">
+                                    Informe valores monetários válidos.
+                                </small>
+                            )}
+
+                            {quote.loading &&
+                                (
+                                    manualDiscountCents > 0 ||
+                                    manualSurchargeCents > 0
+                                ) && (
+                                    <small>
+                                        Conferindo ajustes...
+                                    </small>
+                                )}
 
                         </div>
 

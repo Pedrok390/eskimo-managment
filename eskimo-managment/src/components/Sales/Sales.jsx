@@ -601,6 +601,14 @@ function SaleRow({
                     {formatTime(sale.soldAt)}
                 </small>
 
+                <small>
+                    {sale.fiscal?.issued
+                        ? "NFC-e - Emissão registrada"
+                        : sale.fiscal?.requested
+                            ? "NFC-e - Não emitida"
+                            : "Pedido"}
+                </small>
+
                 {sale.legacy && (
                     <small>Registro antigo</small>
                 )}
@@ -696,6 +704,7 @@ function SalesWorkspace({ store }) {
     const [filters, setFilters] = useState(() => ({
         date: today(),
         channel: "all",
+        saleType: "all",
         page: 1
     }))
 
@@ -724,6 +733,7 @@ function SalesWorkspace({ store }) {
             storeId: store._id,
             date: filters.date,
             channel: filters.channel,
+            saleType: filters.saleType,
             page: filters.page,
             limit: 50,
             signal: controller.signal
@@ -760,6 +770,7 @@ function SalesWorkspace({ store }) {
         store._id,
         filters.date,
         filters.channel,
+        filters.saleType,
         filters.page,
         revision
     ])
@@ -954,6 +965,32 @@ function SalesWorkspace({ store }) {
                     </select>
                 </label>
 
+                <label>
+                    Tipo de venda
+
+                    <select
+                        value={filters.saleType}
+                        disabled={Boolean(dialog)}
+                        onChange={event =>
+                            changeFilters({
+                                saleType: event.target.value
+                            })
+                        }
+                    >
+                        <option value="all">
+                            Todas as vendas
+                        </option>
+
+                        <option value="order">
+                            Vendas - Pedido
+                        </option>
+
+                        <option value="fiscal">
+                            Vendas - NFC-e
+                        </option>
+                    </select>
+                </label>
+
                 <span className="sales-history__test-label">
                     Ambiente de testes
                 </span>
@@ -974,6 +1011,12 @@ function SalesWorkspace({ store }) {
                             {formatDate(filters.date)}
                             {" · "}
                             {CHANNELS[filters.channel]}
+                            {" · "}
+                            {{
+                                all: "Todas as vendas",
+                                order: "Pedido",
+                                fiscal: "NFC-e"
+                            }[filters.saleType]}
                         </p>
 
                     </div>

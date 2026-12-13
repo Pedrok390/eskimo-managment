@@ -426,6 +426,60 @@ export default function usePdvSale(userId) {
     // LIBERAR PRÓXIMO ATENDIMENTO
     // =====================================
 
+    async function recoverFiscal() {
+
+        const requestId = record?.payload?.requestId
+
+        return runExclusive(async () => {
+
+            const current = readSaleJournal(userId)
+
+            if (
+
+                current?.phase !== "confirmed" ||
+
+                current.acknowledged ||
+
+                current.payload.requestId !== requestId ||
+
+                current.sale?.fiscalRequested !== true
+
+            ) {
+
+                publish(current)
+
+                return
+            }
+
+            const sale = await pdvApi.recoverFiscalPreview(
+                current.payload
+            )
+
+            if (
+
+                sale.orderId !== current.sale.orderId ||
+
+                sale._id !== current.sale._id
+
+            ) {
+
+                throw new Error(
+                    "Documento incompatível com a venda original."
+                )
+            }
+
+            // Atualizar somente a situacao fiscal.
+            // Nao recriar venda nem modificar carrinho.
+
+            writeJournal({
+
+                ...current,
+
+                sale
+            })
+        })
+    }
+
     async function acknowledge() {
         const requestId =
             record?.payload?.requestId
@@ -492,6 +546,7 @@ export default function usePdvSale(userId) {
         start,
         lookup,
         retry,
+        recoverFiscal,
         acknowledge,
         sync
     }
