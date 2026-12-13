@@ -63,6 +63,67 @@ const encode = value => encodeURIComponent(value)
 
 const settingsApi = {
 
+    // =====================================
+    // VERIFICACOES FISCAIS
+    // =====================================
+
+    recordFiscalVerification(storeId, body) {
+
+        return request(
+            "/stores/" +
+            encode(storeId) +
+            "/fiscal-verification/manual",
+
+            {
+                method: "POST",
+                body,
+                signal: AbortSignal.timeout(20000)
+            }
+        )
+    },
+
+    runFiscalVerification(storeId) {
+
+        return request(
+
+            "/stores/" +
+            encode(storeId) +
+            "/fiscal-verification/automatic",
+
+            {
+                method: "POST",
+
+                body: {},
+
+                signal: AbortSignal.timeout(150000)
+            }
+        )
+    },
+
+    getFiscalVerification(storeId, signal) {
+
+        return request(
+
+            "/stores/" +
+            encode(storeId) +
+            "/fiscal-verification",
+
+            { signal }
+        )
+    },
+
+    getFiscalVerificationHistory(storeId, signal) {
+
+        return request(
+
+            "/stores/" +
+            encode(storeId) +
+            "/fiscal-verification/history",
+
+            { signal }
+        )
+    },
+
     getFiscalCertificate(storeId, signal) {
         return request("/stores/" + encode(storeId) + "/fiscal-certificate", { signal })
     },

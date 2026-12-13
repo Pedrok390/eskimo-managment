@@ -1,4 +1,5 @@
 import FiscalCertificate from "./FiscalCertificate"
+import FiscalVerification from "./FiscalVerification"
 import {
     useEffect,
     useRef,
@@ -75,7 +76,7 @@ function buildForm(settings) {
 function normalizeCnpj(value) {
     return value
         .toUpperCase()
-        .replace(/[.\-\/\s]/g, "")
+        .replace(/[.\s/-]/g, "")
 }
 
 // =====================================
@@ -272,9 +273,7 @@ function FiscalStatus({ settings }) {
                     "settings__status " +
                     "settings__status--neutral"
                 }>
-                    {settings.registrationVerified
-                        ? "Verificado"
-                        : "Não verificado"}
+                    Consulte as verificações abaixo
                 </span>
 
             </div>
@@ -927,6 +926,13 @@ export default function FiscalSettings({
                 key={"certificate-" + store._id}
                 store={store}
                 issuerConfigured={settings.configured}
+                busy={busy}
+                onBusyChange={onBusyChange}
+            />
+
+            <FiscalVerification
+                key={"verification-" + store._id}
+                store={store}
                 busy={busy}
                 onBusyChange={onBusyChange}
             />

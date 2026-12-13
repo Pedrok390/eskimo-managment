@@ -147,3 +147,147 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* =====================================
+   VERIFICACOES FISCAIS
+   ===================================== */
+
+.fiscal-verification {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+
+/* =====================================
+   CONFERENCIA FISCAL MANUAL
+   ===================================== */
+
+.fiscal-verification__attestation {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 16px 0;
+    cursor: pointer;
+    line-height: 1.6;
+}
+
+.fiscal-verification__attestation input[type="checkbox"] {
+    width: auto;
+    flex: 0 0 auto;
+    margin-top: 4px;
+}
+
+.fiscal-verification__attestation span {
+    min-width: 0;
+}
+
+
+/* =====================================
+   SEGURANCA DO CERTIFICADO DIGITAL
+   ===================================== */
+
+.fiscal-security-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    margin: 14px 0;
+    border: 1px solid #dce3ea;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #263445;
+    min-width: 0;
+}
+
+.fiscal-security-summary__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.fiscal-security-summary__header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.fiscal-security-summary__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #e9edf1;
+    color: #526071;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.fiscal-security-summary__badge--valid {
+    background: #e3f5e9;
+    color: #216b3b;
+}
+
+.fiscal-security-summary__message {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #526071;
+}
+
+.fiscal-security-summary__grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.fiscal-security-summary__item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    min-width: 0;
+    border: 1px solid #e3e8ee;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.fiscal-security-summary__item dt {
+    color: #657385;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.fiscal-security-summary__item dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.fiscal-security-summary__notice {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid #dce3ea;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #657385;
+}
+
+@media (max-width: 600px) {
+
+    .fiscal-security-summary {
+        padding: 12px;
+    }
+
+    .fiscal-security-summary__grid {
+        grid-template-columns: 1fr;
+    }
+}

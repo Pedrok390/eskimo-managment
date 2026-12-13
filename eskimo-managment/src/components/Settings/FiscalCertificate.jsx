@@ -14,7 +14,7 @@ const MAX_FILE_SIZE = 64 * 1024
 
 const STATUS_LABELS = {
     not_configured: "Não configurado",
-    pending_verification: "Aguardando verificação",
+    pending_verification: "Cadastrado",
     verified: "Verificado",
     revoked: "Revogado",
     disabled: "Desabilitado"
@@ -348,9 +348,7 @@ export default function FiscalCertificate({
                                 <div>
                                     <strong>Verificação fiscal</strong>
                                     <p>
-                                    {certificate.registrationVerified
-                                        ? "Verificado"
-                                        : "Pendente"}
+                                    Consulte as verificações fiscais abaixo.
                                 </p>
                                 </div>
                             </div>
