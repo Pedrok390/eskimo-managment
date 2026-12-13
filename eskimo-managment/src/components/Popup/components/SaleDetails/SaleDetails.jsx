@@ -9,6 +9,10 @@ import Popup from "../../Popup"
 
 import SaleHistoryReceipt from "./SaleHistoryReceipt"
 
+import {
+    getFiscalCancellationView
+} from "../../../../utils/fiscalCancellationView"
+
 import SaleCancellation, {
     getCancellationRestriction
 } from "./SaleCancellation"
@@ -582,6 +586,9 @@ export default function SaleDetails({
             currentUser?.role
         )
 
+    const fiscalCancellationView =
+        getFiscalCancellationView(sale)
+
     const cancellationRestriction =
         getCancellationRestriction(
             sale,
@@ -1095,6 +1102,40 @@ export default function SaleDetails({
 
                             <h3>Documento fiscal</h3>
 
+                            {fiscalCancellationView.notice && (
+
+                                <p className="sale-details__notice">
+
+                                    {fiscalCancellationView.notice}
+
+                                </p>
+                            )}
+
+                            {(sale.fiscal?.requested ||
+
+                                sale.fiscal?.issued ||
+
+                                sale.fiscal?.number) && (
+
+                                <p className="sale-details__notice">
+
+                                    Cancelamento fiscal:
+
+                                    {" "}
+
+                                    {currentUser?.role !== "owner"
+
+                                        ? "Acesso exclusivo do propriet\u00e1rio."
+
+                                        : fiscalCancellationView.documentStatus === "not_issued"
+
+                                            ? "Nenhuma NFC-e emitida."
+
+                                            : "Indispon\u00edvel at\u00e9 a habilita\u00e7\u00e3o fiscal."}
+
+                                </p>
+                            )}
+
                             <dl className="sale-details__metadata">
 
                                 <div>
@@ -1118,9 +1159,7 @@ export default function SaleDetails({
                                 <div>
                                     <dt>Situação</dt>
                                     <dd>
-                                        {sale.fiscal?.issued
-                                            ? "Emissão registrada"
-                                            : "Não emitida"}
+                                        {fiscalCancellationView.label}
                                     </dd>
                                 </div>
 

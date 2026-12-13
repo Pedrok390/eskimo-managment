@@ -1,6 +1,10 @@
 
 import { useRef, useState } from "react"
 
+import {
+    getFiscalCancellationView
+} from "../../../../utils/fiscalCancellationView"
+
 import salesHistoryApi from
     "../../../../utils/salesHistoryApi"
 
@@ -83,8 +87,11 @@ export function getCancellationRestriction(
     }
 
     if (
-        sale.fiscal?.issued !== false ||
-        sale.fiscal?.number
+
+        getFiscalCancellationView(
+            sale
+        ).requiresFiscalReview
+
     ) {
         return "Vendas com nota emitida ou situação fiscal desconhecida exigem tratamento específico."
     }
