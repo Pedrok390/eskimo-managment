@@ -84,7 +84,8 @@ export default function Sidebar({ handleLogout }) {
         "/pdv",
         "/sales",
         "/inventory",
-        "/purchases"
+        "/purchases",
+        "/employees"
     ].includes(pathname)
 
     const isOwner =

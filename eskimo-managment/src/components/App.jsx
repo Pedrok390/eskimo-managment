@@ -8,6 +8,10 @@ import ProtectedRoute from "./ProtectedRoute/ProtectedRoute"
 import Login from "./Login/Login"
 
 import api from "../utils/api"
+
+import {
+    processLoginResponse
+} from "../utils/managementLogin"
 import settingsApi from "../utils/settingsApi"
 
 import CurrentUserContext from "../contexts/CurrentUserContext"
@@ -24,6 +28,7 @@ const Purchases = lazy(() => import("./Purchases/Purchases"))
 const Orders = lazy(() => import("./Orders/Orders"))
 const Sales = lazy(() => import("./Sales/Sales"))
 const Cash = lazy(() => import("./Cash/Cash"))
+const Employees = lazy(() => import("./Employees/Employees"))
 const Settings = lazy(() => import("./Settings/Settings"))
 
 const PAGES = [
@@ -35,6 +40,7 @@ const PAGES = [
     { path: "/orders", Component: Orders },
     { path: "/sales", Component: Sales },
     { path: "/cash", Component: Cash },
+    { path: "/employees", Component: Employees },
     { path: "/settings", Component: Settings }
 ]
 
@@ -282,46 +288,86 @@ function App() {
     // LOGIN
     // =====================================
 
-    function handleLogin(email, password) {
+    async function completeLogin(token) {
 
-        return api.signIn(email, password)
-            .then(data => {
+        localStorage.setItem("jwt", token)
 
-                if (!data?.token) {
-                    throw new Error(
-                        "Token não recebido."
-                    )
-                }
+        try {
 
-                localStorage.setItem(
-                    "jwt",
-                    data.token
+            const user = await api.getCurrentUser()
+
+            if (
+                !user ||
+                user.active !== true ||
+                user.mustChangePassword === true ||
+                !["owner", "employee"].includes(user.role)
+            ) {
+
+                throw new Error(
+                    "Nao foi possivel confirmar o acesso."
                 )
+            }
 
-                return api.getCurrentUser()
+            setStoresLoading(true)
+            setCurrentUser(user)
+            setIsLoggedIn(true)
+            setIsAuthChecking(false)
 
-            })
-            .then(user => {
+        } catch (error) {
 
-                setStoresLoading(true)
+            handleLogout()
 
-                setCurrentUser(user)
-                setIsLoggedIn(true)
-                setIsAuthChecking(false)
+            throw error
+        }
+    }
 
-            })
-            .catch(error => {
+    async function handleLogin(email, password) {
 
-                api.logout()
+        handleLogout()
 
-                setCurrentUser(null)
-                setIsLoggedIn(false)
-                setIsAuthChecking(false)
+        try {
 
-                throw error
+            const response =
+                await api.signIn(email, password)
 
-            })
+            return await processLoginResponse(
+                response,
+                completeLogin
+            )
 
+        } catch (error) {
+
+            handleLogout()
+
+            throw error
+        }
+    }
+
+    async function handleChangeTemporaryPassword(
+        token,
+        newPassword
+    ) {
+
+        const response =
+            await api.changeTemporaryPassword(
+                token,
+                newPassword
+            )
+
+        if (
+            response?.mustChangePassword !== false ||
+            typeof response.token !== "string" ||
+            !response.token
+        ) {
+
+            throw new Error(
+                "Nao foi possivel confirmar a troca de senha."
+            )
+        }
+
+        await completeLogin(response.token)
+
+        return true
     }
 
     // =====================================
@@ -399,6 +445,9 @@ function App() {
                         element={
                             <Login
                                 handleLogin={handleLogin}
+                                handleChangeTemporaryPassword={
+                                    handleChangeTemporaryPassword
+                                }
                             />
                         }
                     />

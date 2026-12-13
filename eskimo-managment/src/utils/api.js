@@ -65,6 +65,55 @@ class Api {
         ).then(res => this._checkResponse(res));
     }
 
+    requestPasswordRecovery(email) {
+        return fetch(
+            this._baseUrl + "/users/recover-password",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email }),
+                cache: "no-store"
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
+    verifyPasswordRecovery(email, code) {
+        return fetch(
+            this._baseUrl + "/users/recover-password/verify",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, code }),
+                cache: "no-store"
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
+    changeTemporaryPassword(token, newPassword) {
+        return fetch(
+            this._baseUrl +
+            "/users/change-temporary-password",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: "Bearer " + token
+                },
+
+                body: JSON.stringify({
+                    newPassword
+                }),
+
+                cache: "no-store"
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
     getCurrentUser() {
         return fetch(
             `${this._baseUrl}/users/me`,
@@ -271,11 +320,78 @@ class Api {
     // FUNCIONÁRIOS
     // =====================================
 
-    getEmployees() {
+    getEmployees(storeId, signal) {
+        const query = storeId
+            ? "?storeId=" + encodeURIComponent(storeId)
+            : "";
+
         return fetch(
-            `${this._baseUrl}/users/employees`,
+            this._baseUrl + "/users/employees" + query,
             {
+                headers: this._getJsonHeaders(),
+                cache: "no-store",
+                signal
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
+    createEmployee(data) {
+        return fetch(
+            this._baseUrl + "/users/employees",
+            {
+                method: "POST",
+                headers: this._getJsonHeaders(),
+                body: JSON.stringify(data)
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
+    updateEmployeeAccess(userId, storeId, active) {
+        const action = active ? "enable" : "disable";
+
+        return fetch(
+            this._baseUrl +
+            "/users/employees/" +
+            encodeURIComponent(userId) +
+            "/" + action +
+            "?storeId=" + encodeURIComponent(storeId),
+            {
+                method: "PATCH",
                 headers: this._getJsonHeaders()
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
+    updateEmployee(userId, data) {
+
+        return fetch(
+
+            this._baseUrl +
+            "/users/employees/" +
+            encodeURIComponent(userId),
+
+            {
+
+                method: "PATCH",
+
+                headers: this._getJsonHeaders(),
+
+                body: JSON.stringify(data)
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    resetEmployeePassword(userId, storeId) {
+        return fetch(
+            this._baseUrl +
+            "/users/employees/" +
+            encodeURIComponent(userId) +
+            "/reset-password",
+            {
+                method: "POST",
+                headers: this._getJsonHeaders(),
+                body: JSON.stringify({ storeId })
             }
         ).then(res => this._checkResponse(res));
     }
