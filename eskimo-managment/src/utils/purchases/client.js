@@ -13,7 +13,7 @@ export function validId(value) {
 }
 
 export async function request(path, options = {}) {
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error("Sessão expirada. Faça login novamente.")

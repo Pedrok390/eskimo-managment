@@ -160,7 +160,7 @@ export default function useManagementRealtime(enabled) {
 
             auth: callback => {
                 callback({
-                    token: localStorage.getItem("jwt")
+                    token: sessionStorage.getItem("jwt")
                 })
             }
         })
@@ -255,7 +255,7 @@ export default function useManagementRealtime(enabled) {
                 if (
                     active &&
                     !socket.connected &&
-                    localStorage.getItem("jwt")
+                    sessionStorage.getItem("jwt")
                 ) {
                     socket.connect()
                 }

@@ -19,6 +19,7 @@ import FiscalSettings from "./FiscalSettings"
 import FiscalProducts from "./FiscalProducts"
 
 import OnlineHours from "./OnlineHours"
+import DeliverySettings from "./DeliverySettings"
 
 // =====================================
 // ABAS
@@ -40,6 +41,10 @@ const TABS = [
     {
         id: "onlineHours",
         label: "Horarios da loja online"
+    },
+    {
+        id: "deliverySettings",
+        label: "Logística"
     },
     {
         id: "fiscal",
@@ -705,6 +710,23 @@ function SettingsWorkspace({ userId }) {
                             store={store}
                             busy={busy}
                             onBusyChange={setBusy}
+                        />
+
+                    )}
+
+
+                    {activeTab === "deliverySettings" && (
+
+                        <DeliverySettings
+
+                            key={store._id}
+
+                            store={store}
+
+                            busy={busy}
+
+                            onBusyChange={setBusy}
+
                         />
 
                     )}

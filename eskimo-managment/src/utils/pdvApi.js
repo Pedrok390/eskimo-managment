@@ -20,7 +20,7 @@ async function request(path, {
     body,
     signal
 } = {}) {
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error("Usuário não autenticado")

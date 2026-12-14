@@ -75,7 +75,7 @@ const cache = new Map()
 let cacheToken = null
 
 function getToken() {
-    return localStorage.getItem("jwt")
+    return sessionStorage.getItem("jwt")
 }
 
 function createAbortError() {

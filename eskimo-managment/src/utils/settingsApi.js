@@ -14,7 +14,7 @@ async function request(path, {
     signal
 } = {}) {
 
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error("Usuário não autenticado")
@@ -62,6 +62,41 @@ const encode = value => encodeURIComponent(value)
 // =====================================
 
 const settingsApi = {
+
+    getDeliverySettings(storeId, signal) {
+
+        return request(
+
+            "/stores/" +
+
+            encode(storeId) +
+
+            "/delivery-settings",
+
+            { signal }
+        )
+    },
+
+    updateDeliverySettings(storeId, body) {
+
+        return request(
+
+            "/stores/" +
+
+            encode(storeId) +
+
+            "/delivery-settings",
+
+            {
+
+                method: "PATCH",
+
+                body,
+
+                signal: AbortSignal.timeout(15000)
+            }
+        )
+    },
 
     // =====================================
     // VERIFICACOES FISCAIS

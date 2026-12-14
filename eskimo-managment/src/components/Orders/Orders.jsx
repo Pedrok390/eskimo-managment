@@ -1,3 +1,4 @@
+import OrderActionPortal from "./OrderActionPortal"
 
 import { useEffect, useRef, useState } from "react"
 
@@ -6,6 +7,8 @@ import api from "../../utils/api"
 import { useOrderMonitor } from "./OrderMonitor"
 
 import DeliveryInfo from "./DeliveryInfo"
+import IfoodDeliveryInfo from "./IfoodDeliveryInfo"
+import LalamoveDeliveryInfo from "./LalamoveDeliveryInfo"
 
 // =====================================
 // STATUS
@@ -245,6 +248,15 @@ function OrderDetails({
     canRecover,
     review = false
 }) {
+
+    const [
+
+        orderActionTarget,
+
+        setOrderActionTarget
+
+    ] = useState(null)
+
     const [packageSize, setPackageSize] =
         useState("")
 
@@ -276,12 +288,13 @@ function OrderDetails({
 
     const canRefreshDelivery =
         canDispatch &&
+        delivery?.provider === "uber_direct" &&
         delivery?.canSync
 
     const canRecoverDelivery =
         canRecover &&
         review &&
-        delivery &&
+        delivery?.provider === "uber_direct" &&
         !delivery.providerDeliveryId &&
         (
             delivery.status === "needs_review" ||
@@ -531,6 +544,43 @@ function OrderDetails({
 
                     <div className="order-workspace__detail-column">
 
+                        {/* INFORMAÇÕES UBER DIRECT */}
+
+                        {delivery?.provider === "uber_direct" && (
+                            <DeliveryInfo
+                                delivery={delivery}
+                            />
+                        )}
+
+                        {import.meta.env.DEV &&
+                            order.fulfillmentMethod === "delivery" &&
+                            order.deliveryProvider !== "lalamove" && (
+
+                            <IfoodDeliveryInfo
+                                key={order._id}
+                                orderId={order._id}
+                            />
+                        )}
+
+                        {import.meta.env.DEV &&
+
+                            order.fulfillmentMethod === "delivery" &&
+
+                            order.deliveryProvider === "lalamove" && (
+
+                                <LalamoveDeliveryInfo
+
+                                actionTarget={orderActionTarget}
+
+                                deliveryInTransit={order.status === "out_for_delivery"}
+
+                                    key={order._id}
+
+                                    orderId={order._id}
+
+                                />
+                            )}
+
                         <section className="order-workspace__section">
                             <h3>Resumo financeiro</h3>
 
@@ -569,14 +619,6 @@ function OrderDetails({
                             </div>
                         </section>
 
-                        {/* INFORMAÇÕES UBER DIRECT */}
-
-                        {delivery && (
-                            <DeliveryInfo
-                                delivery={delivery}
-                            />
-                        )}
-
                         {/* SOLICITAÇÃO DE ENTREGADOR */}
 
                         {canRequestDelivery && (
@@ -611,7 +653,8 @@ function OrderDetails({
                                     ))}
                                 </select>
 
-                                <button
+                                <OrderActionPortal target={orderActionTarget}>
+<button
                                     type="button"
                                     className="online-order__button"
                                     disabled={busy || !packageSize}
@@ -621,6 +664,7 @@ function OrderDetails({
                                         ? "Solicitando..."
                                         : "Solicitar entregador"}
                                 </button>
+</OrderActionPortal>
 
                                 <p className="online-order__notice">
                                     Solicite a coleta somente quando
@@ -642,7 +686,8 @@ function OrderDetails({
                         {/* ATUALIZAR ENTREGA */}
 
                         {canRefreshDelivery && (
-                            <button
+                            <OrderActionPortal target={orderActionTarget} completionCheck={order.status === "out_for_delivery"}>
+<button
                                 type="button"
                                 className="online-order__secondary"
                                 disabled={busy}
@@ -657,6 +702,7 @@ function OrderDetails({
                                     ? "Consultando..."
                                     : "Atualizar situação da entrega"}
                             </button>
+</OrderActionPortal>
                         )}
 
                         {/* RECUPERAÇÃO ADMINISTRATIVA */}
@@ -719,8 +765,20 @@ function OrderDetails({
 
             {/* AÇÃO PRINCIPAL FIXA NO RODAPÉ */}
 
-            {canStartPreparation && (
-                <footer className="order-workspace__detail-footer">
+            <footer className="order-workspace__detail-footer order-workspace__detail-footer--fixed">
+
+                <div className="order-workspace__actions-heading">
+
+                    <strong>Ações do pedido</strong>
+
+                    <span className="order-workspace__actions-empty">
+                        Nenhuma ação disponível nesta etapa.
+                    </span>
+
+                </div>
+
+                {canStartPreparation && (
+
                     <button
                         type="button"
                         className="online-order__button"
@@ -734,10 +792,20 @@ function OrderDetails({
                     >
                         {currentBusy
                             ? "Atualizando..."
-                            : "Iniciar preparação"}
+                            : "Aceitar pedido"}
                     </button>
-                </footer>
-            )}
+
+                )}
+
+                <div
+
+                    className="order-workspace__actions-slot"
+
+                    ref={setOrderActionTarget}
+
+                />
+
+            </footer>
         </article>
     )
 }

@@ -19,7 +19,7 @@ async function request(
 ) {
 
     const token =
-        localStorage.getItem("jwt")
+        sessionStorage.getItem("jwt")
 
     if (!token) {
 

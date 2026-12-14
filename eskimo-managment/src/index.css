@@ -1800,3 +1800,597 @@
         padding: 8px;
     }
 }
+
+/* DESTAQUE DO ENTREGADOR LALAMOVE */
+
+.online-order__delivery .online-order__lalamove-courier,
+.online-order__lalamove-courier {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    padding: 16px 18px;
+    margin: 14px 0;
+    border: 1px solid #b8dfc7;
+    border-left: 4px solid #27834c;
+    border-radius: 10px;
+    background-color: #edf8f0;
+    color: #225c39;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.online-order__lalamove-courier p,
+.online-order__lalamove-courier div,
+.online-order__lalamove-courier span {
+    margin: 0;
+    color: #225c39;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.online-order__lalamove-courier strong {
+    color: #195b33;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.online-order__lalamove-courier > strong,
+.online-order__lalamove-courier > h3,
+.online-order__lalamove-courier > h4 {
+    margin: 0 0 4px;
+    color: #195b33;
+    font-size: 19px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.online-order__lalamove-courier small,
+.online-order__lalamove-courier time {
+    color: #597365;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+/* CENTRAL DE PEDIDOS - PRIORIDADE OPERACIONAL */
+
+.online-orders--workspace {
+    gap: 9px;
+    padding: 14px 16px 10px;
+    box-sizing: border-box;
+}
+
+.online-orders--workspace .online-orders__header {
+    gap: 8px;
+    margin: 0;
+}
+
+.online-orders--workspace .online-orders__title {
+    margin: 0 0 2px;
+    font-size: 23px;
+    line-height: 1.3;
+}
+
+.online-orders--workspace .online-orders__subtitle {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.online-orders--workspace .online-orders__refresh {
+    min-height: 36px;
+    padding: 8px 18px;
+    font-size: 12px;
+}
+
+/* AVISOS DO AMBIENTE */
+
+.online-orders--workspace .order-workspace__information {
+    gap: 5px;
+}
+
+.online-orders--workspace .online-orders__environment {
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.online-orders--workspace .online-orders__updated {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* INDICADORES COMPACTOS */
+
+.online-orders--workspace .online-orders__stats {
+    gap: 8px;
+    margin: 0;
+}
+
+.online-orders--workspace .online-orders__stat {
+    min-height: 46px;
+    padding: 8px 14px;
+    border-radius: 9px;
+}
+
+.online-orders--workspace .online-orders__stat-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+}
+
+.online-orders--workspace .online-orders__stat span {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.online-orders--workspace .online-orders__stat strong {
+    flex-shrink: 0;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.online-orders--workspace .online-orders__stat[aria-pressed="true"] {
+    background-color: #fff4f4;
+    border-color: #ed3136;
+}
+
+/* FILTROS */
+
+.online-orders--workspace .online-orders__tabs {
+    gap: 7px;
+    margin: 0;
+    padding-bottom: 2px;
+}
+
+.online-orders--workspace .online-orders__tab {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+.online-orders--workspace .online-orders__tab-count {
+    padding: 2px 7px;
+}
+
+/* CENTRAL PRINCIPAL */
+
+.online-orders--workspace .order-workspace {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    gap: 12px;
+    overflow: hidden;
+}
+
+.online-orders--workspace .order-workspace__list-panel,
+.online-orders--workspace .order-workspace__detail-panel {
+    min-width: 0;
+    min-height: 0;
+    border-radius: 10px;
+}
+
+/* LISTA DE PEDIDOS */
+
+.online-orders--workspace .order-workspace__list-header {
+    padding: 12px 14px;
+}
+
+.online-orders--workspace .order-workspace__list-header h2 {
+    margin-bottom: 3px;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.online-orders--workspace .order-workspace__list-header p {
+    font-size: 12px;
+}
+
+.online-orders--workspace .order-workspace__list-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 10px;
+    gap: 9px;
+    overflow-y: auto;
+}
+
+.online-orders--workspace .order-workspace__list-item {
+    gap: 8px;
+    padding: 14px 12px;
+}
+
+.online-orders--workspace .order-workspace__list-top strong {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.online-orders--workspace .order-workspace__list-top time {
+    font-size: 12px;
+}
+
+.online-orders--workspace .order-workspace__list-customer {
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 550;
+}
+
+.online-orders--workspace .order-workspace__list-item .online-order__status {
+    font-size: 11px;
+}
+
+.online-orders--workspace .order-workspace__list-bottom {
+    padding-top: 8px;
+}
+
+.online-orders--workspace .order-workspace__list-bottom span {
+    font-size: 12px;
+}
+
+.online-orders--workspace .order-workspace__list-bottom strong {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+/* CABECALHO DO PEDIDO SELECIONADO */
+
+.online-orders--workspace .order-workspace__detail-header {
+    gap: 9px;
+    padding: 13px 16px;
+}
+
+.online-orders--workspace .order-workspace__detail-heading {
+    gap: 8px;
+}
+
+.online-orders--workspace .order-workspace__detail-heading h2 {
+    font-size: 24px;
+    line-height: 1.3;
+}
+
+.online-orders--workspace .order-workspace__detail-heading .online-order__date {
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+.online-orders--workspace .order-workspace__detail-heading .online-order__status {
+    font-size: 12px;
+}
+
+.online-orders--workspace .online-order__payment {
+    padding: 7px 12px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+/* AREA UTIL DOS DETALHES */
+
+.online-orders--workspace .order-workspace__detail-scroll {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    gap: 12px;
+    padding: 12px 16px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.online-orders--workspace .order-workspace__detail-grid {
+    gap: 12px;
+}
+
+.online-orders--workspace .order-workspace__detail-column {
+    gap: 12px;
+}
+
+/* SECOES DE INFORMACOES */
+
+.online-orders--workspace .order-workspace__section {
+    gap: 7px;
+    padding: 14px 16px;
+}
+
+.online-orders--workspace .order-workspace__section h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.online-orders--workspace .order-workspace__section > strong {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.online-orders--workspace .order-workspace__section > p {
+    margin: 0;
+    color: #45454e;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.online-orders--workspace .order-workspace__section-heading span {
+    font-size: 12px;
+}
+
+/* PRODUTOS DO PEDIDO */
+
+.online-orders--workspace .order-workspace__product {
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.online-orders--workspace .order-workspace__product-quantity {
+    min-width: 42px;
+    height: 42px;
+    font-size: 17px;
+    font-weight: 700;
+    background-color: #f0f1f3;
+}
+
+.online-orders--workspace .order-workspace__product-name strong {
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.online-orders--workspace .order-workspace__product > strong {
+    font-size: 15px;
+}
+
+.online-orders--workspace .order-workspace__product-name .online-order__category,
+.online-orders--workspace .order-workspace__product-name .order-workspace__unit-price {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* RESUMO FINANCEIRO */
+
+.online-orders--workspace .online-order__totals {
+    gap: 7px;
+}
+
+.online-orders--workspace .online-order__total-row {
+    font-size: 15px;
+}
+
+.online-orders--workspace .online-order__total-row strong {
+    font-size: 16px;
+}
+
+/* ACOES OPERACIONAIS */
+
+.online-orders--workspace .order-workspace__detail-footer {
+    padding: 10px 16px;
+    gap: 8px;
+}
+
+.online-orders--workspace .online-order__button {
+    min-height: 42px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+/* ROLAGEM INTERNA */
+
+.online-orders--workspace .order-workspace__detail-scroll,
+.online-orders--workspace .order-workspace__list-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: #bcc1c8 transparent;
+    overscroll-behavior: contain;
+}
+
+.online-orders--workspace .order-workspace__detail-scroll::-webkit-scrollbar,
+.online-orders--workspace .order-workspace__list-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+/* MONITOR INFERIOR */
+
+#root:has(.online-orders--workspace) > .order-monitor {
+    min-height: 44px;
+    margin: 0 12px 8px;
+    padding: 6px 12px;
+    gap: 8px;
+}
+
+#root:has(.online-orders--workspace) > .order-monitor .order-monitor__messages {
+    gap: 2px;
+}
+
+#root:has(.online-orders--workspace) > .order-monitor .order-monitor__link,
+#root:has(.online-orders--workspace) > .order-monitor .order-monitor__sound {
+    min-height: 32px;
+    padding: 6px 10px;
+}
+
+/* COMPUTADORES */
+
+@media screen and (min-width: 1251px) {
+    .online-orders--workspace .order-workspace {
+        grid-template-columns: clamp(280px, 21%, 350px) minmax(0, 1fr);
+    }
+}
+
+/* TELAS COM ALTURA REDUZIDA */
+
+@media screen and (max-height: 800px) {
+    .online-orders--workspace {
+        gap: 7px;
+        padding-top: 10px;
+        padding-bottom: 8px;
+    }
+
+    .online-orders--workspace .online-orders__stat {
+        min-height: 40px;
+        padding: 6px 12px;
+    }
+
+    .online-orders--workspace .online-orders__stat strong {
+        font-size: 22px;
+    }
+
+    .online-orders--workspace .order-workspace__detail-header {
+        padding: 10px 14px;
+        gap: 7px;
+    }
+}
+
+/* CELULARES E TABLETS */
+
+@media screen and (max-width: 950px) {
+    .online-orders--workspace {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .online-orders--workspace .order-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .online-orders--workspace .order-workspace__detail-heading h2 {
+        font-size: 21px;
+    }
+
+    .online-orders--workspace .order-workspace__detail-scroll {
+        padding: 10px;
+    }
+
+    .online-orders--workspace .order-workspace__section {
+        padding: 12px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .online-orders--workspace .order-workspace__detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .online-orders--workspace .online-orders__tab {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+
+    .online-orders--workspace .online-orders__title {
+        font-size: 20px;
+    }
+}
+
+/* BARRA FIXA DE ACOES DOS PEDIDOS */
+
+.online-orders--workspace .order-workspace__detail-footer--fixed {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    min-height: 70px;
+    padding: 12px 16px;
+    border-top: 1px solid #dce0e5;
+    background-color: #ffffff;
+    box-shadow: 0 -5px 16px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+
+.order-workspace__actions-heading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 150px;
+    gap: 4px;
+    color: #252525;
+}
+
+.order-workspace__actions-heading > strong {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.order-workspace__actions-empty {
+    display: none;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.order-workspace__detail-footer--fixed:not(:has(button)) .order-workspace__actions-empty {
+    display: block;
+}
+
+.order-workspace__actions-slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.order-workspace__actions-slot:empty {
+    display: none;
+}
+
+.online-orders--workspace .order-workspace__detail-footer--fixed button {
+    width: auto;
+    min-width: 220px;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+    box-sizing: border-box;
+}
+
+.online-orders--workspace .order-workspace__detail-footer--fixed button:focus-visible {
+    outline: 2px solid #ed3136;
+    outline-offset: 3px;
+}
+
+.online-orders--workspace .order-workspace__detail-footer--fixed button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media screen and (max-width: 950px) {
+    .online-orders--workspace .order-workspace__detail-footer--fixed {
+        gap: 8px;
+        min-height: 64px;
+        padding: 10px 12px;
+    }
+
+    .online-orders--workspace .order-workspace__detail-footer--fixed button {
+        min-width: 0;
+        font-size: 13px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .online-orders--workspace .order-workspace__detail-footer--fixed {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .order-workspace__actions-heading {
+        flex: 0 0 auto;
+    }
+
+    .order-workspace__actions-slot {
+        width: 100%;
+    }
+
+    .online-orders--workspace .order-workspace__detail-footer--fixed button {
+        width: 100%;
+        min-height: 42px;
+    }
+}

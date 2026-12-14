@@ -74,7 +74,7 @@ async function request(
         timeoutMs = 15000
     } = {}
 ) {
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error("Usuário não autenticado.")

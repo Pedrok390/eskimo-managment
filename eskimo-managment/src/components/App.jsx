@@ -82,7 +82,7 @@ function App() {
         let active = true
 
         const token =
-            localStorage.getItem("jwt")
+            sessionStorage.getItem("jwt")
 
         if (!token) {
             setIsAuthChecking(false)
@@ -94,7 +94,7 @@ function App() {
 
                 if (
                     !active ||
-                    localStorage.getItem("jwt") !== token
+                    sessionStorage.getItem("jwt") !== token
                 ) {
                     return
                 }
@@ -107,12 +107,12 @@ function App() {
 
                 if (
                     !active ||
-                    localStorage.getItem("jwt") !== token
+                    sessionStorage.getItem("jwt") !== token
                 ) {
                     return
                 }
 
-                localStorage.removeItem("jwt")
+                sessionStorage.removeItem("jwt")
 
                 setCurrentUser(null)
                 setIsLoggedIn(false)
@@ -290,7 +290,7 @@ function App() {
 
     async function completeLogin(token) {
 
-        localStorage.setItem("jwt", token)
+        sessionStorage.setItem("jwt", token)
 
         try {
 

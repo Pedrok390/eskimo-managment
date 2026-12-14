@@ -11,7 +11,7 @@ class Api {
     // =====================================
 
     _getToken() {
-        return localStorage.getItem("jwt");
+        return sessionStorage.getItem("jwt");
     }
 
     async _checkResponse(res) {
@@ -124,7 +124,7 @@ class Api {
     }
 
     logout() {
-        localStorage.removeItem("jwt");
+        sessionStorage.removeItem("jwt");
     }
 
     // =====================================
@@ -243,6 +243,19 @@ class Api {
     // PEDIDOS ONLINE V2
     // =====================================
 
+    getIfoodManagementStatus(orderId, signal) {
+
+        return fetch(
+            `${this._baseUrl}/orders/online/management/${encodeURIComponent(orderId)}/delivery/ifood`,
+            {
+                method: "GET",
+                cache: "no-store",
+                headers: this._getJsonHeaders(),
+                signal
+            }
+        ).then(res => this._checkResponse(res));
+    }
+
     getOnlineOrders(signal) {
         return fetch(
             `${this._baseUrl}/orders/online/management`,
@@ -285,6 +298,108 @@ class Api {
     // =====================================
     // ATUALIZAR ENTREGA
     // =====================================
+
+    getLalamoveManagementDelivery(orderId) {
+
+        return fetch(
+
+            this._baseUrl +
+
+            "/orders/online/management/" +
+
+            encodeURIComponent(orderId) +
+
+            "/delivery/lalamove",
+
+            {
+
+                method: "GET",
+
+                headers: this._getJsonHeaders(),
+
+                cache: "no-store"
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    requestLalamoveManagementDelivery(orderId) {
+
+        return fetch(
+
+            this._baseUrl +
+
+            "/orders/online/management/" +
+
+            encodeURIComponent(orderId) +
+
+            "/delivery/lalamove",
+
+            {
+
+                method: "POST",
+
+                headers: this._getJsonHeaders(),
+
+                body: JSON.stringify({}),
+
+                cache: "no-store"
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    cancelLalamoveManagementDelivery(orderId) {
+
+        return fetch(
+
+            this._baseUrl +
+
+            "/orders/online/management/" +
+
+            encodeURIComponent(orderId) +
+
+            "/delivery/lalamove/cancel",
+
+            {
+
+                method: "POST",
+
+                headers: this._getJsonHeaders(),
+
+                body: JSON.stringify({}),
+
+                cache: "no-store"
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
+
+    refreshLalamoveManagementDelivery(orderId) {
+
+        return fetch(
+
+            this._baseUrl +
+
+            "/orders/online/management/" +
+
+            encodeURIComponent(orderId) +
+
+            "/delivery/lalamove/refresh",
+
+            {
+
+                method: "POST",
+
+                headers: this._getJsonHeaders(),
+
+                body: JSON.stringify({}),
+
+                cache: "no-store"
+            }
+
+        ).then(res => this._checkResponse(res));
+    }
 
     refreshOnlineDelivery(orderId) {
         return fetch(

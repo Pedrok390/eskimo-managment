@@ -484,7 +484,7 @@ function FiscalSettingsForm({
         }
 
         const operationToken =
-            localStorage.getItem("jwt")
+            sessionStorage.getItem("jwt")
 
         runningRef.current = true
 
@@ -512,7 +512,7 @@ function FiscalSettingsForm({
 
             if (
                 !mountedRef.current ||
-                operationToken !== localStorage.getItem("jwt")
+                operationToken !== sessionStorage.getItem("jwt")
             ) {
                 return
             }
@@ -531,7 +531,7 @@ function FiscalSettingsForm({
         } catch (error) {
             if (
                 !mountedRef.current ||
-                operationToken !== localStorage.getItem("jwt")
+                operationToken !== sessionStorage.getItem("jwt")
             ) {
                 return
             }

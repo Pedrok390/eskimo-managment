@@ -180,7 +180,7 @@ async function getInventory({
         throw new Error("Unidade inválida.")
     }
 
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error("Usuário não autenticado.")
@@ -281,7 +281,7 @@ async function createMovement({
         throw new Error("Informe uma justificativa válida.")
     }
 
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error("Usuário não autenticado.")
@@ -417,7 +417,7 @@ async function getMovements({
         )
     }
 
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error(
@@ -574,7 +574,7 @@ async function applyInventoryCount({
         ids.add(item.storeProductId)
     }
 
-    const token = localStorage.getItem("jwt")
+    const token = sessionStorage.getItem("jwt")
 
     if (!token) {
         throw new Error(
