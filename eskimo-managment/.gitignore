@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Eskimo - arquivos locais e gerados
+.env
+.env.*
+!.env.example
